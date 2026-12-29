@@ -504,51 +504,54 @@ var CuerdasLogica = (function () {
     return { u: dAntes.u + (dAhora.u - dAntes.u) * t };
   }
 
-  // Paso de una yema sobre una cuerda fija, pensado para manos reales:
-  // no exige intersección exacta entre dos frames (a fps bajos la yema
-  // salta la cuerda sin «tocarla» en el muestreo) ni cruzar del todo
-  // (pasar por encima y quedarse sobre ella también debe sonar).
-  // Dispara si: intersecta, cambia de lado pasando cerca, o ENTRA en
-  // la banda de la cuerda acercándose a ella. Devuelve {u, tipo}.
-  var BANDA_PULSACION = 30; // px alrededor de la cuerda (mínimo)
-  // Banda adaptativa 30-55 px: con la mano grande en pantalla (cerca
-  // de la cámara) o fps bajos (CPU), entre dos frames el dedo salta
-  // mucho y una banda fija de 30 px se queda corta. escalaMano =
-  // muñeca->nudillo del medio en px; dtMs = tiempo entre frames.
+  // Regla estricta v14 (David: «solo suene cuando algun dedo mio
+  // cruce la cuerda 1 vez»): una cuerda suena SOLO si un dedo la
+  // CRUZA de verdad, de un lado de su línea al otro dentro del tramo
+  // (con una pequeña extensión en los extremos). Entrar en la banda
+  // de proximidad ya NO suena: la banda solo sirve para el brillo de
+  // aviso. El barrido interpolado entre frames evita perder cruces
+  // rápidos o a fps bajos sin convertir la cercanía en sonido.
+  var BANDA_PULSACION = 30; // px: solo proximidad/brillo, no suena
+  var EXTENSION_EXTREMOS = 18; // px más allá de cada clavija
+  var REARME_PX = 60; // alejarse esto rearma un dedo desarmado
+  // Banda adaptativa 30-55 px para el brillo de proximidad según
+  // tamaño de mano y fps. escalaMano = muñeca->nudillo del medio.
   function bandaAdaptativa(escalaMano, dtMs) {
     var banda = 24 + (escalaMano || 0) * 0.16
       + Math.max(0, (dtMs || 33) - 33) * 0.14;
     return Math.max(30, Math.min(55, banda));
   }
-  function evaluarPasoYema(antes, ahoraP, a, b, banda) {
-    banda = banda || BANDA_PULSACION;
-    var dAhora = distanciaPuntoSegmento(ahoraP, a, b);
+  // Segmento de la cuerda extendido EXTENSION_EXTREMOS px por extremo.
+  function segmentoExtendido(a, b) {
+    var dx = b.x - a.x, dy = b.y - a.y;
+    var len = Math.hypot(dx, dy) || 1;
+    var ux = dx / len * EXTENSION_EXTREMOS;
+    var uy = dy / len * EXTENSION_EXTREMOS;
+    return [{ x: a.x - ux, y: a.y - uy }, { x: b.x + ux, y: b.y + uy }];
+  }
+  // Paso de una yema: suena solo si su trayecto intersecta la cuerda
+  // extendida (cambio de lado real dentro del tramo). Rozar, entrar
+  // en la banda o quedarse encima devuelve null.
+  function evaluarPasoYema(antes, ahoraP, a, b) {
     if (!antes) return null;
-    // Sin excluir los extremos: cruzar junto a una clavija también
-    // es cruzar la cuerda (antes u debía estar entre 0,02 y 0,98 y
-    // los cruces cerca del extremo se escapaban).
-    var exacto = interseccionSegmentos(antes, ahoraP, a, b);
-    if (exacto) return { u: exacto.u, tipo: 'cruce' };
-    var dAntes = distanciaPuntoSegmento(antes, a, b);
+    var ext = segmentoExtendido(a, b);
+    var exacto = interseccionSegmentos(antes, ahoraP, ext[0], ext[1]);
+    // Debe pasar de un lado al otro: terminar justo sobre la línea
+    // o salir de ella no es cruzarla todavía.
     var ladoAntes = ladoDeSegmento(antes, a, b);
     var ladoAhora = ladoDeSegmento(ahoraP, a, b);
-    if (ladoAntes !== 0 && ladoAhora !== 0
-        && (ladoAntes > 0) !== (ladoAhora > 0)
-        && Math.min(dAntes.distancia, dAhora.distancia) <= banda * 1.5) {
-      var t = Math.abs(ladoAntes) / (Math.abs(ladoAntes) + Math.abs(ladoAhora));
-      return { u: dAntes.u + (dAhora.u - dAntes.u) * t, tipo: 'lado' };
-    }
-    // Entrar en la banda acercándose: pasar por encima sin llegar a
-    // cruzar del todo también pulsa (es lo que hace un dedo real).
-    // La distancia es al segmento (extremos incluidos), así rozar la
-    // clavija también cuenta.
-    if (dAntes.distancia > banda && dAhora.distancia <= banda)
-      return { u: dAhora.u, tipo: 'banda' };
-    return null;
+    if (!exacto || ladoAntes === 0 || ladoAhora === 0
+        || (ladoAntes > 0) === (ladoAhora > 0)) return null;
+    // u sobre la cuerda real (0..1), no sobre la extendida.
+    var d = distanciaPuntoSegmento(
+      { x: antes.x + (ahoraP.x - antes.x) * exacto.t,
+        y: antes.y + (ahoraP.y - antes.y) * exacto.t }, a, b);
+    return { u: d.u, tipo: 'cruce' };
   }
 
   // Distancia mínima entre dos segmentos y posición u sobre el
-  // segundo (la cuerda) del punto más cercano.
+  // segundo (la cuerda) del punto más cercano. cruza = se intersectan
+  // (el solape colineal sobre la línea NO es cruzarla).
   function distanciaSegmentoSegmento(p1, p2, a, b) {
     var cruce = interseccionSegmentos(p1, p2, a, b);
     if (cruce) return { distancia: 0, u: cruce.u, cruza: true };
@@ -556,7 +559,6 @@ var CuerdasLogica = (function () {
       distanciaPuntoSegmento(p1, a, b),
       distanciaPuntoSegmento(p2, a, b)
     ];
-    // Extremos de la cuerda contra el segmento del dedo.
     var da = distanciaPuntoSegmento(a, p1, p2);
     var db = distanciaPuntoSegmento(b, p1, p2);
     candidatos.push({ distancia: da.distancia, u: 0 });
@@ -564,53 +566,70 @@ var CuerdasLogica = (function () {
     var mejor = candidatos[0];
     for (var i = 1; i < candidatos.length; i++)
       if (candidatos[i].distancia < mejor.distancia) mejor = candidatos[i];
-    // Solape colineal (hueso justo sobre la cuerda): distancia 0
-    // aunque no haya intersección «en X» que calcular.
-    return { distancia: mejor.distancia, u: mejor.u,
-             cruza: mejor.distancia < 0.5 };
+    return { distancia: mejor.distancia, u: mejor.u, cruza: false };
   }
 
   // Barrido de un hueso del dedo (segmento p->q) entre el frame
-  // anterior y el actual, con submuestreo del trayecto: a fps bajos
-  // el dedo salta la cuerda entre dos frames y sin interpolar el
-  // cruce se pierde; y de canto la yema pasa fuera pero el hueso
-  // cruza. antes/ahora = {p:{x,y}, q:{x,y}} (antes puede ser null).
-  // Devuelve {u, tipo:'cruce'|'banda', distanciaMin, distanciaAhora}
-  // o null si el hueso ni cruza ni entra en la banda.
-  function evaluarBarridoDedo(antes, ahoraSeg, a, b, banda) {
-    banda = banda || BANDA_PULSACION;
-    var dAhora = distanciaSegmentoSegmento(ahoraSeg.p, ahoraSeg.q, a, b);
-    if (!antes) {
-      return dAhora.distancia <= banda
-        ? { u: dAhora.u, tipo: dAhora.cruza ? 'cruce' : 'banda',
-            distanciaMin: dAhora.distancia, distanciaAhora: dAhora.distancia,
-            distanciaAntes: Infinity }
-        : null;
+  // anterior y el actual, con submuestreo: hay cruce solo si en algún
+  // punto del barrido el hueso intersecta la cuerda extendida Y el
+  // dedo está pasando de un lado al otro (algún extremo del hueso o
+  // su centro cambia de lado entre antes y ahora). Un hueso quieto
+  // sobre la línea, oscilando sin alejarse o rozando sin cruzar no
+  // genera cruce. Devuelve {u, tipo:'cruce', distanciaAhora,
+  // distanciaAntes} o null.
+  function evaluarBarridoDedo(antes, ahoraSeg, a, b) {
+    if (!antes) return null;
+    var ext = segmentoExtendido(a, b);
+    function lados(seg) {
+      return [ladoDeSegmento(seg.p, a, b), ladoDeSegmento(seg.q, a, b),
+              ladoDeSegmento({ x: (seg.p.x + seg.q.x) / 2,
+                               y: (seg.p.y + seg.q.y) / 2 }, a, b)];
     }
-    var distanciaAntes = distanciaSegmentoSegmento(
-      antes.p, antes.q, a, b).distancia;
+    var ladosAntes = lados(antes), ladosAhora = lados(ahoraSeg);
+    var cambiaDeLado = false;
+    for (var k = 0; k < 3; k++) {
+      if (ladosAntes[k] !== 0 && ladosAhora[k] !== 0
+          && (ladosAntes[k] > 0) !== (ladosAhora[k] > 0))
+        cambiaDeLado = true;
+    }
+    if (!cambiaDeLado) return null;
     var viaje = Math.max(
       Math.hypot(ahoraSeg.p.x - antes.p.x, ahoraSeg.p.y - antes.p.y),
       Math.hypot(ahoraSeg.q.x - antes.q.x, ahoraSeg.q.y - antes.q.y));
-    var pasos = Math.max(1, Math.min(32,
-      Math.ceil(viaje / Math.max(8, banda * 0.5))));
-    var mejor = null;
-    for (var i = 0; i <= pasos; i++) {
-      var t = i / pasos;
+    var pasos = Math.max(1, Math.min(48, Math.ceil(viaje / 6)));
+    var ts = [];
+    for (var i = 0; i <= pasos; i++) ts.push(i / pasos);
+    // Instantes exactos en que cada extremo y el centro cruzan la
+    // línea: un hueso paralelo puede no caer sobre ella en ningún
+    // submuestreo regular y aun así haberla cruzado.
+    for (var k2 = 0; k2 < 3; k2++) {
+      var la = ladosAntes[k2], lb = ladosAhora[k2];
+      if (la !== 0 && lb !== 0 && (la > 0) !== (lb > 0))
+        ts.push(Math.abs(la) / (Math.abs(la) + Math.abs(lb)));
+    }
+    ts.sort(function (x, y) { return x - y; });
+    for (var i2 = 0; i2 < ts.length; i2++) {
+      var t = ts[i2];
       var p = { x: antes.p.x + (ahoraSeg.p.x - antes.p.x) * t,
                 y: antes.p.y + (ahoraSeg.p.y - antes.p.y) * t };
       var q = { x: antes.q.x + (ahoraSeg.q.x - antes.q.x) * t,
                 y: antes.q.y + (ahoraSeg.q.y - antes.q.y) * t };
-      var d = distanciaSegmentoSegmento(p, q, a, b);
-      if (!mejor || d.distancia < mejor.distanciaMin) {
-        mejor = { u: d.u, tipo: d.cruza ? 'cruce' : 'banda',
-                  distanciaMin: d.distancia,
-                  distanciaAhora: dAhora.distancia,
-                  distanciaAntes: distanciaAntes };
-        if (d.cruza) break; // cruce exacto en el barrido: basta
+      var cruce = interseccionSegmentos(p, q, ext[0], ext[1]);
+      // Hueso paralelo a la cuerda (de canto): no hay intersección
+      // en X, pero si en el barrido llega a solaparla habiendo
+      // cambiado de lado, la ha cruzado.
+      if (!cruce) {
+        var solape = distanciaSegmentoSegmento(p, q, ext[0], ext[1]);
+        if (solape.distancia < 0.5) cruce = { u: solape.u };
+      }
+      if (cruce) {
+        return { u: Math.max(0, Math.min(1, cruce.u)), tipo: 'cruce',
+          distanciaAhora: distanciaSegmentoSegmento(
+            ahoraSeg.p, ahoraSeg.q, a, b).distancia,
+          distanciaAntes: distanciaSegmentoSegmento(
+            antes.p, antes.q, a, b).distancia };
       }
     }
-    if (mejor.tipo === 'cruce' || mejor.distanciaMin <= banda) return mejor;
     return null;
   }
 
@@ -1162,8 +1181,10 @@ var CuerdasLogica = (function () {
     bandaAdaptativa: bandaAdaptativa,
     distanciaSegmentoSegmento: distanciaSegmentoSegmento,
     evaluarBarridoDedo: evaluarBarridoDedo,
+    ladoDeSegmento: ladoDeSegmento,
     HUESOS_DEDOS: HUESOS_DEDOS,
     BANDA_PULSACION: BANDA_PULSACION,
+    REARME_PX: REARME_PX,
     muestrasKarplusStrong: muestrasKarplusStrong,
     MAX_CUERDAS: MAX_CUERDAS
   };
@@ -1177,7 +1198,7 @@ const { serializarEscena, validarEscena, deserializarEscena,
         eliminarDeLista, renombrarEnLista,
         cruceConTolerancia, evaluarPasoYema, BANDA_PULSACION,
         bandaAdaptativa, distanciaSegmentoSegmento, evaluarBarridoDedo,
-        HUESOS_DEDOS,
+        HUESOS_DEDOS, REARME_PX, ladoDeSegmento,
         distanciaPuntoSegmento,
         distanciaNormalizada, proximidadContacto, extensionMano,
         notaPorLongitud,
@@ -1213,9 +1234,9 @@ const CONEXIONES = [
   [5,9],[9,10],[10,11],[11,12], [9,13],[13,14],[14,15],[15,16],
   [13,17],[17,18],[18,19],[19,20], [0,17]
 ];
-const COOLDOWN_MS = 140; // por cuerda, también al nacer (antes 640 ms)
-// Sin umbral de velocidad: pasar por encima despacio también suena.
-// La banda de pulsación (px) vive en la lógica pura: BANDA_PULSACION.
+const COOLDOWN_MS = 250; // ventana por cuerda: un barrido, un sonido
+// Regla v14: solo suena un cruce real de un dedo, una vez; la banda
+// de proximidad solo ilumina (BANDA_PULSACION en la lógica pura).
 
 // ---------- DOM ----------
 const $ = (id) => document.getElementById(id);
@@ -2142,18 +2163,17 @@ function pulsarCuerda(c, volumen, pos, velocidad, ahora) {
   mostrarNota(cuerda.nota);
 }
 
-// Tocar: cualquier dedo que pase por encima de una cuerda FIJA la
-// pulsa. No solo las yemas: se evalúa el BARRIDO de cada hueso de
-// los dedos entre el frame anterior y el actual, con submuestreo
-// del trayecto, porque de canto la yema pasa fuera y el hueso cruza,
-// y a fps bajos (CPU) el dedo salta la cuerda entre dos frames.
-// Las manos se siguen por la muñeca (identidad estable aunque
-// MediaPipe pierda una mano un frame, cambie el orden o las manos
-// se crucen), con radio de emparejado generoso según dt. Banda
-// adaptativa 30-55 px según tamaño de mano y fps. Histéresis por
-// mano y cuerda: tras pulsar no repite hasta salir de la banda
-// exterior; entrar en banda durante el enfriamiento no consume el
-// toque (suena en cuanto puede si sigue acercándose o cruza).
+// Tocar (regla estricta v14): una cuerda suena SOLO cuando un dedo
+// la CRUZA de verdad una vez (de un lado de su línea al otro dentro
+// del tramo, con pequeña extensión en los extremos). Entrar en la
+// banda de proximidad no suena, solo ilumina la cuerda. Un cruce =
+// un sonido: tras sonar, ese dedo queda desarmado para esa cuerda
+// hasta alejarse claramente (> REARME_PX) y volver a cruzar;
+// quedarse encima u oscilar sobre la línea no repite. Ventana de
+// COOLDOWN_MS por cuerda para que un rasgueo con varios dedos suene
+// una vez por cuerda y barrido. Se evalúa el barrido interpolado de
+// cada hueso entre frames (cruces rápidos no se pierden) y las manos
+// se siguen por la muñeca (identidad estable con parpadeos).
 function detectarPulsaciones(manos, ahora, diagonal) {
   const dtMs = Math.max(1, ahora - tiempoPrevio);
   const dt = Math.max(0.016, dtMs / 1000);
@@ -2196,103 +2216,95 @@ function detectarPulsaciones(manos, ahora, diagonal) {
   });
   pistasManos = seguimiento.map((s) => s.pista);
 
-  // Estado por DEDO y cuerda: si otros dedos ya están sobre la
-  // cuerda, el índice que cruza debe sonar igual.
+  // Estado por DEDO y cuerda: armado/desarmado. Tras sonar, el dedo
+  // no vuelve a sonar en esa cuerda hasta alejarse > REARME_PX.
   const DEDOS = [[0,1,2],[3,4,5],[6,7,8],[9,10,11],[12,13,14]];
   for (const s of seguimiento) {
     const candidatos = [];
     for (let c = 0; c < cuerdasFijas.length; c++) {
       const cuerda = cuerdasFijas[c];
-      // Recién anclada, la mano que la fijó tiene el pulgar sobre un
-      // extremo: sus dedos no deben sonar ni consumir la pulsación.
+      // Recién anclada, el pulgar que la fijó está sobre un extremo:
+      // ese dedo nace desarmado (no suena ni consume el cruce).
       const pulgar = s.mano[4];
       const pulgarEnExtremo = ahora - (cuerda.ancladaEn || 0) < 1500
         && Math.min(Math.hypot(pulgar.x - cuerda.a.x, pulgar.y - cuerda.a.y),
                     Math.hypot(pulgar.x - cuerda.b.x, pulgar.y - cuerda.b.y))
-           < s.banda * 1.2;
+           < REARME_PX;
       let estados = s.pista.estado.get(cuerda);
       if (!estados) {
-        estados = DEDOS.map(() => ({ dentro: false, disparada: false }));
+        estados = DEDOS.map(() => ({ armada: true, lado: 0, toco: false }));
         s.pista.estado.set(cuerda, estados);
       }
+      // Bloqueo por mano y cuerda: tras sonar, esa mano no repite en
+      // la cuerda hasta alejarse entera (> REARME_PX con todos los
+      // dedos); un rasgueo lento dedo a dedo suena una sola vez.
+      if (!s.pista.bloqueos) s.pista.bloqueos = new Map();
+      let bloqueo = s.pista.bloqueos.get(cuerda);
+      if (!bloqueo) { bloqueo = { bloqueada: false };
+                      s.pista.bloqueos.set(cuerda, bloqueo); }
+      let distanciaMano = Infinity;
       for (let f = 0; f < DEDOS.length; f++) {
-        let mejor = null, distanciaAhora = Infinity;
+        let cruce = null, distanciaAhora = Infinity;
         for (const h of DEDOS[f]) {
           const [i, j] = HUESOS_DEDOS[h];
           const segAhora = { p: s.mano[i], q: s.mano[j] };
           const segAntes = s.antes ? { p: s.antes[i], q: s.antes[j] } : null;
-          const r = evaluarBarridoDedo(segAntes, segAhora,
-                                       cuerda.a, cuerda.b, s.banda);
           const dSeg = distanciaSegmentoSegmento(segAhora.p, segAhora.q,
                                                  cuerda.a, cuerda.b);
           distanciaAhora = Math.min(distanciaAhora, dSeg.distancia);
-          if (r && (!mejor || (r.tipo === 'cruce' && mejor.tipo !== 'cruce')
-                    || r.distanciaMin < mejor.distanciaMin)) mejor = r;
+          if (!cruce && segAntes) {
+            const r = evaluarBarridoDedo(segAntes, segAhora,
+                                         cuerda.a, cuerda.b);
+            if (r) cruce = r;
+          }
         }
-        // Brillo de proximidad: la cuerda se ilumina al acercarse un
-        // dedo, antes de sonar, para ver que lo está notando.
+        // Brillo de proximidad (sin sonido): la cuerda se ilumina al
+        // acercarse un dedo, para ver que lo está notando.
         const brillo = Math.max(0, 1 - distanciaAhora / (s.banda * 2.2));
         if (brillo > 0) {
           cuerda.brilloProximidad =
             Math.max(cuerda.brilloProximidad || 0, brillo);
           cuerda.brilloHasta = ahora + 140;
         }
+        distanciaMano = Math.min(distanciaMano, distanciaAhora);
         const est = estados[f];
-        if (pulgarEnExtremo) {
-          est.dentro = distanciaAhora <= s.banda;
-          est.distanciaPrevia = distanciaAhora;
-          continue;
+        // Fotograma justo sobre la línea: se recuerda el último lado
+        // y el toque; al salir por el lado contrario se completa el
+        // cruce (si retrocede por el mismo lado, no suena).
+        const ladoTip = Math.sign(ladoDeSegmento(
+          s.mano[[4, 8, 12, 16, 20][f]], cuerda.a, cuerda.b));
+        if (!cruce && est.toco && est.lado && ladoTip
+            && ladoTip !== est.lado)
+          cruce = { u: 0.5, tipo: 'cruce' };
+        if (distanciaAhora <= 3) est.toco = true;
+        else if (ladoTip && ladoTip === est.lado) est.toco = false;
+        if (ladoTip) est.lado = ladoTip;
+        if (f === 0 && pulgarEnExtremo) est.armada = false;
+        // Rearme solo al alejarse claramente de la cuerda.
+        if (distanciaAhora > REARME_PX) est.armada = true;
+        if (cruce && est.armada)
+          candidatos.push({ c, cuerda, cruce, est, bloqueo,
+                            distanciaAhora });
+        else if (cruce && !est.armada) {
+          // Cruce con el dedo desarmado (oscilar sobre la línea,
+          // quedarse encima): no suena y sigue desarmado.
         }
-        if (distanciaAhora > s.banda + 20 && !mejor) {
-          est.dentro = false; est.disparada = false; // salió: rearmado
-          est.distanciaPrevia = distanciaAhora;
-          continue;
-        }
-        const distanciaPrevia = est.distanciaPrevia;
-        est.distanciaPrevia = distanciaAhora;
-        est.distanciaMax = Math.max(est.distanciaMax || 0, distanciaAhora);
-        if (!mejor) { est.dentro = true; continue; }
-        const acercandose =
-          mejor.distanciaAhora < (distanciaPrevia ?? Infinity) - 1
-          || mejor.distanciaMin < mejor.distanciaAhora - 1;
-        if (est.disparada) {
-          // Rearme sin salir del todo de la banda exterior: cruzar
-          // viniendo de lejos, o haberse alejado bastante desde la
-          // última pulsación y volver acercándose (cruzar, retroceder
-          // un poco y cruzar otra vez debe sonar otra vez).
-          const cruceNuevo = ahora - (est.ultimoDisparo || 0) > 350
-            && ((mejor.tipo === 'cruce'
-                 && mejor.distanciaAntes > s.banda * 0.6)
-                || (est.distanciaMax > s.banda * 0.7
-                    && (mejor.tipo === 'cruce' || acercandose)));
-          if (!cruceNuevo) { est.dentro = true; continue; }
-          est.disparada = false;
-        }
-        // Candidato si cruza de verdad, o entra en banda
-        // acercándose, o ya estaba dentro sin haber sonado
-        // (enfriamiento) y sigue acercándose. Quedarse quieto
-        // encima no ametralla.
-        if (mejor.tipo === 'cruce' || !est.dentro || acercandose)
-          candidatos.push({ c, cuerda, mejor, est, distanciaAhora });
-        est.dentro = true;
       }
+      if (distanciaMano > REARME_PX) bloqueo.bloqueada = false;
     }
-    // Los cruces exactos suenan todos (rasgueo); de las entradas en
-    // banda sin cruzar, solo la cuerda más cercana por mano y frame,
-    // para que un acorde (paralelas a 18 px) no suene entero de
-    // golpe antes de llegar: las demás suenan en los frames
-    // siguientes al seguir acercándose el dedo.
+    // Un sonido por cuerda y barrido: si varios dedos cruzan la
+    // misma cuerda a la vez o dentro de la ventana, suena una vez y
+    // todos esos dedos quedan desarmados hasta alejarse.
     candidatos.sort((x, y) => x.distanciaAhora - y.distanciaAhora);
-    let bandaSonada = false;
+    const sonadas = new Set();
     for (const cand of candidatos) {
-      if (cand.mejor.tipo !== 'cruce' && bandaSonada) continue;
+      cand.est.armada = false;
+      if (sonadas.has(cand.c) || cand.bloqueo.bloqueada) continue;
       if (ahora - cand.cuerda.ultimoDisparo < COOLDOWN_MS) continue;
       const volumen = Math.min(1, 0.38 + s.velocidad * 0.5);
-      pulsarCuerda(cand.c, volumen, cand.mejor.u, s.velocidad, ahora);
-      cand.est.disparada = true;
-      cand.est.ultimoDisparo = ahora;
-      cand.est.distanciaMax = 0;
-      if (cand.mejor.tipo !== 'cruce') bandaSonada = true;
+      pulsarCuerda(cand.c, volumen, cand.cruce.u, s.velocidad, ahora);
+      cand.bloqueo.bloqueada = true;
+      sonadas.add(cand.c);
     }
   }
 }
@@ -2720,14 +2732,15 @@ lienzo.addEventListener('pointerdown', (e) => {
   lienzo.setPointerCapture(e.pointerId);
   const punto = puntoPuntero(e);
   const sobre = cuerdaEnPunto(punto);
+  // Regla v14 también en manual: tocar encima no suena; solo suena
+  // al CRUZAR la cuerda arrastrando, una vez por cruce.
   puntero = { id: e.pointerId, inicio: punto, previo: punto,
               tiempo: performance.now(), tiempoPrevio: performance.now(),
-              tocando: sobre >= 0, tocadas: new Set() };
+              tocando: sobre >= 0, estados: new Map() };
   if (sobre >= 0) {
-    const d = distanciaPuntoSegmento(punto, cuerdasFijas[sobre].a,
-                                     cuerdasFijas[sobre].b);
-    pulsarCuerda(sobre, 0.8, d.u, 0.5, performance.now());
-    puntero.tocadas.add(sobre);
+    // Empezar sobre ella: desarmada hasta alejarse y cruzar de verdad.
+    puntero.estados.set(cuerdasFijas[sobre],
+      { armada: false, lado: 0, toco: true });
   } else if (cuerdasFijas.length + cuerdasPorCrear() <= MAX_CUERDAS) {
     provisionalManual = { a: punto, b: punto, longitudRel: 0 };
   } else {
@@ -2752,13 +2765,26 @@ function moverPuntero(e) {
     const velocidad = (Math.hypot(punto.x - puntero.previo.x,
       punto.y - puntero.previo.y) / diagonal) / dt;
     cuerdasFijas.forEach((cuerda, c) => {
-      if (ahora - cuerda.ultimoDisparo < COOLDOWN_MS) return;
-      const cruce = evaluarPasoYema(puntero.previo, punto,
-                                    cuerda.a, cuerda.b, 42);
-      if (cruce) {
-        pulsarCuerda(c, Math.min(1, 0.35 + velocidad * 0.7),
-                     cruce.u, velocidad, ahora);
+      const distancia = distanciaPuntoSegmento(punto, cuerda.a,
+                                               cuerda.b).distancia;
+      let est = puntero.estados.get(cuerda);
+      if (!est) est = { armada: true, lado: 0, toco: false };
+      if (distancia > REARME_PX) est.armada = true;
+      let cruce = evaluarPasoYema(puntero.previo, punto,
+                                  cuerda.a, cuerda.b);
+      const lado = Math.sign(ladoDeSegmento(punto, cuerda.a, cuerda.b));
+      if (!cruce && est.toco && est.lado && lado && lado !== est.lado)
+        cruce = { u: 0.5, tipo: 'cruce' };
+      if (distancia <= 3) est.toco = true;
+      else if (lado && lado === est.lado) est.toco = false;
+      if (lado) est.lado = lado;
+      if (cruce && est.armada) {
+        est.armada = false; // un cruce, un sonido
+        if (ahora - cuerda.ultimoDisparo >= COOLDOWN_MS)
+          pulsarCuerda(c, Math.min(1, 0.35 + velocidad * 0.7),
+                       cruce.u, velocidad, ahora);
       }
+      puntero.estados.set(cuerda, est);
     });
   } else if (provisionalManual) {
     provisionalManual.b = punto;

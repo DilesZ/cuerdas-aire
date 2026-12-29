@@ -53,14 +53,18 @@ vídeo se procesa en tu dispositivo y no sale de él.
    del acorde, para tocarlas una a una o rasguearlas barriendo.
    Repite sin límite práctico (**64** cuerdas), en cualquier posición
    y orientación.
-4. **Tócalas pasando por encima** con cualquier dedo de cualquier
-   mano, como en el vídeo; en manual, tocándolas o barriéndolas con el
-   dedo en pantalla. No hace falta cruzarlas del todo ni ir rápido:
-   se evalúa el barrido de los huesos de los dedos entre frames
-   (de canto también cuenta, aunque la yema pase fuera), con banda
-   adaptativa según el tamaño de la mano y los fps; entrar en su
-   banda acercándote ya la pulsa, con destello y el nombre de la
-   nota, y la cuerda se ilumina al acercarse un dedo. Cuanto más rápido el paso, más fuerte suena,
+4. **Tócalas cruzándolas** con cualquier dedo de cualquier mano,
+   como en el vídeo; en manual, arrastrando el dedo en pantalla a
+   través de ellas. Regla estricta: **un cruce = un sonido**. Solo
+   suena cuando un dedo pasa de un lado de la cuerda al otro dentro
+   de su tramo (de canto también cuenta, aunque la yema pase fuera;
+   el barrido interpolado entre frames no pierde cruces rápidos).
+   Rozarla, quedarte encima u oscilar sobre la línea **no** repite la
+   nota: tras sonar, ese dedo debe alejarse claramente de la cuerda
+   y volver a cruzarla para que suene otra vez, y un rasgueo con
+   varios dedos suena una vez por cuerda. La cuerda se ilumina al
+   acercarse un dedo (aviso sin sonido), con destello y el nombre de
+   la nota al sonar. Cuanto más rápido el cruce, más fuerte suena,
    con el instrumento de cada cuerda. Las ancladas **no se borran solas**
    (ya no hay borrado por permanencia) y persisten aunque las manos
    salgan de cuadro.
@@ -138,10 +142,14 @@ primera apertura sí necesita conexión para descargar MediaPipe.
   manual, arrastre con Pointer Events (`touch-action:none`). La cuerda
   anclada guarda extremos, nota e instrumento y ya no depende de las
   manos; solo se retira con Deshacer o Borrar.
-- **Pulsación**: cualquier yema que atraviese una cuerda fija (cruce
-  con tolerancia entre su posición anterior y la actual), con velocidad
-  mínima y volumen según la velocidad de cruce. La cuerda vibra
-  visualmente ~0,6 s.
+- **Pulsación**: solo un cruce real de un dedo (de un lado de la
+  línea de la cuerda al otro dentro del tramo, con pequeña extensión
+  en los extremos), evaluado con el barrido interpolado de los huesos
+  de los dedos entre frames. Un cruce = un sonido: estado por dedo y
+  cuerda desarmado tras sonar hasta alejarse >60 px, bloqueo por mano
+  hasta alejarse entera y ventana de 250 ms por cuerda. La banda de
+  proximidad solo ilumina, no suena. Volumen según la velocidad de
+  cruce; la cuerda vibra visualmente ~0,6 s.
 - **Audio**: todo sintetizado, con buffers generados bajo demanda y
   cacheados por instrumento+nota (no se pre-renderizan las 36×5):
   guitarra/arpa/bajo con Karplus-Strong de distinto carácter (bajo una
