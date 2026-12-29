@@ -13,12 +13,17 @@ vídeo se procesa en tu dispositivo y no sale de él.
 ## Cómo se toca
 
 1. Pulsa **«Activar cámara y tocar»** y da permiso de cámara.
-2. **Elige nota e instrumento** en el panel inferior: nota
-   **Auto (longitud)** —larga grave, corta aguda— o una concreta de la
-   pentatónica de Do en dos octavas (Do4…La5), e instrumento:
-   **guitarra, arpa, piano, bajo o campana** (al elegirlo suena una
-   prueba con la nota seleccionada). Cada cuerda guarda su nota y su
-   instrumento y los muestra en una etiqueta en un extremo.
+2. **Elige nota o acorde e instrumento** en el panel inferior
+   (plegable con ▾):
+   - *Nota*: **todas las notas cromáticas de Do3 a Si5** —teclado de
+     12 teclas con sostenidos y selector de octava 3/4/5— o **Auto**
+     por longitud (larga grave Do3, corta aguda Si5).
+   - *Acorde*: raíz cromática (o **Auto raíz** por longitud) y tipo:
+     mayor, menor, disminuido, aumentado, sus2, sus4, 6, m6, 7, maj7,
+     m7, m7♭5, dim7, 9 y add9. Al elegirlo suena una prueba arpegiada.
+   - Instrumento: **guitarra, arpa, piano, bajo o campana** (al
+     elegirlo suena una prueba). Cada cuerda guarda su nota y su
+     instrumento y los muestra en una etiqueta en un extremo.
 3. **Créala con manos o manual** (selector Manos/Manual):
    - *Manos*: junta las puntas de los índices hasta tocarse, separa
      las manos hasta donde quieras la cuerda y quédate quieto un
@@ -27,14 +32,19 @@ vídeo se procesa en tu dispositivo y no sale de él.
      aviso en vez de soltarse en silencio.
    - *Manual*: arrastra el dedo (o el ratón) sobre la pantalla para
      dibujarla y suelta: queda fija donde la dibujaste.
-   Repite para crear hasta **doce**, en cualquier posición y orientación.
+   Un acorde crea un **grupo de cuerdas paralelas** (la fundamental
+   donde la dibujas, las demás desplazadas unos píxeles) con etiqueta
+   del acorde, para tocarlas una a una o rasguearlas barriendo.
+   Repite sin límite práctico (**64** cuerdas), en cualquier posición
+   y orientación.
 4. **Tócalas atravesándolas** con cualquier dedo de cualquier mano,
    como en el vídeo; en manual, tocándolas o barriéndolas con el dedo
    en pantalla. Cuanto más rápido el cruce, más fuerte suena, con el
    instrumento de cada cuerda. Las ancladas **no se borran solas**
    (ya no hay borrado por permanencia) y persisten aunque las manos
    salgan de cuadro.
-5. **«Deshacer»** retira la última creada y **«Borrar»** las retira todas.
+5. **«Deshacer»** retira la última creada (el grupo entero si era un
+   acorde) y **«Borrar»** las retira todas.
 
 Si no oyes nada, usa el botón **«🔊 Probar sonido»** de la pantalla
 inicial: toca un arpegio sin cámara y te dice si el audio está activo
@@ -44,9 +54,10 @@ Detalles: el toque de índices se mide como distancia normalizada por
 el tamaño de la mano; los índices se suavizan (EMA) y la quietud para
 anclar admite el temblor normal del seguimiento, pero moverse reinicia
 el temporizador. Longitud mínima para anclar: 12 % de la diagonal. En Auto la
-nota sale de la longitud, cuantizada en escala logarítmica a la
-pentatónica mayor de Do en dos octavas (Do4…La5); si eliges una nota
-concreta, esa manda sea cual sea la longitud. Mientras creas una
+nota sale de la longitud, cromática en escala logarítmica de Do3 a
+Si5; si eliges una nota concreta, esa manda sea cual sea la longitud.
+En acorde Auto, la raíz sale de la longitud igual. Si una nota del
+acorde pasaría de Si5, baja una octava para seguir en el rango. Mientras creas una
 cuerda no se pulsan las demás (separar los índices cruzaría cuerdas sin
 querer) y tras anclarla hay un breve enfriamiento para que alejar las
 manos no la dispare. El cruce acepta pasar cerca cambiando de lado,
@@ -91,16 +102,18 @@ primera apertura sí necesita conexión para descargar MediaPipe.
   con tolerancia entre su posición anterior y la actual), con velocidad
   mínima y volumen según la velocidad de cruce. La cuerda vibra
   visualmente ~0,6 s.
-- **Audio**: todo sintetizado y cacheado por instrumento+nota:
+- **Audio**: todo sintetizado, con buffers generados bajo demanda y
+  cacheados por instrumento+nota (no se pre-renderizan las 36×5):
   guitarra/arpa/bajo con Karplus-Strong de distinto carácter (bajo una
   octava abajo y redondeado), piano aditivo con decaimiento y campana
   FM inarmónica; reverb por convolución con impulso generado. Sin
   archivos de sonido.
 - **Panel**: terminal abajo a la derecha al estilo del reel: motor,
-  fps, manos, puntos, `strings N`, modo/instrumento, nota elegida,
-  `gap` entre índices, eventos (`fingers touch - pinch`,
-  `string anchored manual (Sol4 piano, len 0.29)`, `pluck (Sol4 piano)`,
-  `undo (...)`) y la última
+  fps, manos, puntos, `strings N`, modo/instrumento, nota o acorde
+  elegido, `gap` entre índices, eventos (`fingers touch - pinch`,
+  `string anchored manual (Fa#4 piano, len 0.29)`,
+  `chord created La m7 x4 piano`, `pluck (Sol5 piano)`,
+  `undo chord La m7 (4 strings)`) y la última
   pulsación (cuerda, velocidad y posición 0–1 a lo largo de ella).
 
 ## Ejecutar en local
@@ -127,10 +140,12 @@ rewrites sin tocar el manifest.
 En `verificacion/` están las capturas de escritorio y móvil, el test de
 la lógica pura (`test-logica.js`: intersección, crear cuerdas fijas
 por quietud, nota manual vs Auto, instrumento por cuerda, persistencia
-y deshacer, límite de 12 y síntesis de los cinco instrumentos;
-30 pruebas) y los scripts de navegador con cámara falsa
-(`verificar-manual.js` crea una cuerda arrastrando, elige Piano+Sol4,
-la toca, comprueba que no se borra sola y deshace la segunda).
+y deshacer, límite de 64, las 36 notas cromáticas con sus frecuencias,
+intervalos de los 15 tipos de acorde, grupo paralelo y deshacer grupo,
+y síntesis de los cinco instrumentos; 33 pruebas) y los scripts de
+navegador con cámara falsa (`verificar-acordes.js` crea Fa#4 manual,
+crea el acorde La m7 de 4 cuerdas, lo rasguea y deshace el grupo;
+`verificar-manual.js` es la verificación de la v7).
 Crear y pulsar con manos reales no se pudo probar en el entorno de
 desarrollo (sin cámara física): queda pendiente probarlo con una
 cámara de verdad.

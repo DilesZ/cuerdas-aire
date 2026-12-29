@@ -138,6 +138,15 @@
   .chip.activo{background:linear-gradient(92deg,#7dd7ff,#a8ffc9); color:#08101f; border-color:transparent}
   .accion-panel:disabled{opacity:.42; cursor:default}
   .fila-acciones{justify-content:space-between; flex-wrap:wrap}
+  #panel.plegado .fila-plegable{display:none}
+  .teclas{display:grid; grid-template-columns:repeat(12,1fr); gap:4px; flex:1}
+  .tecla{min-height:42px; border:1px solid rgba(255,255,255,.35); border-radius:9px;
+    background:rgba(255,255,255,.92); color:#141830; font-weight:700; font-size:.68rem; padding:4px 0}
+  .tecla.sostenido{background:#141830; color:#fff}
+  .tecla.activo{background:linear-gradient(180deg,#7dd7ff,#a8ffc9); color:#08101f; border-color:transparent}
+  .chip.mini{min-height:38px; padding:6px 10px; font-size:.8rem}
+  .fila-wrap{flex-wrap:wrap}
+  #terminal{max-width:min(300px,60vw); overflow:hidden}
   .segmentado{display:flex; gap:7px}
   #aviso{
     position:absolute; top:calc(64px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%);
@@ -147,10 +156,10 @@
   }
   #aviso.visible{display:block}
   #pista{
-    position:absolute; left:14px; bottom:calc(222px + env(safe-area-inset-bottom));
+    position:absolute; left:14px; bottom:calc(var(--panel-alto,300px) + 20px + env(safe-area-inset-bottom));
     padding:11px 18px; border-radius:18px;
     background:rgba(10,12,24,.66); border:1px solid var(--borde); backdrop-filter:blur(6px);
-    font-size:.95rem; font-weight:600; text-align:left; max-width:min(46vw,420px);
+    font-size:.95rem; font-weight:600; text-align:left; max-width:min(38vw,420px);
     display:none; pointer-events:none;
     animation:pista-pulso 1.8s ease-in-out infinite;
   }
@@ -182,7 +191,7 @@
   @keyframes girar{to{transform:rotate(360deg)}}
   #terminal{
     position:absolute; right:calc(12px + env(safe-area-inset-right));
-    bottom:calc(222px + env(safe-area-inset-bottom));
+    bottom:calc(var(--panel-alto,300px) + 20px + env(safe-area-inset-bottom));
     font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
     font-size:12.5px; line-height:1.65; color:#9fe8b1;
     background:rgba(4,10,6,.68); border:1px solid rgba(110,255,160,.28);
@@ -231,10 +240,10 @@
     <div class="cuerdas-deco" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
 
     <div class="pasos">
-      <div class="paso"><span class="num">1</span><b>Elige nota e instrumento</b>
-        <p>En el escenario elige la nota de la próxima cuerda (o Auto por longitud) y su instrumento: guitarra, arpa, piano, bajo o campana.</p></div>
+      <div class="paso"><span class="num">1</span><b>Elige nota o acorde</b>
+        <p>Todas las notas cromáticas de Do3 a Si5 (o Auto por longitud) y todos los acordes: mayor, menor, 7, maj7, m7, disminuido… más instrumento: guitarra, arpa, piano, bajo o campana.</p></div>
       <div class="paso"><span class="num">2</span><b>Créala con manos o manual</b>
-        <p>Con manos: junta los índices, separa y quédate quieto para fijarla. Manual: arrastra el dedo sobre la pantalla y suelta donde quieras dejarla. Hasta doce.</p></div>
+        <p>Con manos: junta los índices, separa y quédate quieto para fijarla. Manual: arrastra el dedo sobre la pantalla y suelta donde quieras dejarla. Un acorde crea un grupo de cuerdas paralelas para rasguear. Sin límite práctico (64).</p></div>
       <div class="paso"><span class="num">3</span><b>Atraviésalas</b>
         <p>Toca las cuerdas fijas atravesándolas con cualquier dedo, como en el vídeo; en manual también con un toque. No se borran solas: usa Deshacer o Borrar.</p></div>
     </div>
@@ -278,12 +287,23 @@
       <span class="segmentado">
         <button id="btn-deshacer" class="accion-panel" type="button" disabled>↩ Deshacer</button>
         <button id="btn-borrar" class="accion-panel" type="button" disabled>Borrar</button>
+        <button id="btn-plegar" class="accion-panel" type="button" aria-label="Plegar o desplegar el panel">▾</button>
       </span>
     </div>
-    <div class="fila-panel"><span class="etiqueta-panel">Instrumento</span>
+    <div class="fila-panel fila-plegable"><span class="etiqueta-panel">Instrumento</span>
       <span id="chips-instrumentos" class="chips"></span></div>
-    <div class="fila-panel"><span class="etiqueta-panel">Nota</span>
-      <span id="chips-notas" class="chips"></span></div>
+    <div class="fila-panel fila-plegable fila-wrap">
+      <span class="segmentado" role="group" aria-label="Nota o acorde">
+        <button id="tab-nota" class="chip activo" type="button">Nota</button>
+        <button id="tab-acorde" class="chip" type="button">Acorde</button>
+      </span>
+      <span id="chips-octava" class="segmentado" role="group" aria-label="Octava"></span>
+      <button id="chip-auto" class="chip mini activo" type="button">Auto</button>
+    </div>
+    <div class="fila-panel fila-plegable"><span id="teclas-notas" class="teclas"></span></div>
+    <div class="fila-panel fila-plegable" id="fila-acordes" style="display:none">
+      <span class="etiqueta-panel">Tipo</span>
+      <span id="chips-acordes" class="chips"></span></div>
   </div>
   <div id="terminal" aria-hidden="true"></div>
 </section>
@@ -398,7 +418,7 @@ var CuerdasLogica = (function () {
 
   var CONTACTO_ENTRA = 0.38;   // por debajo: los índices se tocan
   var CONTACTO_CERCA = 1.25;   // desde aquí se muestra el anillo
-  var MAX_CUERDAS = 12;
+  var MAX_CUERDAS = 64;
   var ANCLAR_MS = 600;         // quietud para fijar la cuerda
   var GRACIA_MANOS_MS = 3500;  // conservar provisional si se pierden las manos
   var LONGITUD_MIN_REL = 0.12; // longitud mínima (fracción de la diagonal)
@@ -409,14 +429,27 @@ var CuerdasLogica = (function () {
     return 1 - (distNorm - CONTACTO_ENTRA) / (CONTACTO_CERCA - CONTACTO_ENTRA);
   }
 
-  // Nota según longitud: larga = grave, corta = aguda, cuantizada a la
-  // pentatónica mayor de Do en dos octavas (índice 0=Do4 … 9=La5).
-  // Escala logarítmica entre el 12 % y el 90 % de la diagonal.
+  // Todas las notas cromáticas Do3..Si5 (MIDI 48..83, 36 notas).
+  var NOMBRES_CROMATICOS = ['Do','Do#','Re','Re#','Mi','Fa','Fa#','Sol','Sol#','La','La#','Si'];
+  var COLORES_CLASE = ['#ff5d73','#ff7a59','#ffb86b','#ffd166','#ffe66d','#b8f26d',
+    '#6dffa8','#4de3c2','#7dd7ff','#7aa2ff','#c792ff','#ff8fab'];
+  var NOTAS_CROMATICAS = [];
+  for (var midi = 48; midi <= 83; midi++) {
+    var clase = midi % 12, octava = Math.floor(midi / 12) - 1;
+    NOTAS_CROMATICAS.push({
+      midi: midi, clase: clase, octava: octava,
+      nombre: NOMBRES_CROMATICOS[clase] + octava,
+      frecuencia: 440 * Math.pow(2, (midi - 69) / 12),
+      color: COLORES_CLASE[clase]
+    });
+  }
+  // Nota según longitud (Auto): larga = grave Do3, corta = aguda Si5,
+  // cromática en escala logarítmica entre el 12 % y el 90 % de la diagonal.
   function notaPorLongitud(longitudRel) {
     var min = LONGITUD_MIN_REL, max = 0.9;
     var x = Math.max(min, Math.min(max, longitudRel || min));
     var t = (Math.log(x) - Math.log(min)) / (Math.log(max) - Math.log(min));
-    return Math.max(0, Math.min(9, Math.round((1 - t) * 9)));
+    return Math.max(0, Math.min(35, Math.round((1 - t) * 35)));
   }
 
   function estadoCreacionInicial() {
@@ -472,8 +505,47 @@ var CuerdasLogica = (function () {
   var INSTRUMENTOS = ['guitarra','arpa','piano','bajo','campana'];
   // Nota elegida (-1 = Auto por longitud) o la de la longitud.
   function resolverNota(notaSeleccionada, longitudRel) {
-    return (notaSeleccionada >= 0 && notaSeleccionada <= 9)
+    return (notaSeleccionada >= 0 && notaSeleccionada <= 35)
       ? notaSeleccionada : notaPorLongitud(longitudRel);
+  }
+  // Todos los acordes: raíz cromática + tipo (intervalos en semitonos).
+  var TIPOS_ACORDE = [
+    { id:'mayor', nombre:'Mayor', sufijo:'', intervalos:[0,4,7] },
+    { id:'menor', nombre:'Menor', sufijo:'m', intervalos:[0,3,7] },
+    { id:'disminuido', nombre:'Disminuido', sufijo:'dim', intervalos:[0,3,6] },
+    { id:'aumentado', nombre:'Aumentado', sufijo:'aug', intervalos:[0,4,8] },
+    { id:'sus2', nombre:'sus2', sufijo:'sus2', intervalos:[0,2,7] },
+    { id:'sus4', nombre:'sus4', sufijo:'sus4', intervalos:[0,5,7] },
+    { id:'6', nombre:'6', sufijo:'6', intervalos:[0,4,7,9] },
+    { id:'m6', nombre:'m6', sufijo:'m6', intervalos:[0,3,7,9] },
+    { id:'7', nombre:'7', sufijo:'7', intervalos:[0,4,7,10] },
+    { id:'maj7', nombre:'maj7', sufijo:'maj7', intervalos:[0,4,7,11] },
+    { id:'m7', nombre:'m7', sufijo:'m7', intervalos:[0,3,7,10] },
+    { id:'m7b5', nombre:'m7♭5', sufijo:'m7b5', intervalos:[0,3,6,10] },
+    { id:'dim7', nombre:'dim7', sufijo:'dim7', intervalos:[0,3,6,9] },
+    { id:'9', nombre:'9', sufijo:'9', intervalos:[0,4,7,10,14] },
+    { id:'add9', nombre:'add9', sufijo:'add9', intervalos:[0,4,7,14] }
+  ];
+  function tipoAcorde(id) {
+    for (var i = 0; i < TIPOS_ACORDE.length; i++)
+      if (TIPOS_ACORDE[i].id === id) return TIPOS_ACORDE[i];
+    return TIPOS_ACORDE[0];
+  }
+  // Índices de nota del acorde; si una nota se sale por arriba (Si5),
+  // baja una octava para seguir dentro del rango Do3..Si5.
+  function notasDeAcorde(raiz, tipoId) {
+    var tipo = tipoAcorde(tipoId);
+    return tipo.intervalos.map(function (intervalo) {
+      var n = raiz + intervalo;
+      while (n > 35) n -= 12;
+      while (n < 0) n += 12;
+      return n;
+    });
+  }
+  function nombreAcorde(raiz, tipoId) {
+    var tipo = tipoAcorde(tipoId);
+    var base = NOMBRES_CROMATICOS[NOTAS_CROMATICAS[raiz].clase];
+    return tipo.sufijo ? base + ' ' + tipo.sufijo : base + ' mayor';
   }
   // Crea el objeto cuerda anclada: guarda nota e instrumento propios.
   function crearCuerda(opciones) {
@@ -487,16 +559,57 @@ var CuerdasLogica = (function () {
       instrumento: INSTRUMENTOS.indexOf(opciones.instrumento) >= 0
         ? opciones.instrumento : 'guitarra',
       origen: opciones.origen || 'manos',
+      grupo: opciones.grupo || null,
+      acorde: opciones.acorde || null,
+      esFundamental: !!opciones.esFundamental,
       longitudRel: longitudRel,
       vibracion: { inicio: opciones.ahora || 0, amplitud: 14 },
       ultimoDisparo: (opciones.ahora || 0) + 500
     };
   }
-  // Deshacer: devuelve lista nueva sin la última y la quitada (o null).
+  // Grupo de cuerdas paralelas de un acorde: la fundamental queda en la
+  // posición dibujada y las demás se desplazan en perpendicular.
+  // opciones: {a,b,diagonal,raizSeleccionada,tipoAcorde,instrumento,
+  //            origen,ahora,grupo,signo,espaciado}
+  function crearGrupoAcorde(opciones) {
+    var diagonal = opciones.diagonal || 1;
+    var longitudRel = Math.hypot(opciones.b.x-opciones.a.x,
+                                 opciones.b.y-opciones.a.y) / diagonal;
+    var raiz = resolverNota(opciones.raizSeleccionada, longitudRel);
+    var notas = notasDeAcorde(raiz, opciones.tipoAcorde);
+    var etiqueta = nombreAcorde(raiz, opciones.tipoAcorde);
+    var dx = opciones.b.x - opciones.a.x, dy = opciones.b.y - opciones.a.y;
+    var longitud = Math.hypot(dx, dy) || 1;
+    var signo = opciones.signo === -1 ? -1 : 1;
+    var px = (-dy / longitud) * signo, py = (dx / longitud) * signo;
+    var espaciado = opciones.espaciado || 18;
+    return notas.map(function (nota, i) {
+      return crearCuerda({
+        a: { x: opciones.a.x + px * espaciado * i,
+             y: opciones.a.y + py * espaciado * i },
+        b: { x: opciones.b.x + px * espaciado * i,
+             y: opciones.b.y + py * espaciado * i },
+        diagonal: diagonal, notaSeleccionada: nota,
+        instrumento: opciones.instrumento, origen: opciones.origen,
+        ahora: opciones.ahora, grupo: opciones.grupo,
+        acorde: etiqueta, esFundamental: i === 0
+      });
+    });
+  }
+  // Deshacer: quita la última cuerda o el grupo entero del acorde.
   function deshacerUltima(cuerdas) {
-    if (!cuerdas.length) return { cuerdas: cuerdas.slice(), quitada: null };
-    return { cuerdas: cuerdas.slice(0, -1),
-             quitada: cuerdas[cuerdas.length - 1] };
+    if (!cuerdas.length)
+      return { cuerdas: cuerdas.slice(), quitada: null, quitadas: [] };
+    var ultima = cuerdas[cuerdas.length - 1];
+    if (ultima.grupo) {
+      var quitadas = cuerdas.filter(function (c) {
+        return c.grupo === ultima.grupo; });
+      return { cuerdas: cuerdas.filter(function (c) {
+                 return c.grupo !== ultima.grupo; }),
+               quitada: ultima, quitadas: quitadas };
+    }
+    return { cuerdas: cuerdas.slice(0, -1), quitada: ultima,
+             quitadas: [ultima] };
   }
   // Si las manos se pierden creando, la provisional se conserva unos
   // segundos en vez de soltarse en silencio.
@@ -577,6 +690,13 @@ var CuerdasLogica = (function () {
     deshacerUltima: deshacerUltima,
     conservarProvisional: conservarProvisional,
     muestrasInstrumento: muestrasInstrumento,
+    NOTAS_CROMATICAS: NOTAS_CROMATICAS,
+    NOMBRES_CROMATICOS: NOMBRES_CROMATICOS,
+    TIPOS_ACORDE: TIPOS_ACORDE,
+    tipoAcorde: tipoAcorde,
+    notasDeAcorde: notasDeAcorde,
+    nombreAcorde: nombreAcorde,
+    crearGrupoAcorde: crearGrupoAcorde,
     INSTRUMENTOS: INSTRUMENTOS,
     GRACIA_MANOS_MS: GRACIA_MANOS_MS,
     interseccionSegmentos: interseccionSegmentos,
@@ -594,6 +714,8 @@ const { cruceConTolerancia, distanciaPuntoSegmento,
         distanciaNormalizada, proximidadContacto, notaPorLongitud,
         estadoCreacionInicial, evaluarCreacion, resolverNota, crearCuerda,
         deshacerUltima, conservarProvisional, muestrasInstrumento,
+        NOTAS_CROMATICAS, NOMBRES_CROMATICOS, TIPOS_ACORDE,
+        notasDeAcorde, nombreAcorde, crearGrupoAcorde,
         MAX_CUERDAS } = window.CuerdasLogica;
 
 // ---------- Constantes ----------
@@ -604,20 +726,9 @@ const URL_MODELO = 'https://storage.googleapis.com/mediapipe-models/hand_landmar
 
 // Yemas: pulgar, índice, medio, anular, meñique.
 const YEMAS = [4, 8, 12, 16, 20];
-// Pentatónica mayor de Do en dos octavas: la nota de cada cuerda fija
-// sale de su longitud (larga = grave Do4, corta = aguda La5).
-const NOTAS = [
-  { nombre: 'Do4',  frecuencia: 261.63, color: '#ff5d73' },
-  { nombre: 'Re4',  frecuencia: 293.66, color: '#ffb86b' },
-  { nombre: 'Mi4',  frecuencia: 329.63, color: '#ffe66d' },
-  { nombre: 'Sol4', frecuencia: 392.00, color: '#6dffa8' },
-  { nombre: 'La4',  frecuencia: 440.00, color: '#7dd7ff' },
-  { nombre: 'Do5',  frecuencia: 523.25, color: '#c792ff' },
-  { nombre: 'Re5',  frecuencia: 587.33, color: '#ff8fab' },
-  { nombre: 'Mi5',  frecuencia: 659.25, color: '#ffd166' },
-  { nombre: 'Sol5', frecuencia: 783.99, color: '#8affc1' },
-  { nombre: 'La5',  frecuencia: 880.00, color: '#9be7ff' }
-];
+// Todas las notas cromáticas Do3..Si5 (36). En Auto, la nota sale de
+// la longitud: larga = grave Do3, corta = aguda Si5.
+const NOTAS = NOTAS_CROMATICAS;
 const INSTRUMENTOS_UI = [
   { id: 'guitarra', nombre: '🎸 Guitarra', corto: 'Gui' },
   { id: 'arpa', nombre: '🪉 Arpa', corto: 'Arp' },
@@ -665,7 +776,12 @@ let progresoAnclaje = 0;
 let indicesSuaves = null;      // índices con suavizado EMA para crear
 let gapIndices = null;         // distancia normalizada entre índices
 let modoCreacion = 'manos';       // 'manos' | 'manual'
+let tipoSeleccion = 'nota';       // 'nota' | 'acorde'
+let octavaSeleccionada = 4;       // octava del teclado (3, 4 o 5)
 let notaSeleccionada = -1;        // -1 = Auto por longitud
+let raizSeleccionada = -1;        // raíz del acorde, -1 = Auto
+let tipoAcordeSeleccionado = 'mayor';
+let contadorGrupos = 0;
 let instrumentoSeleccionado = 'guitarra';
 let provisionalManual = null;     // {a,b,longitudRel} arrastrando
 let puntero = null;               // arrastre manual en curso
@@ -740,16 +856,83 @@ function tocarNota(indice, volumen, instrumento = instrumentoSeleccionado) {
   fuente.start();
 }
 
+// Raíz efectiva del acorde (Auto = por longitud; en pruebas, Mi4).
+function raizEfectiva(longitudRel) {
+  if (raizSeleccionada >= 0) return raizSeleccionada;
+  return longitudRel === undefined ? 16 : resolverNota(-1, longitudRel);
+}
+function tocarAcordePrueba(volumen) {
+  const raiz = raizEfectiva();
+  notasDeAcorde(raiz, tipoAcordeSeleccionado).forEach((nota, i) => {
+    setTimeout(() => tocarNota(nota, volumen, instrumentoSeleccionado), i * 110);
+  });
+  return nombreAcorde(raiz, tipoAcordeSeleccionado);
+}
+// Cuántas cuerdas crearía la selección actual (1 o las del acorde).
+function cuerdasPorCrear() {
+  return tipoSeleccion === 'acorde'
+    ? notasDeAcorde(raizEfectiva(0.4), tipoAcordeSeleccionado).length : 1;
+}
+// Signo del desplazamiento del grupo: hacia el centro de la pantalla,
+// para que las paralelas no se salgan por el borde.
+function signoGrupo(a, b) {
+  const dx = b.x - a.x, dy = b.y - a.y;
+  const longitud = Math.hypot(dx, dy) || 1;
+  const px = -dy / longitud, py = dx / longitud;
+  const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+  const haciaCentro = px * (window.innerWidth / 2 - mx)
+                    + py * (window.innerHeight / 2 - my);
+  return haciaCentro >= 0 ? 1 : -1;
+}
+// Crea la cuerda o el grupo de acorde y lo añade a las fijas.
+// Devuelve las creadas (vacío si no caben).
+function crearSeleccion(a, b, diagonal, origen, ahora) {
+  if (cuerdasFijas.length + cuerdasPorCrear() > MAX_CUERDAS) return [];
+  let creadas;
+  if (tipoSeleccion === 'acorde') {
+    creadas = crearGrupoAcorde({ a, b, diagonal,
+      raizSeleccionada, tipoAcorde: tipoAcordeSeleccionado,
+      instrumento: instrumentoSeleccionado, origen, ahora,
+      grupo: 'g' + (++contadorGrupos), signo: signoGrupo(a, b) });
+  } else {
+    creadas = [crearCuerda({ a, b, diagonal, notaSeleccionada,
+      instrumento: instrumentoSeleccionado, origen, ahora })];
+  }
+  cuerdasFijas.push(...creadas);
+  return creadas;
+}
+function confirmarCreacion(creadas, origen, ahora) {
+  const primera = creadas[0];
+  destelloAnclaje = { x: (primera.a.x + primera.b.x) / 2,
+    y: (primera.a.y + primera.b.y) / 2, nota: primera.nota, inicio: ahora };
+  if (primera.acorde) {
+    ultimoEvento = `chord created ${primera.acorde} x${creadas.length} ${primera.instrumento}`;
+    creadas.forEach((cuerda, i) => {
+      setTimeout(() => tocarNota(cuerda.nota, 0.45, cuerda.instrumento), i * 80);
+    });
+    mostrarTexto(primera.acorde, NOTAS[primera.nota].color);
+  } else {
+    ultimoEvento = `string anchored${origen === 'manual' ? ' manual' : ''} ` +
+      `(${NOTAS[primera.nota].nombre} ${primera.instrumento}, ` +
+      `len ${primera.longitudRel.toFixed(2)})`;
+    tocarNota(primera.nota, 0.5, primera.instrumento);
+    mostrarNota(primera.nota);
+  }
+  actualizarBotonesCuerdas();
+}
+
 // Prueba de sonido sin cámara: separa «no suena» de «no disparo el gesto».
 async function probarSonido() {
   try {
     prepararAudio();
     await audioCtx.resume();
-    if (notaSeleccionada >= 0) {
+    if (tipoSeleccion === 'acorde') {
+      tocarAcordePrueba(0.85);
+    } else if (notaSeleccionada >= 0) {
       tocarNota(notaSeleccionada, 0.9, instrumentoSeleccionado);
     } else {
-      NOTAS.slice(0, 5).forEach((nota, i) => {
-        setTimeout(() => tocarNota(i, 0.85, instrumentoSeleccionado), i * 160);
+      [12, 16, 19, 24, 28].forEach((indice, i) => { // Do4 Mi4 Sol4 Do5 Mi5
+        setTimeout(() => tocarNota(indice, 0.85, instrumentoSeleccionado), i * 160);
       });
     }
     sonidoEstado.textContent = audioCtx.state === 'running'
@@ -1105,7 +1288,7 @@ function actualizarCreacion(manos, ahora, diagonal) {
     gap: gapIndices,
     a: indicesSuaves[0], b: indicesSuaves[1],
     diagonal,
-    puedeCrear: cuerdasFijas.length < MAX_CUERDAS
+    puedeCrear: cuerdasFijas.length + cuerdasPorCrear() <= MAX_CUERDAS
   }, ahora);
   creacion = r.estado;
   provisional = r.provisional;
@@ -1116,31 +1299,21 @@ function actualizarCreacion(manos, ahora, diagonal) {
   } else if (r.evento === 'full') {
     ultimoEvento = `strings full (${MAX_CUERDAS})`;
   } else if (r.evento === 'anchored' && provisional) {
-    const cuerda = crearCuerda({ a: provisional.a, b: provisional.b,
-      diagonal, notaSeleccionada, instrumento: instrumentoSeleccionado,
-      origen: 'manos', ahora });
-    const nota = cuerda.nota;
-    cuerdasFijas.push(cuerda);
-    destelloAnclaje = {
-      x: (provisional.a.x + provisional.b.x) / 2,
-      y: (provisional.a.y + provisional.b.y) / 2,
-      nota, inicio: ahora
-    };
-    ultimoEvento = `string anchored (${NOTAS[nota].nombre} ${cuerda.instrumento}, ` +
-      `len ${provisional.longitudRel.toFixed(2)})`;
-    tocarNota(nota, 0.5, cuerda.instrumento); // confirmación de su nota
-    mostrarNota(nota);
+    const creadas = crearSeleccion(provisional.a, provisional.b,
+                                   diagonal, 'manos', ahora);
+    if (creadas.length) confirmarCreacion(creadas, 'manos', ahora);
     provisional = null; progresoAnclaje = 0;
   }
 }
 
-function mostrarNota(nota) {
-  notaActual.textContent = NOTAS[nota].nombre;
-  notaActual.style.color = NOTAS[nota].color;
+function mostrarTexto(texto, color) {
+  notaActual.textContent = texto;
+  notaActual.style.color = color;
   notaActual.classList.remove('suena');
   void notaActual.offsetWidth; // reinicia la animación
   notaActual.classList.add('suena');
 }
+function mostrarNota(nota) { mostrarTexto(NOTAS[nota].nombre, NOTAS[nota].color); }
 
 function actualizarPista(numManos) {
   let texto = '';
@@ -1148,9 +1321,9 @@ function actualizarPista(numManos) {
   if (avisoTemporal && ahora < avisoTemporalHasta) texto = avisoTemporal;
   else if (modoCreacion === 'manual') {
     texto = provisionalManual
-      ? 'Suelta para fijar la cuerda ahí'
+      ? (tipoSeleccion === 'acorde' ? 'Suelta para fijar el acorde ahí' : 'Suelta para fijar la cuerda ahí')
       : (cuerdasFijas.length >= MAX_CUERDAS
-        ? 'Doce cuerdas: tócalas o deshaz la última'
+        ? `${MAX_CUERDAS} cuerdas: tócalas o deshaz la última`
         : 'Arrastra sobre la pantalla para dibujar una cuerda; toca una cuerda para pulsarla');
   } else if (creacion.fase === 'creando' && manosPerdidasDesde !== null) {
     texto = 'No veo las dos manos: mantengo tu cuerda unos segundos…';
@@ -1159,7 +1332,7 @@ function actualizarPista(numManos) {
       ? 'Quédate quieto un instante para fijar la cuerda ahí'
       : 'Separa las manos hasta donde quieras la cuerda';
   } else if (numManos === 2 && cuerdasFijas.length >= MAX_CUERDAS) {
-    texto = 'Doce cuerdas creadas: atraviésalas para tocar, o deshaz la última';
+    texto = `${MAX_CUERDAS} cuerdas creadas: atraviésalas para tocar, o deshaz la última`;
   } else if (numManos === 2 && cuerdasFijas.length === 0) {
     texto = 'Junta las puntas de los índices para crear tu primera cuerda';
   } else if (numManos >= 1 && cuerdasFijas.length > 0 && !haTocado) {
@@ -1178,6 +1351,7 @@ function actualizarBotonesCuerdas() {
   const ultima = cuerdasFijas[cuerdasFijas.length - 1];
   escenario.dataset.ultimaNota = ultima ? NOTAS[ultima.nota].nombre : '';
   escenario.dataset.ultimoInstrumento = ultima ? ultima.instrumento : '';
+  escenario.dataset.ultimoAcorde = ultima && ultima.acorde ? ultima.acorde : '';
 }
 
 function borrarCuerdas() {
@@ -1194,7 +1368,9 @@ function deshacer() {
   const r = deshacerUltima(cuerdasFijas);
   if (!r.quitada) return;
   cuerdasFijas = r.cuerdas;
-  ultimoEvento = `undo (${NOTAS[r.quitada.nota].nombre} ${r.quitada.instrumento})`;
+  ultimoEvento = r.quitada.acorde
+    ? `undo chord ${r.quitada.acorde} (${r.quitadas.length} strings)`
+    : `undo (${NOTAS[r.quitada.nota].nombre} ${r.quitada.instrumento})`;
   actualizarBotonesCuerdas();
 }
 
@@ -1326,7 +1502,9 @@ function dibujarCuerdasFijas(ahora) {
     trazarCuerda(cuerda.a, cuerda.b, NOTAS[cuerda.nota].color,
                  cuerda.vibracion, ahora, false);
     // Etiqueta nota+instrumento junto a un extremo.
-    const etiqueta = NOTAS[cuerda.nota].nombre + ' ' + cortoInstrumento(cuerda.instrumento);
+    const etiqueta = (cuerda.esFundamental && cuerda.acorde
+      ? cuerda.acorde + ' · ' : '')
+      + NOTAS[cuerda.nota].nombre + ' ' + cortoInstrumento(cuerda.instrumento);
     ctx.font = '700 12px system-ui, sans-serif';
     const anchoEtiqueta = ctx.measureText(etiqueta).width + 14;
     const ex = Math.max(6, Math.min(window.innerWidth - anchoEtiqueta - 6, cuerda.a.x + 10));
@@ -1343,9 +1521,25 @@ function dibujarCuerdasFijas(ahora) {
 // Provisional mientras se crea: discontinua, sigue a los índices, con
 // anillo de progreso de anclaje al quedarse quieto y nota prevista.
 function dibujarProvisional(ahora, prov) {
-  const nota = resolverNota(notaSeleccionada, prov.longitudRel);
+  const esAcorde = tipoSeleccion === 'acorde';
+  const nota = esAcorde ? raizEfectiva(prov.longitudRel)
+                        : resolverNota(notaSeleccionada, prov.longitudRel);
   const color = NOTAS[nota].color;
-  trazarCuerda(prov.a, prov.b, color, null, ahora, true);
+  if (esAcorde) {
+    const notas = notasDeAcorde(nota, tipoAcordeSeleccionado);
+    const dx = prov.b.x - prov.a.x, dy = prov.b.y - prov.a.y;
+    const longitud = Math.hypot(dx, dy) || 1;
+    const signo = signoGrupo(prov.a, prov.b);
+    const px = (-dy / longitud) * signo, py = (dx / longitud) * signo;
+    notas.forEach((n, i) => {
+      trazarCuerda(
+        { x: prov.a.x + px * 18 * i, y: prov.a.y + py * 18 * i },
+        { x: prov.b.x + px * 18 * i, y: prov.b.y + py * 18 * i },
+        NOTAS[n].color, null, ahora, true);
+    });
+  } else {
+    trazarCuerda(prov.a, prov.b, color, null, ahora, true);
+  }
   const mx = (prov.a.x + prov.b.x) / 2;
   const my = (prov.a.y + prov.b.y) / 2;
   if (progresoAnclaje > 0) {
@@ -1361,13 +1555,15 @@ function dibujarProvisional(ahora, prov) {
   ctx.textAlign = 'center';
   ctx.fillStyle = color;
   ctx.shadowColor = 'rgba(0,0,0,0.8)'; ctx.shadowBlur = 8;
-  ctx.fillText(NOTAS[nota].nombre + ' ' + cortoInstrumento(instrumentoSeleccionado), mx, my - 30);
+  ctx.fillText((esAcorde ? nombreAcorde(nota, tipoAcordeSeleccionado)
+                         : NOTAS[nota].nombre)
+    + ' ' + cortoInstrumento(instrumentoSeleccionado), mx, my - 30);
   ctx.shadowBlur = 0;
 }
 
 // Anillo de proximidad sobre los índices al acercarlos para crear.
 function dibujarProximidad(manos) {
-  if (gapIndices === null || cuerdasFijas.length >= MAX_CUERDAS) return;
+  if (gapIndices === null || cuerdasFijas.length + cuerdasPorCrear() > MAX_CUERDAS) return;
   const p = proximidadContacto(gapIndices);
   if (p <= 0) return;
   const radio = 38 - p * 25; // se cierra de 38 a 13 px
@@ -1413,7 +1609,9 @@ function actualizarTerminal(ahora) {
     `points ${manosDetectadas * 21}\n` +
     `strings ${creadas}\n` +
     `mode   ${modoCreacion} ${instrumentoSeleccionado}\n` +
-    `note   ${notaSeleccionada >= 0 ? NOTAS[notaSeleccionada].nombre : 'auto'}\n` +
+    (tipoSeleccion === 'acorde'
+      ? `chord  ${nombreAcorde(raizEfectiva(), tipoAcordeSeleccionado)}${raizSeleccionada < 0 ? ' (auto root)' : ''}\n`
+      : `note   ${notaSeleccionada >= 0 ? NOTAS[notaSeleccionada].nombre : 'auto'}\n`) +
     (gapIndices !== null ? `gap    ${gapIndices.toFixed(2)}\n` : 'gap    -\n') +
     `${ultimoEvento}\n` +
     (p
@@ -1431,6 +1629,11 @@ btnBorrar.addEventListener('click', borrarCuerdas);
 btnDeshacer.addEventListener('click', deshacer);
 
 // ---------- Selectores: modo, instrumento, nota ----------
+function medirPanel() {
+  const panel = $('panel');
+  if (panel) document.documentElement.style.setProperty(
+    '--panel-alto', panel.offsetHeight + 'px');
+}
 function construirSelectores() {
   const contInst = $('chips-instrumentos');
   contInst.innerHTML = '';
@@ -1442,39 +1645,91 @@ function construirSelectores() {
     b.addEventListener('click', () => {
       instrumentoSeleccionado = inst.id;
       construirSelectores();
-      // Prueba inmediata con la nota elegida (o Mi4 en Auto).
       try { prepararAudio();
-        tocarNota(notaSeleccionada >= 0 ? notaSeleccionada : 2, 0.85, inst.id);
+        if (tipoSeleccion === 'acorde') tocarAcordePrueba(0.8);
+        else tocarNota(notaSeleccionada >= 0 ? notaSeleccionada : 16,
+                       0.85, inst.id); // Mi4 en Auto
       } catch (_) {}
       ultimoEvento = 'instrument ' + inst.id;
     });
     contInst.appendChild(b);
   }
-  const contNotas = $('chips-notas');
-  contNotas.innerHTML = '';
-  const opciones = [{ valor: -1, nombre: 'Auto (longitud)' },
-    ...NOTAS.map((n, i) => ({ valor: i, nombre: n.nombre }))];
-  for (const op of opciones) {
+  // Pestañas Nota / Acorde
+  $('tab-nota').classList.toggle('activo', tipoSeleccion === 'nota');
+  $('tab-acorde').classList.toggle('activo', tipoSeleccion === 'acorde');
+  $('fila-acordes').style.display = tipoSeleccion === 'acorde' ? '' : 'none';
+  const autoActivo = tipoSeleccion === 'acorde'
+    ? raizSeleccionada < 0 : notaSeleccionada < 0;
+  $('chip-auto').classList.toggle('activo', autoActivo);
+  $('chip-auto').textContent = tipoSeleccion === 'acorde'
+    ? 'Auto raíz' : 'Auto';
+  // Octava del teclado
+  const contOct = $('chips-octava');
+  contOct.innerHTML = '';
+  for (const octava of [3, 4, 5]) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip mini' +
+      (octava === octavaSeleccionada ? ' activo' : '');
+    b.textContent = 'Oct ' + octava; b.dataset.octava = String(octava);
+    b.addEventListener('click', () => {
+      octavaSeleccionada = octava; construirSelectores();
+    });
+    contOct.appendChild(b);
+  }
+  // Teclado cromático de la octava elegida (nota o raíz del acorde)
+  const contTeclas = $('teclas-notas');
+  contTeclas.innerHTML = '';
+  const seleccionada = tipoSeleccion === 'acorde'
+    ? raizSeleccionada : notaSeleccionada;
+  NOMBRES_CROMATICOS.forEach((nombre, clase) => {
+    const indice = (octavaSeleccionada - 3) * 12 + clase;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'tecla' + (nombre.includes('#') ? ' sostenido' : '')
+      + (indice === seleccionada ? ' activo' : '');
+    b.textContent = nombre; b.dataset.pc = String(clase);
+    b.dataset.nota = String(indice);
+    b.setAttribute('aria-label', NOTAS[indice].nombre);
+    b.addEventListener('click', () => {
+      if (tipoSeleccion === 'acorde') {
+        raizSeleccionada = indice;
+        construirSelectores();
+        try { prepararAudio(); tocarAcordePrueba(0.85); } catch (_) {}
+        ultimoEvento = 'chord ' +
+          nombreAcorde(indice, tipoAcordeSeleccionado);
+      } else {
+        notaSeleccionada = indice;
+        construirSelectores();
+        try { prepararAudio();
+          tocarNota(indice, 0.85, instrumentoSeleccionado);
+        } catch (_) {}
+        ultimoEvento = 'note ' + NOTAS[indice].nombre;
+      }
+    });
+    contTeclas.appendChild(b);
+  });
+  // Tipos de acorde
+  const contAcordes = $('chips-acordes');
+  contAcordes.innerHTML = '';
+  for (const tipo of TIPOS_ACORDE) {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'chip' +
-      (op.valor === notaSeleccionada ? ' activo' : '');
-    b.textContent = op.nombre; b.dataset.nota = String(op.valor);
-    if (op.valor >= 0) b.style.borderColor = NOTAS[op.valor].color;
+      (tipo.id === tipoAcordeSeleccionado ? ' activo' : '');
+    b.textContent = tipo.nombre; b.dataset.acorde = tipo.id;
     b.addEventListener('click', () => {
-      notaSeleccionada = op.valor;
+      tipoAcordeSeleccionado = tipo.id;
       construirSelectores();
-      if (op.valor >= 0) {
-        try { prepararAudio();
-          tocarNota(op.valor, 0.85, instrumentoSeleccionado);
-        } catch (_) {}
-      }
-      ultimoEvento = 'note ' + op.nombre;
+      try { prepararAudio();
+        const nombre = tocarAcordePrueba(0.85);
+        ultimoEvento = 'chord ' + nombre;
+      } catch (_) {}
     });
-    contNotas.appendChild(b);
+    contAcordes.appendChild(b);
   }
   $('modo-manos').classList.toggle('activo', modoCreacion === 'manos');
   $('modo-manual').classList.toggle('activo', modoCreacion === 'manual');
   escenario.classList.toggle('modo-manual', modoCreacion === 'manual');
+  requestAnimationFrame(medirPanel);
 }
 function fijarModo(modo) {
   modoCreacion = modo;
@@ -1486,6 +1741,26 @@ function fijarModo(modo) {
 }
 $('modo-manos').addEventListener('click', () => fijarModo('manos'));
 $('modo-manual').addEventListener('click', () => fijarModo('manual'));
+$('tab-nota').addEventListener('click', () => {
+  tipoSeleccion = 'nota'; ultimoEvento = 'select note'; construirSelectores();
+});
+$('tab-acorde').addEventListener('click', () => {
+  tipoSeleccion = 'acorde'; ultimoEvento = 'select chord'; construirSelectores();
+  try { prepararAudio(); tocarAcordePrueba(0.8); } catch (_) {}
+});
+$('chip-auto').addEventListener('click', () => {
+  if (tipoSeleccion === 'acorde') raizSeleccionada = -1;
+  else notaSeleccionada = -1;
+  ultimoEvento = tipoSeleccion === 'acorde' ? 'chord root auto' : 'note auto';
+  construirSelectores();
+});
+$('btn-plegar').addEventListener('click', () => {
+  const panel = $('panel');
+  panel.classList.toggle('plegado');
+  $('btn-plegar').textContent = panel.classList.contains('plegado') ? '▴' : '▾';
+  requestAnimationFrame(medirPanel);
+});
+window.addEventListener('resize', () => requestAnimationFrame(medirPanel));
 construirSelectores();
 
 // ---------- Creación y toque manuales (dedo o ratón) ----------
@@ -1518,10 +1793,10 @@ lienzo.addEventListener('pointerdown', (e) => {
                                      cuerdasFijas[sobre].b);
     pulsarCuerda(sobre, 0.8, d.u, 0.5, performance.now());
     puntero.tocadas.add(sobre);
-  } else if (cuerdasFijas.length < MAX_CUERDAS) {
+  } else if (cuerdasFijas.length + cuerdasPorCrear() <= MAX_CUERDAS) {
     provisionalManual = { a: punto, b: punto, longitudRel: 0 };
   } else {
-    avisoTemporal = 'Doce cuerdas: deshaz la última o borra para crear otra';
+    avisoTemporal = `${MAX_CUERDAS} cuerdas: deshaz la última o borra para crear otra`;
     avisoTemporalHasta = performance.now() + 3000;
     ultimoEvento = `strings full (${MAX_CUERDAS})`;
   }
@@ -1559,19 +1834,14 @@ function soltarPuntero(e) {
   const ahora = performance.now();
   if (!puntero.tocando && provisionalManual) {
     const diagonal = Math.hypot(window.innerWidth, window.innerHeight);
-    if (provisionalManual.longitudRel >= 0.12
-        && cuerdasFijas.length < MAX_CUERDAS) {
-      const cuerda = crearCuerda({ a: provisionalManual.a,
-        b: provisionalManual.b, diagonal, notaSeleccionada,
-        instrumento: instrumentoSeleccionado, origen: 'manual', ahora });
-      cuerdasFijas.push(cuerda);
-      destelloAnclaje = { x: (cuerda.a.x + cuerda.b.x) / 2,
-        y: (cuerda.a.y + cuerda.b.y) / 2, nota: cuerda.nota, inicio: ahora };
-      ultimoEvento = `string anchored manual (${NOTAS[cuerda.nota].nombre} ` +
-        `${cuerda.instrumento}, len ${cuerda.longitudRel.toFixed(2)})`;
-      tocarNota(cuerda.nota, 0.55, cuerda.instrumento);
-      mostrarNota(cuerda.nota);
-      actualizarBotonesCuerdas();
+    if (provisionalManual.longitudRel >= 0.12) {
+      const creadas = crearSeleccion(provisionalManual.a,
+        provisionalManual.b, diagonal, 'manual', ahora);
+      if (creadas.length) confirmarCreacion(creadas, 'manual', ahora);
+      else {
+        avisoTemporal = `${MAX_CUERDAS} cuerdas: deshaz o borra para crear otra`;
+        avisoTemporalHasta = ahora + 3000;
+      }
     } else if (provisionalManual.longitudRel > 0.02) {
       avisoTemporal = 'Cuerda demasiado corta: arrastra un poco más';
       avisoTemporalHasta = ahora + 2500;
