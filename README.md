@@ -77,8 +77,18 @@ vídeo se procesa en tu dispositivo y no sale de él.
    con el instrumento de cada cuerda. Las ancladas **no se borran solas**
    (ya no hay borrado por permanencia) y persisten aunque las manos
    salgan de cuadro.
-5. **«Deshacer»** retira la última creada (el grupo entero si era un
-   acorde) y **«Borrar»** las retira todas.
+5. **Seleccionar una cuerda**: toca **uno de sus extremos** en
+   pantalla (dedo o ratón, en Manos y en Manual; radio generoso) y
+   queda resaltada con anillos en las clavijas y una mini-barra de
+   acciones: **✥ Mover** (arrastra sobre la pantalla para moverla
+   entera), **🗑 Eliminar esta cuerda** (solo esa, sin borrar la
+   escena ni el resto de su grupo de acorde) y **✕** cerrar la
+   selección. También puedes arrastrar directamente un extremo para
+   cambiar su posición, longitud u orientación (conserva nota e
+   instrumento), o arrastrar el cuerpo de la seleccionada para
+   moverla entera. Tocar fuera deselecciona. **«Deshacer»** revierte
+   lo último hecho —crear, mover, eliminar una o borrar todas— y
+   **«Borrar»** las retira todas.
 6. **Escenas guardadas**: con cuerdas creadas, botón 💾 de la barra
    superior o sección «Escenas guardadas» del panel (hoja plegable en
    móvil, lateral en PC). Escribe un nombre —o deja el «Escena 1»,
@@ -100,8 +110,9 @@ vídeo se procesa en tu dispositivo y no sale de él.
    1–2 cuerdas, ritmo y octavas de la misma nota). Suena al crearla
    iluminando la cuerda de cada nota; el reproductor tiene
    **play/pausa**, **parar**, barra de progreso con tiempos (tocable
-   para saltar), **🎲 Otra melodía** para componer otra distinta y
-   **⬇ Descargar MP3**: renderiza offline con los mismos
+   para saltar), **🎲 Otra melodía** para componer otra distinta,
+   **✕** para cerrar la ventana y descartar la melodía (para el
+   audio; no es pausa) y **⬇ Descargar MP3**: renderiza offline con los mismos
    instrumentos y codifica un **MP3 real a 160 kbps** en el propio
    navegador (archivo `cuerdas-melodia-AAAAMMDD-HHMMSS.mp3`).
 
@@ -186,7 +197,19 @@ primera apertura sí necesita conexión para descargar MediaPipe.
   remapeo de grupos de acorde al cargar), persistencia en
   `localStorage` (`cuerdas-escenas-v1`) y exportar/importar JSON con
   validación de notas, instrumentos y coordenadas.
-- **Melodía** (v18): generador puro `generarMelodia(cuerdas, semilla)`
+- **Selección** (v19): funciones puras `extremoEnPunto` (radio
+  36 px), `eliminarCuerda` (solo una, el grupo queda),
+  `moverExtremoCuerda` y `moverCuerdaEntera` (con recorte al
+  escenario y longitud mínima) en la lógica; mini-barra flotante de
+  cristal sobre la cuerda con Mover/Eliminar esta cuerda/✕, anillos
+  en las clavijas y un historial de Deshacer unificado
+  (crear/mover/eliminar una/borrar todas en orden; al cargar una
+  escena se vacía y Deshacer quita la última o el grupo, como
+  siempre). El toque en pantalla selecciona/mueve y el cruce con la
+  mano en el aire sigue pulsando; mientras se arrastra una selección
+  no se crea ni se pulsa.
+- **Melodía** (v18, ✕ cerrar/descartar en v19): generador puro
+  `generarMelodia(cuerdas, semilla)`
   en la lógica (6 compases a 96, 7 a 112 u 8 a 128 bpm = 15 s;
   motivo con variación, bajo, arpegios de grupo de acorde, cierre en
   la fundamental; 1–2 cuerdas con octavas de la misma clase).
@@ -241,7 +264,7 @@ tipos de acorde, grupo paralelo y deshacer grupo, y síntesis de los
 nuevo y antiguo conservada, serializar/deserializar escenas con
 posiciones relativas y grupo de acorde conservado, validación de
 importadas, nombre por defecto y guardar/renombrar/borrar en lista;
-55 pruebas) y los scripts de navegador con cámara
+62 pruebas) y los scripts de navegador con cámara
 falsa (`verificar-pulgares.js` es la verificación de la v10: stub de
 MediaPipe con manos sintéticas guionizadas —pulgares juntos, midiendo
 con la nota en vivo y anclaje al abrir— en móvil y PC, capturas
@@ -263,7 +286,13 @@ escena antigua de la v16 (violín) cargando desde localStorage, móvil
 instrumentos, crear melodía, play con progreso avanzando, pausa,
 otra melodía distinta y descarga MP3 capturada y validada por
 cabecera de frames y duración, móvil y PC, captura
-`melodia-reproductor-movil.png`).
+`melodia-reproductor-movil.png`); `verificar-seleccion.js` es la de
+la v19 (crear 3 cuerdas manuales en móvil, seleccionar la del medio
+por un extremo, mover el extremo conservando nota/instrumento,
+deseleccionar tocando fuera, eliminar solo esa, Deshacer la
+recupera y cerrar/descartar la melodía con ✕ parando el audio; en
+PC, eliminar una cuerda de un grupo de acorde dejando el resto y
+cerrar la melodía; captura `seleccion-cuerda-movil.png`).
 Crear y pulsar con manos reales no se pudo probar en el entorno de
 desarrollo (sin cámara física): queda pendiente probarlo con una
 cámara de verdad.

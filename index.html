@@ -105,8 +105,8 @@
     position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
     transform:scaleX(-1); /* espejo, como mirarse */
   }
-  #lienzo{position:absolute; inset:0; width:100%; height:100%; pointer-events:none; touch-action:none}
-  #escenario.modo-manual #lienzo{pointer-events:auto; cursor:crosshair}
+  #lienzo{position:absolute; inset:0; width:100%; height:100%; pointer-events:auto; touch-action:none}
+  #escenario.modo-manual #lienzo{cursor:crosshair}
   .barra{
     position:absolute; top:calc(8px + env(safe-area-inset-top)); left:8px; right:8px;
     display:flex; align-items:center; gap:8px; pointer-events:none; z-index:6;
@@ -459,6 +459,30 @@
   @media (min-width:900px){
     #reproductor{left:16px;right:auto;bottom:16px;width:min(540px,calc(100% - 388px))}
   }
+  /* ===== v19: cerrar/descartar melodía y cuerda seleccionada ===== */
+  #btn-rep-cerrar{background:linear-gradient(135deg,#fb7185,#e11d48);border:0;
+    color:#fff;min-width:46px;box-shadow:0 10px 26px rgba(225,29,72,.45)}
+  #btn-rep-cerrar:hover{background:linear-gradient(135deg,#fda4af,#f43f5e)}
+  #acciones-cuerda{position:absolute;z-index:8;display:none;align-items:center;gap:6px;
+    transform:translate(-50%,-100%);max-width:calc(100vw - 16px);
+    background:linear-gradient(160deg,rgba(30,24,64,.9),rgba(8,10,26,.92));
+    border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:6px;
+    backdrop-filter:blur(20px) saturate(1.4);
+    box-shadow:0 20px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.2)}
+  #acciones-cuerda.visible{display:flex;animation:rep-entra .25s ease}
+  #sel-info{font-weight:900;font-size:.86rem;padding:0 4px 0 10px;white-space:nowrap}
+  .sel-btn{min-height:42px;border-radius:999px;border:1px solid rgba(255,255,255,.25);
+    background:rgba(255,255,255,.09);color:#fff;font-weight:800;font-size:.88rem;
+    padding:7px 13px;white-space:nowrap}
+  .sel-btn:hover{background:rgba(255,255,255,.17)}
+  #btn-sel-mover.activo{background:linear-gradient(92deg,#22d3ee,#a78bfa);
+    color:#08101f;border-color:transparent}
+  #btn-sel-eliminar{background:linear-gradient(92deg,#fb7185,#f43f5e);border:0;color:#fff}
+  #btn-sel-cerrar{min-width:42px;padding:7px 10px}
+  @media (max-width:560px){
+    #sel-info{display:none}
+    .sel-btn{font-size:.82rem;padding:7px 10px}
+  }
 </style>
 </head>
 <body>
@@ -478,7 +502,7 @@
       <div class="paso"><span class="num">2</span><b>Mide con los pulgares y abre</b>
         <p>Junta las puntas de los pulgares y sepáralos: la nota cambia en vivo con el largo (larga grave, corta aguda, todas las cromáticas de Do3 a Si5). Cuando oigas la que quieres, abre las manos y la cuerda queda fija con esa nota. Manual: arrastra el dedo y suelta. Sin límite práctico (64).</p></div>
       <div class="paso"><span class="num">3</span><b>Atraviésalas</b>
-        <p>Toca las cuerdas fijas atravesándolas con cualquier dedo, como en el vídeo; en manual también con un toque. No se borran solas: usa Deshacer o Borrar. Y puedes <b>guardar escenas</b> con nombre para recargarlas cuando quieras.</p></div>
+        <p>Toca las cuerdas fijas atravesándolas con cualquier dedo, como en el vídeo; en manual también con un toque. No se borran solas. <b>Toca un extremo</b> de una cuerda en pantalla para seleccionarla: arrástralo para moverla o elimínala solo a ella, sin borrar la escena. Y puedes <b>guardar escenas</b> con nombre y componer una <b>melodía de 15 s</b> con 🎵 para oírla o descargarla en MP3 (su ventana se cierra y se descarta con ✕).</p></div>
     </div>
 
     <button id="btn-arranque" type="button">Activar cámara y tocar</button><br>
@@ -574,11 +598,18 @@
       </div>
     </div>
   </div>
+  <div id="acciones-cuerda" aria-label="Acciones de la cuerda seleccionada">
+    <span id="sel-info"></span>
+    <button id="btn-sel-mover" class="sel-btn" type="button" aria-pressed="false" title="Mover la cuerda entera arrastrando">✥ Mover</button>
+    <button id="btn-sel-eliminar" class="sel-btn" type="button" title="Eliminar solo esta cuerda">🗑 Eliminar esta cuerda</button>
+    <button id="btn-sel-cerrar" class="sel-btn" type="button" aria-label="Cerrar selección" title="Cerrar selección">✕</button>
+  </div>
   <div id="reproductor" aria-label="Reproductor de la melodía">
     <div class="rep-cabecera">
       <span class="rep-titulo">🎵 Tu melodía<small id="rep-detalle"></small></span>
       <button id="btn-rep-parar" class="rep-btn" type="button" aria-label="Parar y volver al principio" title="Parar">⏹</button>
       <button id="btn-rep-play" class="rep-btn" type="button" aria-label="Reproducir melodía" title="Reproducir">▶</button>
+      <button id="btn-rep-cerrar" class="rep-btn" type="button" aria-label="Cerrar y descartar la melodía" title="Cerrar y descartar">✕</button>
     </div>
     <div class="rep-progreso">
       <span id="rep-tiempo">0:00</span>
@@ -1145,6 +1176,73 @@ var CuerdasLogica = (function () {
     return { cuerdas: cuerdas.slice(0, -1), quitada: ultima,
              quitadas: [ultima] };
   }
+  // ---- Seleccionar, mover y eliminar UNA cuerda (v19) ----
+  // Extremo (clavija) más cercano a un punto, dentro de un radio
+  // generoso para el dedo. Devuelve {indice, extremo:'a'|'b',
+  // distancia} o null si ningún extremo está cerca.
+  function extremoEnPunto(cuerdas, punto, radio) {
+    var limite = radio || 36, mejor = null;
+    (cuerdas || []).forEach(function (cuerda, indice) {
+      ['a', 'b'].forEach(function (extremo) {
+        var d = Math.hypot(punto.x - cuerda[extremo].x,
+                           punto.y - cuerda[extremo].y);
+        if (d <= limite && (!mejor || d < mejor.distancia))
+          mejor = { indice: indice, extremo: extremo, distancia: d };
+      });
+    });
+    return mejor;
+  }
+  // Elimina solo la cuerda del índice (si es de un grupo de acorde,
+  // el resto del grupo queda). No muta la lista original.
+  function eliminarCuerda(cuerdas, indice) {
+    if (!cuerdas || indice < 0 || indice >= cuerdas.length)
+      return { cuerdas: (cuerdas || []).slice(), quitada: null };
+    return {
+      cuerdas: cuerdas.filter(function (_, i) { return i !== indice; }),
+      quitada: cuerdas[indice]
+    };
+  }
+  function limitar(v, min, max) {
+    return Math.max(min, Math.min(max, v));
+  }
+  // Mueve un extremo a un punto (con margen dentro del escenario y
+  // longitud mínima para que la cuerda no degenere). Conserva nota,
+  // instrumento y grupo: solo cambia la geometría. Devuelve copia.
+  function moverExtremoCuerda(cuerda, extremo, punto, ancho, alto) {
+    var margen = 6;
+    var destino = {
+      x: limitar(punto.x, margen, Math.max(margen, ancho - margen)),
+      y: limitar(punto.y, margen, Math.max(margen, alto - margen))
+    };
+    var otro = extremo === 'a' ? cuerda.b : cuerda.a;
+    var dx = destino.x - otro.x, dy = destino.y - otro.y;
+    var distancia = Math.hypot(dx, dy);
+    if (distancia < 24) {
+      if (distancia < 0.01) { dx = 24; dy = 0; distancia = 24; }
+      destino = { x: otro.x + dx / distancia * 24,
+                  y: otro.y + dy / distancia * 24 };
+    }
+    var copia = Object.assign({}, cuerda,
+      { a: { x: cuerda.a.x, y: cuerda.a.y },
+        b: { x: cuerda.b.x, y: cuerda.b.y } });
+    copia[extremo] = destino;
+    return copia;
+  }
+  // Mueve la cuerda entera un desplazamiento, sin salirse del
+  // escenario. Devuelve copia con la misma nota e instrumento.
+  function moverCuerdaEntera(cuerda, dx, dy, ancho, alto) {
+    var margen = 6;
+    var minX = Math.min(cuerda.a.x, cuerda.b.x);
+    var maxX = Math.max(cuerda.a.x, cuerda.b.x);
+    var minY = Math.min(cuerda.a.y, cuerda.b.y);
+    var maxY = Math.max(cuerda.a.y, cuerda.b.y);
+    var sx = limitar(dx, margen - minX, Math.max(margen - minX, ancho - margen - maxX));
+    var sy = limitar(dy, margen - minY, Math.max(margen - minY, alto - margen - maxY));
+    return Object.assign({}, cuerda, {
+      a: { x: cuerda.a.x + sx, y: cuerda.a.y + sy },
+      b: { x: cuerda.b.x + sx, y: cuerda.b.y + sy }
+    });
+  }
   // Si las manos se pierden creando, la provisional se conserva unos
   // segundos en vez de soltarse en silencio.
   function conservarProvisional(perdidaDesde, ahoraMs) {
@@ -1572,6 +1670,10 @@ var CuerdasLogica = (function () {
     resolverNota: resolverNota,
     crearCuerda: crearCuerda,
     deshacerUltima: deshacerUltima,
+    extremoEnPunto: extremoEnPunto,
+    eliminarCuerda: eliminarCuerda,
+    moverExtremoCuerda: moverExtremoCuerda,
+    moverCuerdaEntera: moverCuerdaEntera,
     conservarProvisional: conservarProvisional,
     muestrasInstrumento: muestrasInstrumento,
     NOTAS_CROMATICAS: NOTAS_CROMATICAS,
@@ -1613,7 +1715,9 @@ const { serializarEscena, validarEscena, deserializarEscena,
         distanciaNormalizada, proximidadContacto, extensionMano,
         notaPorLongitud,
         estadoCreacionInicial, evaluarCreacion, resolverNota, crearCuerda,
-        deshacerUltima, conservarProvisional, muestrasInstrumento,
+        deshacerUltima, extremoEnPunto, eliminarCuerda,
+        moverExtremoCuerda, moverCuerdaEntera,
+        conservarProvisional, muestrasInstrumento,
         NOTAS_CROMATICAS, NOMBRES_CROMATICOS, TIPOS_ACORDE,
         notasDeAcorde, nombreAcorde, crearGrupoAcorde,
         MAX_CUERDAS, generarMelodia } = window.CuerdasLogica;
@@ -1706,6 +1810,9 @@ const btnMelodiaBarra = $('btn-melodia-barra');
 const btnCrearMelodia = $('btn-crear-melodia');
 const notaMelodia = $('nota-melodia');
 const reproductor = $('reproductor');
+const accionesCuerda = $('acciones-cuerda');
+const selInfo = $('sel-info');
+const btnSelMover = $('btn-sel-mover');
 const archivoEscena = $('archivo-escena');
 
 // ---------- Estado ----------
@@ -1767,6 +1874,18 @@ let melodiaPausadaEn = null;   // segundos transcurridos al pausar
 let melodiaSonando = false;
 let melodiaIntervalo = null;
 let melodiaEventosEncendidos = new Set();
+// Cuerda seleccionada tocando un extremo en pantalla (v19):
+// {cuerda, extremo:'a'|'b'} o null. Arrastrar el extremo lo mueve;
+// arrastrar el cuerpo (o con «Mover» armado) mueve la cuerda entera.
+let seleccion = null;
+let arrastreSeleccion = null; // arrastre de selección en curso
+let moverArmado = false;      // botón Mover: el próximo arrastre mueve
+// Historial de Deshacer unificado: crear / eliminar una / mover /
+// borrar todas, en orden, para que Deshacer revierta lo último hecho
+// sea lo que sea. Al cargar una escena se vacía y Deshacer vuelve a
+// quitar la última cuerda o grupo, como siempre.
+let historial = [];
+let contadorIdsCuerda = 0;
 
 // ---------- Audio ----------
 function prepararAudio() {
@@ -1873,7 +1992,10 @@ function crearSeleccion(a, b, diagonal, origen, ahora, notaMedida) {
     creadas = [crearCuerda({ a, b, diagonal, notaSeleccionada: nota,
       instrumento: instrumentoSeleccionado, origen, ahora })];
   }
+  creadas.forEach(asegurarIdCuerda);
   cuerdasFijas.push(...creadas);
+  registrarHistorial({ tipo: 'crear',
+                       ids: creadas.map((c) => c.id) });
   return creadas;
 }
 function confirmarCreacion(creadas, origen, ahora) {
@@ -1966,6 +2088,21 @@ function pararMelodia(ocultar) {
   if (ocultar) { reproductor.classList.remove('visible');
     melodiaActual = null; }
   pintarProgresoMelodia();
+}
+// Botón ✕ del reproductor: para el audio, DESCARTA la melodía
+// generada y cierra la ventana. No es pausa: para oír otra hay que
+// crearla de nuevo con 🎵.
+function cerrarMelodia() {
+  if (!melodiaActual && !reproductor.classList.contains('visible'))
+    return;
+  pararMelodia(true);
+  $('rep-relleno').style.width = '0%';
+  $('rep-tiempo').textContent = '0:00';
+  escenario.dataset.melodiaProgreso = '0.00';
+  escenario.dataset.melodiaEventos = '0';
+  ultimoEvento = 'melody discarded';
+  avisoTemporal = 'Melodía cerrada y descartada';
+  avisoTemporalHasta = performance.now() + 2400;
 }
 function reproducirMelodia(desde) {
   if (!melodiaActual) return;
@@ -2318,6 +2455,8 @@ function detenerTodo() {
   creacion = estadoCreacionInicial(); provisional = null;
   progresoAnclaje = 0; pulgaresSuaves = null; gapPulgares = null;
   provisionalManual = null; puntero = null; manosPerdidasDesde = null;
+  seleccion = null; arrastreSeleccion = null; moverArmado = false;
+  historial = [];
   destelloAnclaje = null;
   ultimoEvento = 'strings 0'; actualizarBotonesCuerdas();
   haTocado = false; ultimaPulsacion = null;
@@ -2362,6 +2501,7 @@ function ajustarLienzo() {
   lienzo.width = Math.round(anchoEscenario() * dpr);
   lienzo.height = Math.round(window.innerHeight * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  pintarSeleccion();
 }
 window.addEventListener('resize', ajustarLienzo);
 
@@ -2436,7 +2576,8 @@ function procesarYDibujar(manosCrudas, ahora) {
   // pierden a mitad de creación, la provisional se conserva unos
   // segundos con aviso en vez de soltarse en silencio; las ancladas
   // no se borran nunca por perder manos.
-  if (modoCreacion === 'manos' && manos.length === 2) {
+  if (modoCreacion === 'manos' && manos.length === 2
+      && !arrastreSeleccion) {
     if (manosPerdidasDesde !== null && creacion.fase === 'creando') {
       creacion = { ...creacion, refA: null, refB: null,
                    quietoDesde: ahora, aperturaArmada: false };
@@ -2469,7 +2610,8 @@ function procesarYDibujar(manosCrudas, ahora) {
   // silenciarla. Ya NO hay borrado por permanencia.
   const midiendoDeVerdad = creacion.fase === 'creando' && provisional
     && provisional.longitudRel >= 0.12 && manos.length === 2;
-  if (manos.length >= 1 && !midiendoDeVerdad && !puntero) {
+  if (manos.length >= 1 && !midiendoDeVerdad && !puntero
+      && !arrastreSeleccion) {
     detectarPulsaciones(manos, ahora, diagonal);
   }
 
@@ -2554,12 +2696,16 @@ function actualizarPista(numManos) {
   let texto = '';
   const ahora = performance.now();
   if (avisoTemporal && ahora < avisoTemporalHasta) texto = avisoTemporal;
-  else if (modoCreacion === 'manual') {
+  else if (seleccion) {
+    texto = moverArmado
+      ? 'Arrastra sobre la pantalla para mover la cuerda entera'
+      : `Cuerda ${NOTAS[seleccion.cuerda.nota].nombre} seleccionada: arrastra un extremo para moverla, o elimínala con la barra`;
+  } else if (modoCreacion === 'manual') {
     texto = provisionalManual
       ? (tipoSeleccion === 'acorde' ? 'Suelta para fijar el acorde ahí' : 'Suelta para fijar la cuerda ahí')
       : (cuerdasFijas.length >= MAX_CUERDAS
         ? `${MAX_CUERDAS} cuerdas: tócalas o deshaz la última`
-        : 'Arrastra sobre la pantalla para dibujar una cuerda; toca una cuerda para pulsarla');
+        : 'Arrastra para dibujar una cuerda; toca un extremo para seleccionar una');
   } else if (creacion.fase === 'creando' && manosPerdidasDesde !== null) {
     texto = 'No veo las dos manos: mantengo tu cuerda unos segundos…';
   } else if (creacion.fase === 'creando') {
@@ -2575,7 +2721,9 @@ function actualizarPista(numManos) {
   } else if (numManos === 2 && cuerdasFijas.length === 0) {
     texto = 'Junta las puntas de los pulgares para crear tu primera cuerda';
   } else if (numManos >= 1 && cuerdasFijas.length > 0 && !haTocado) {
-    texto = 'Cuerda fijada: atraviésala con un dedo para tocarla. Junta los pulgares para crear otra';
+    texto = 'Cuerda fijada: atraviésala con un dedo para tocarla. Toca un extremo en pantalla para seleccionarla';
+  } else if (numManos >= 1 && cuerdasFijas.length > 0) {
+    texto = 'Atraviesa las cuerdas para tocarlas; toca un extremo en pantalla para seleccionar una y moverla o eliminarla';
   } else if (numManos === 1 && cuerdasFijas.length === 0) {
     texto = 'Muestra la otra mano y junta los pulgares, o cambia a Manual';
   }
@@ -2584,8 +2732,12 @@ function actualizarPista(numManos) {
 }
 
 function actualizarBotonesCuerdas() {
+  if (seleccion && !cuerdasFijas.includes(seleccion.cuerda)) {
+    seleccion = null; moverArmado = false;
+  }
   btnBorrar.disabled = cuerdasFijas.length === 0;
-  btnDeshacer.disabled = cuerdasFijas.length === 0;
+  btnDeshacer.disabled = cuerdasFijas.length === 0
+    && historial.length === 0;
   btnGuardarEscena.disabled = cuerdasFijas.length === 0;
   btnGuardarEscenaBarra.disabled = cuerdasFijas.length === 0;
   notaMelodia.textContent = cuerdasFijas.length === 0
@@ -2609,10 +2761,15 @@ function actualizarBotonesCuerdas() {
   escenario.dataset.notaMedida = provActual
     && provActual.notaMedida !== undefined && provActual.notaMedida !== null
     ? NOTAS[provActual.notaMedida].nombre : '';
+  pintarSeleccion();
 }
 
 function borrarCuerdas() {
+  if (cuerdasFijas.length)
+    registrarHistorial({ tipo: 'borrar',
+                         antes: cuerdasFijas.map(clonarCuerda) });
   cuerdasFijas = [];
+  seleccion = null; arrastreSeleccion = null; moverArmado = false;
   creacion = estadoCreacionInicial();
   provisional = null; provisionalManual = null; progresoAnclaje = 0;
   haTocado = false;
@@ -2622,7 +2779,133 @@ function borrarCuerdas() {
   actualizarBotonesCuerdas();
 }
 
+// ---------- Selección de una cuerda e historial de Deshacer ----------
+function asegurarIdCuerda(cuerda) {
+  if (!cuerda.id) cuerda.id = 'c' + (++contadorIdsCuerda);
+  return cuerda.id;
+}
+function clonarCuerda(cuerda) {
+  return { ...cuerda, a: { ...cuerda.a }, b: { ...cuerda.b },
+           vibracion: cuerda.vibracion ? { ...cuerda.vibracion } : null };
+}
+function registrarHistorial(entrada) {
+  historial.push(entrada);
+  if (historial.length > 100) historial.shift();
+}
+function seleccionarCuerda(cuerda, extremo) {
+  seleccion = { cuerda, extremo: extremo || 'a' };
+  moverArmado = false;
+  ultimoEvento = `string selected (${NOTAS[cuerda.nota].nombre} ${cuerda.instrumento})`;
+  pintarSeleccion();
+}
+function cerrarSeleccion() {
+  seleccion = null; moverArmado = false;
+  pintarSeleccion();
+}
+// Mini-barra de acciones flotando sobre la cuerda seleccionada (o
+// bajo ella si está pegada arriba), siempre dentro del escenario.
+function pintarSeleccion() {
+  if (!accionesCuerda) return;
+  if (!seleccion || !cuerdasFijas.includes(seleccion.cuerda)) {
+    accionesCuerda.classList.remove('visible');
+    escenario.dataset.seleccion = '';
+    escenario.dataset.seleccionCoords = '';
+    return;
+  }
+  const cuerda = seleccion.cuerda;
+  selInfo.textContent = NOTAS[cuerda.nota].nombre + ' · '
+    + infoInstrumento(cuerda.instrumento).nombre;
+  btnSelMover.classList.toggle('activo', moverArmado);
+  btnSelMover.setAttribute('aria-pressed', String(moverArmado));
+  accionesCuerda.classList.add('visible');
+  const anchoBarra = accionesCuerda.offsetWidth || 320;
+  const mx = (cuerda.a.x + cuerda.b.x) / 2;
+  const x = Math.max(anchoBarra / 2 + 8,
+    Math.min(anchoEscenario() - anchoBarra / 2 - 8, mx));
+  const yArriba = Math.min(cuerda.a.y, cuerda.b.y) - 18;
+  if (yArriba >= 124) {
+    accionesCuerda.style.transform = 'translate(-50%,-100%)';
+    accionesCuerda.style.top =
+      Math.min(yArriba, window.innerHeight - 84) + 'px';
+  } else {
+    accionesCuerda.style.transform = 'translate(-50%,0)';
+    accionesCuerda.style.top = Math.min(
+      Math.max(cuerda.a.y, cuerda.b.y) + 18,
+      window.innerHeight - 84) + 'px';
+  }
+  accionesCuerda.style.left = x + 'px';
+  escenario.dataset.seleccion = NOTAS[cuerda.nota].nombre + ' '
+    + cuerda.instrumento + ' ' + seleccion.extremo;
+  escenario.dataset.seleccionCoords =
+    [cuerda.a.x, cuerda.a.y, cuerda.b.x, cuerda.b.y]
+      .map((v) => Math.round(v)).join(',');
+}
+// Elimina SOLO la cuerda seleccionada (el resto de la escena y de su
+// grupo de acorde queda). Deshacer la recupera en su sitio.
+function eliminarSeleccionada() {
+  if (!seleccion) return;
+  const indice = cuerdasFijas.indexOf(seleccion.cuerda);
+  if (indice < 0) { cerrarSeleccion(); return; }
+  const r = eliminarCuerda(cuerdasFijas, indice);
+  registrarHistorial({ tipo: 'eliminar',
+                       cuerda: clonarCuerda(r.quitada), indice });
+  cuerdasFijas = r.cuerdas;
+  seleccion = null; moverArmado = false;
+  ultimoEvento = `string deleted (${NOTAS[r.quitada.nota].nombre} ${r.quitada.instrumento})`;
+  avisoTemporal = `Cuerda ${NOTAS[r.quitada.nota].nombre} eliminada. Deshacer la recupera`;
+  avisoTemporalHasta = performance.now() + 3000;
+  actualizarBotonesCuerdas();
+}
+
 function deshacer() {
+  const entrada = historial.pop();
+  if (entrada) {
+    const ahora = performance.now();
+    if (entrada.tipo === 'crear') {
+      const quitadas = cuerdasFijas.filter(
+        (c) => entrada.ids.includes(c.id));
+      cuerdasFijas = cuerdasFijas.filter(
+        (c) => !entrada.ids.includes(c.id));
+      const q = quitadas[quitadas.length - 1];
+      ultimoEvento = q && q.acorde
+        ? `undo chord ${q.acorde} (${quitadas.length} strings)`
+        : q ? `undo (${NOTAS[q.nota].nombre} ${q.instrumento})`
+            : 'undo';
+    } else if (entrada.tipo === 'eliminar') {
+      const cuerda = clonarCuerda(entrada.cuerda);
+      asegurarIdCuerda(cuerda);
+      cuerda.ancladaEn = ahora; cuerda.ultimoDisparo = ahora;
+      cuerdasFijas.splice(
+        Math.min(entrada.indice, cuerdasFijas.length), 0, cuerda);
+      seleccion = { cuerda, extremo: 'a' }; moverArmado = false;
+      ultimoEvento = `undo delete (${NOTAS[cuerda.nota].nombre} ${cuerda.instrumento})`;
+    } else if (entrada.tipo === 'mover') {
+      const cuerda = cuerdasFijas.find((c) => c.id === entrada.id);
+      if (cuerda) {
+        cuerda.a = { ...entrada.antes.a };
+        cuerda.b = { ...entrada.antes.b };
+        cuerda.longitudRel = Math.hypot(cuerda.b.x - cuerda.a.x,
+          cuerda.b.y - cuerda.a.y)
+          / Math.hypot(anchoEscenario(), window.innerHeight);
+        seleccion = { cuerda, extremo: entrada.extremo || 'a' };
+        moverArmado = false;
+      }
+      ultimoEvento = 'undo move';
+    } else if (entrada.tipo === 'borrar') {
+      cuerdasFijas = entrada.antes.map((c) => {
+        const copia = clonarCuerda(c);
+        asegurarIdCuerda(copia);
+        copia.ancladaEn = ahora; copia.ultimoDisparo = ahora;
+        return copia;
+      });
+      seleccion = null; moverArmado = false;
+      ultimoEvento = `undo clear (${cuerdasFijas.length} strings)`;
+    }
+    actualizarBotonesCuerdas();
+    return;
+  }
+  // Sin historial (p. ej. justo tras cargar una escena): como siempre,
+  // quita la última cuerda o el grupo entero del acorde.
   const r = deshacerUltima(cuerdasFijas);
   if (!r.quitada) return;
   cuerdasFijas = r.cuerdas;
@@ -2731,6 +3014,9 @@ function aplicarEscena(escena) {
   cuerdasFijas = deserializarEscena(escena, anchoEscenario(),
     window.innerHeight, performance.now(),
     'escena' + (++contadorCargasEscena) + '-');
+  cuerdasFijas.forEach(asegurarIdCuerda);
+  historial = []; seleccion = null; arrastreSeleccion = null;
+  moverArmado = false;
   creacion = estadoCreacionInicial();
   provisional = null; provisionalManual = null; progresoAnclaje = 0;
   pistasManos = []; haTocado = false; ultimaPulsacion = null;
@@ -3139,13 +3425,34 @@ function dibujarCuerdasFijas(ahora) {
     const brillo = (cuerda.brilloHasta && ahora < cuerda.brilloHasta)
       ? (cuerda.brilloProximidad || 0) : 0;
     if (!brillo) cuerda.brilloProximidad = 0;
+    const esSeleccionada = !!seleccion && seleccion.cuerda === cuerda;
     trazarCuerda(cuerda.a, cuerda.b, NOTAS[cuerda.nota].color,
-                 cuerda.vibracion, ahora, false, brillo);
+                 cuerda.vibracion, ahora, false,
+                 esSeleccionada ? 1 : brillo);
+    if (esSeleccionada) {
+      // Anillos grandes en las clavijas: se ve cuál está agarrada.
+      for (const extremo of ['a', 'b']) {
+        const punto = cuerda[extremo];
+        ctx.beginPath();
+        ctx.arc(punto.x, punto.y,
+                extremo === seleccion.extremo ? 16 : 12,
+                0, Math.PI * 2);
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3;
+        ctx.shadowColor = NOTAS[cuerda.nota].color; ctx.shadowBlur = 16;
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+        ctx.beginPath();
+        ctx.arc(punto.x, punto.y, 4, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff'; ctx.fill();
+      }
+    }
     // Etiqueta nota+instrumento junto a un extremo.
     const etiqueta = (cuerda.esFundamental && cuerda.acorde
       ? cuerda.acorde + ' · ' : '')
       + NOTAS[cuerda.nota].nombre + ' ' + cortoInstrumento(cuerda.instrumento);
-    ctx.font = '700 12px system-ui, sans-serif';
+    ctx.font = esSeleccionada
+      ? '800 13px system-ui, sans-serif'
+      : '700 12px system-ui, sans-serif';
     const anchoEtiqueta = ctx.measureText(etiqueta).width + 14;
     const ex = Math.max(6, Math.min(anchoEscenario() - anchoEtiqueta - 6,
       cuerda.a.x + 10 + (c % 4) * 44)); // etiquetas escalonadas: no se tapan en acordes
@@ -3153,7 +3460,9 @@ function dibujarCuerdasFijas(ahora) {
     ctx.beginPath();
     ctx.roundRect(ex, ey - 15, anchoEtiqueta, 21, 10);
     ctx.fillStyle = 'rgba(8,10,22,0.72)'; ctx.fill();
-    ctx.strokeStyle = infoInstrumento(cuerda.instrumento).color; ctx.lineWidth = 1.4; ctx.stroke();
+    ctx.strokeStyle = esSeleccionada ? '#ffffff'
+      : infoInstrumento(cuerda.instrumento).color;
+    ctx.lineWidth = esSeleccionada ? 2.4 : 1.4; ctx.stroke();
     ctx.fillStyle = '#fff'; ctx.textAlign = 'left';
     ctx.fillText(etiqueta, ex + 7, ey);
   });
@@ -3437,10 +3746,12 @@ function fijarModo(modo) {
   // en Manos.
   if (modo === 'manos') { notaSeleccionada = -1; raizSeleccionada = -1; }
   provisional = null; provisionalManual = null; puntero = null;
+  arrastreSeleccion = null; moverArmado = false;
   creacion = estadoCreacionInicial(); progresoAnclaje = 0;
   manosPerdidasDesde = null;
   ultimoEvento = 'mode ' + modo;
   construirSelectores();
+  pintarSeleccion();
 }
 $('modo-manos').addEventListener('click', () => fijarModo('manos'));
 $('modo-manual').addEventListener('click', () => fijarModo('manual'));
@@ -3483,6 +3794,28 @@ btnMelodiaBarra.addEventListener('click', crearMelodia);
 $('btn-rep-otra').addEventListener('click', crearMelodia);
 $('btn-rep-descargar').addEventListener('click', descargarMelodiaMp3);
 $('btn-rep-parar').addEventListener('click', () => pararMelodia(false));
+$('btn-rep-cerrar').addEventListener('click', cerrarMelodia);
+$('btn-sel-cerrar').addEventListener('click', cerrarSeleccion);
+$('btn-sel-eliminar').addEventListener('click', eliminarSeleccionada);
+btnSelMover.addEventListener('click', () => {
+  if (!seleccion) return;
+  moverArmado = !moverArmado;
+  avisoTemporal = moverArmado
+    ? 'Arrastra sobre la pantalla para mover la cuerda entera'
+    : 'Mover cancelado: arrastra un extremo para moverla';
+  avisoTemporalHasta = performance.now() + 3000;
+  pintarSeleccion();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.target && e.target.matches
+      && e.target.matches('input, textarea')) return;
+  if (seleccion && (e.key === 'Delete' || e.key === 'Backspace')) {
+    e.preventDefault(); eliminarSeleccionada();
+  } else if (e.key === 'Escape') {
+    if (seleccion) cerrarSeleccion();
+    else if (melodiaActual) cerrarMelodia();
+  }
+});
 $('btn-rep-play').addEventListener('click', () => {
   if (!melodiaActual) return;
   if (melodiaSonando) {
@@ -3536,11 +3869,42 @@ function cuerdaEnPunto(punto, tolerancia = 42) {
   return mejor;
 }
 lienzo.addEventListener('pointerdown', (e) => {
-  if (modoCreacion !== 'manual') return;
+  if (e.pointerType === 'mouse' && e.button > 0) return;
   e.preventDefault();
   try { prepararAudio(); } catch (_) {}
-  lienzo.setPointerCapture(e.pointerId);
+  try { lienzo.setPointerCapture(e.pointerId); } catch (_) {}
   const punto = puntoPuntero(e);
+  // Tocar un EXTREMO (radio generoso de 36 px) selecciona esa cuerda
+  // y empieza su arrastre, en Manos y en Manual: no la pulsa ni
+  // empieza una cuerda nueva encima. El cruce con la mano en el aire
+  // sigue pulsando como siempre.
+  const extremo = extremoEnPunto(cuerdasFijas, punto, 36);
+  if (extremo) {
+    const cuerda = cuerdasFijas[extremo.indice];
+    seleccionarCuerda(cuerda, extremo.extremo);
+    arrastreSeleccion = { id: e.pointerId, tipo: 'extremo',
+      extremo: extremo.extremo, inicio: punto,
+      a0: { ...cuerda.a }, b0: { ...cuerda.b }, movido: false };
+    puntero = null; provisionalManual = null;
+    return;
+  }
+  if (seleccion && cuerdasFijas.includes(seleccion.cuerda)) {
+    const dCuerpo = distanciaPuntoSegmento(punto, seleccion.cuerda.a,
+                                           seleccion.cuerda.b).distancia;
+    if (moverArmado || dCuerpo <= 28) {
+      // Arrastrar el cuerpo (o cualquier punto con Mover armado)
+      // mueve la cuerda entera conservando nota e instrumento.
+      const cuerda = seleccion.cuerda;
+      arrastreSeleccion = { id: e.pointerId, tipo: 'cuerpo',
+        extremo: seleccion.extremo, inicio: punto,
+        a0: { ...cuerda.a }, b0: { ...cuerda.b }, movido: false,
+        armado: moverArmado };
+      puntero = null; provisionalManual = null;
+      return;
+    }
+    cerrarSeleccion(); // tocar fuera deselecciona
+  }
+  if (modoCreacion !== 'manual') return;
   const sobre = cuerdaEnPunto(punto);
   // Regla v14 también en manual: tocar encima no suena; solo suena
   // al CRUZAR la cuerda arrastrando, una vez por cruce.
@@ -3560,6 +3924,30 @@ lienzo.addEventListener('pointerdown', (e) => {
   }
 });
 lienzo.addEventListener('pointermove', (e) => {
+  if (arrastreSeleccion && e.pointerId === arrastreSeleccion.id) {
+    e.preventDefault();
+    if (!seleccion) return;
+    const punto = puntoPuntero(e);
+    const cuerda = seleccion.cuerda;
+    const base = { ...cuerda, a: arrastreSeleccion.a0,
+                   b: arrastreSeleccion.b0 };
+    const r = arrastreSeleccion.tipo === 'extremo'
+      ? moverExtremoCuerda(base, arrastreSeleccion.extremo, punto,
+                           anchoEscenario(), window.innerHeight)
+      : moverCuerdaEntera(base,
+          punto.x - arrastreSeleccion.inicio.x,
+          punto.y - arrastreSeleccion.inicio.y,
+          anchoEscenario(), window.innerHeight);
+    cuerda.a = r.a; cuerda.b = r.b;
+    cuerda.longitudRel = Math.hypot(cuerda.b.x - cuerda.a.x,
+      cuerda.b.y - cuerda.a.y)
+      / Math.hypot(anchoEscenario(), window.innerHeight);
+    if (Math.hypot(punto.x - arrastreSeleccion.inicio.x,
+                   punto.y - arrastreSeleccion.inicio.y) > 3)
+      arrastreSeleccion.movido = true;
+    pintarSeleccion();
+    return;
+  }
   if (!puntero || e.pointerId !== puntero.id) return;
   e.preventDefault();
   const eventos = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
@@ -3620,6 +4008,21 @@ function moverPuntero(e) {
   puntero.previo = punto; puntero.tiempoPrevio = ahora;
 }
 function soltarPuntero(e) {
+  if (arrastreSeleccion && e.pointerId === arrastreSeleccion.id) {
+    const arrastre = arrastreSeleccion;
+    arrastreSeleccion = null;
+    if (arrastre.movido && seleccion) {
+      registrarHistorial({ tipo: 'mover', id: seleccion.cuerda.id,
+        extremo: arrastre.extremo,
+        antes: { a: arrastre.a0, b: arrastre.b0 } });
+      ultimoEvento = `string moved (${NOTAS[seleccion.cuerda.nota].nombre} ${seleccion.cuerda.instrumento})`;
+      avisoTemporal = 'Cuerda movida. Deshacer la devuelve a su sitio';
+      avisoTemporalHasta = performance.now() + 3000;
+    }
+    if (arrastre.armado) moverArmado = false;
+    actualizarBotonesCuerdas();
+    return;
+  }
   if (!puntero || e.pointerId !== puntero.id) return;
   const ahora = performance.now();
   if (!puntero.tocando && provisionalManual) {
