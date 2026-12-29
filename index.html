@@ -202,19 +202,19 @@
 <main id="inicio">
   <section class="tarjeta" aria-labelledby="titulo">
     <h1 id="titulo">Cuerdas <span class="brillo">en el aire</span></h1>
-    <p class="subtitulo">Un arpa invisible que creas tú: junta las yemas
-      correspondientes de ambas manos y, al separarlas, la cuerda quedará
-      tensa entre tus dedos.</p>
+    <p class="subtitulo">Un arpa invisible que creas tú: las cuerdas quedan
+      fijas en la pantalla, donde tú las pongas, y las tocas
+      atravesándolas con los dedos.</p>
 
     <div class="cuerdas-deco" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
 
     <div class="pasos">
       <div class="paso"><span class="num">1</span><b>Junta los índices</b>
-        <p>Muestra las dos manos y junta las puntas de los índices hasta tocarse: así creas tu primera cuerda. Repite con cada par de dedos para crear hasta cinco.</p></div>
-      <div class="paso"><span class="num">2</span><b>Separa las manos</b>
-        <p>Al separarlas, la cuerda queda creada y tensa entre esas yemas, siguiéndolas. Si vuelves a juntarlas y las mantienes un instante, esa cuerda se retira.</p></div>
-      <div class="paso"><span class="num">3</span><b>Flexiona o cruza</b>
-        <p>Flexiona un dedo como si pulsaras su cuerda, o atraviesa una cuerda creada con un dedo de la otra mano. Cuanto más rápido, más fuerte sonará.</p></div>
+        <p>Muestra las dos manos y junta las puntas de los índices hasta tocarse: así empiezas una cuerda.</p></div>
+      <div class="paso"><span class="num">2</span><b>Separa y quédate quieto</b>
+        <p>Separa las manos hasta donde quieras la cuerda —larga suena grave, corta aguda— y quédate quieto un instante: quedará fija ahí, en la pantalla. Crea hasta ocho, donde quieras.</p></div>
+      <div class="paso"><span class="num">3</span><b>Atraviésalas</b>
+        <p>Toca las cuerdas fijas atravesándolas con cualquier dedo, como en el vídeo. Cuanto más rápido el cruce, más fuerte sonará. Para borrar una, mantén una yema quieta sobre ella.</p></div>
     </div>
 
     <button id="btn-arranque" type="button">Activar cámara y tocar</button><br>
@@ -349,138 +349,138 @@ var CuerdasLogica = (function () {
     return { u: dAntes.u + (dAhora.u - dAntes.u) * t };
   }
 
-  // Ratio de flexión de un dedo: distancia yema-muñeca normalizada por
-  // el tamaño de la mano (muñeca a nudillo del medio, landmark 9).
-  // Dedo extendido ≈ 1.9-2.2; dedo flexionado ≈ 1.0-1.4. Al normalizar,
-  // acercar/alejar la mano de la cámara no dispara falsos positivos.
-  function ratioFlexion(yema, muneca, nudilloMedio) {
-    var escala = Math.hypot(nudilloMedio.x - muneca.x, nudilloMedio.y - muneca.y);
-    if (escala < 1e-6) return 2;
-    return Math.hypot(yema.x - muneca.x, yema.y - muneca.y) / escala;
-  }
-
-  // Máquina de estados de la flexión: dispara cuando el dedo se cierra
-  // rápido entrando en la zona flexionada, y no se rearma hasta que el
-  // dedo vuelve a extenderse (evita disparos en ráfaga al mantenerlo
-  // cerrado o al mover la mano entera despacio).
-  var FLEXION_UMBRAL = 1.55;   // por debajo: dedo considerado flexionado
-  var FLEXION_REARME = 1.72;   // por encima: listo para disparar otra vez
-  var FLEXION_VELOCIDAD = 1.1; // caída mínima del ratio, por segundo
-  function evaluarFlexion(estado, ratio, dt) {
-    // estado: {ratioPrevio, armado}; devuelve {dispara, velocidad, estado}
-    var velocidad = dt > 0 ? (estado.ratioPrevio - ratio) / dt : 0;
-    var armado = estado.armado;
-    var dispara = false;
-    if (armado && ratio < FLEXION_UMBRAL && velocidad >= FLEXION_VELOCIDAD) {
-      dispara = true;
-      armado = false;
-    } else if (ratio > FLEXION_REARME) {
-      armado = true;
-    }
-    return {
-      dispara: dispara,
-      velocidad: velocidad,
-      estado: { ratioPrevio: ratio, armado: armado }
-    };
-  }
-
-  // ---- Crear/quitar cuerdas juntando las yemas correspondientes ----
-  // Distancia entre yemas normalizada por el tamaño medio de ambas manos
-  // (muñeca -> nudillo del medio). Así «tocarse» significa lo mismo a
-  // 40 cm que a 80 cm de la cámara. Yemas tocándose ≈ 0-0,25; manos
-  // separadas para tocar, > 1.
+  // ---- Crear cuerdas FIJAS donde se crean (como en el reel) ----
+  // Distancia entre índices normalizada por el tamaño medio de ambas
+  // manos (muñeca -> nudillo del medio): «tocarse» significa lo mismo a
+  // 40 cm que a 80 cm de la cámara. Tocándose ≈ 0-0,25.
   function distanciaNormalizada(a, b, escalaA, escalaB) {
     var escala = (escalaA + escalaB) / 2;
     if (!(escala > 1e-6)) return Infinity;
     return Math.hypot(a.x - b.x, a.y - b.y) / escala;
   }
 
-  // Histéresis: se entra en contacto por debajo de 0,38 y no se sale
-  // hasta pasar de 0,55, para que el temblor del seguimiento en el
-  // borde no haga parpadear el estado ni re-dispare la creación.
-  var CONTACTO_ENTRA = 0.38;
-  var CONTACTO_SALE = 0.55;
-  var CONTACTO_CERCA = 1.25;   // desde aquí se muestra el anillo de proximidad
-  var QUITAR_MS = 600;         // mantener juntas para retirar la cuerda
+  var CONTACTO_ENTRA = 0.38;   // por debajo: los índices se tocan
+  var CONTACTO_CERCA = 1.25;   // desde aquí se muestra el anillo
+  var MAX_CUERDAS = 8;
+  var ANCLAR_MS = 600;         // quietud para fijar la cuerda
+  var BORRAR_MS = 800;         // yema quieta sobre una cuerda para borrarla
+  var LONGITUD_MIN_REL = 0.12; // longitud mínima (fracción de la diagonal)
 
-  // Proximidad 0..1 para el anillo que se cierra al acercar las yemas.
   function proximidadContacto(distNorm) {
     if (distNorm <= CONTACTO_ENTRA) return 1;
     if (distNorm >= CONTACTO_CERCA) return 0;
     return 1 - (distNorm - CONTACTO_ENTRA) / (CONTACTO_CERCA - CONTACTO_ENTRA);
   }
 
-  function estadoContactoInicial() {
-    return { creada: false, tocando: false, separada: false,
-             contactoDesde: null, bloqueo: false };
+  // Nota según longitud: larga = grave, corta = aguda, cuantizada a la
+  // pentatónica mayor de Do en dos octavas (índice 0=Do4 … 9=La5).
+  // Escala logarítmica entre el 12 % y el 90 % de la diagonal.
+  function notaPorLongitud(longitudRel) {
+    var min = LONGITUD_MIN_REL, max = 0.9;
+    var x = Math.max(min, Math.min(max, longitudRel || min));
+    var t = (Math.log(x) - Math.log(min)) / (Math.log(max) - Math.log(min));
+    return Math.max(0, Math.min(9, Math.round((1 - t) * 9)));
   }
 
-  // Máquina de estados por par de dedos (toggle crear/quitar):
-  // - Sin cuerda + yemas se tocan  -> se crea (evento 'created').
-  // - Con cuerda + separar         -> queda tensa y armada para quitar.
-  // - Con cuerda + volver a tocar y mantener QUITAR_MS -> se retira
-  //   (evento 'removed'); hay que separar antes de poder recrearla,
-  //   para que el mismo contacto no la quite y la recree en bucle.
-  // - Mantener el contacto de creación NO la quita: hace falta haber
-  //   separado al menos una vez tras crearla.
-  // Devuelve {estado, evento, proximidad, progresoQuitar}.
-  function evaluarContacto(estado, distNorm, ahoraMs) {
-    var e = {
-      creada: estado.creada, tocando: estado.tocando,
-      separada: estado.separada, contactoDesde: estado.contactoDesde,
-      bloqueo: estado.bloqueo
-    };
-    var evento = null;
-    if (!e.tocando && distNorm < CONTACTO_ENTRA) {
-      e.tocando = true;
-      e.contactoDesde = ahoraMs;
-      evento = 'touch';
-      if (!e.creada && !e.bloqueo) {
-        e.creada = true;
-        e.separada = false;
-        evento = 'created';
-      }
-    } else if (e.tocando && distNorm > CONTACTO_SALE) {
-      e.tocando = false;
-      e.contactoDesde = null;
-      e.bloqueo = false;
-      if (e.creada) e.separada = true;
-    }
-    var progresoQuitar = 0;
-    if (e.tocando && e.creada && e.separada && e.contactoDesde !== null) {
-      progresoQuitar = Math.min(1, (ahoraMs - e.contactoDesde) / QUITAR_MS);
-      if (progresoQuitar >= 1) {
-        e.creada = false;
-        e.separada = false;
-        e.bloqueo = true; // hasta separar, este contacto no recrea
-        evento = 'removed';
-        progresoQuitar = 0;
+  function estadoCreacionInicial() {
+    return { fase: 'espera', refA: null, refB: null, quietoDesde: null };
+  }
+
+  // Máquina de creación de UNA cuerda fija:
+  // - espera: los índices se tocan (gap < CONTACTO_ENTRA) -> 'start'.
+  // - creando: la provisional sigue a los índices; si su longitud basta
+  //   y ambos índices se quedan quietos ANCLAR_MS -> 'anchored' con los
+  //   extremos a fijar en pantalla. Moverse reinicia el temporizador.
+  // entrada: {gap, a, b, diagonal, puedeCrear}
+  // Devuelve {estado, evento, progreso, provisional:{a,b,longitudRel}|null}
+  function evaluarCreacion(estado, entrada, ahoraMs) {
+    var e = { fase: estado.fase, refA: estado.refA, refB: estado.refB,
+              quietoDesde: estado.quietoDesde };
+    var evento = null, progreso = 0, provisional = null;
+    if (e.fase === 'espera') {
+      if (entrada.gap < CONTACTO_ENTRA) {
+        if (entrada.puedeCrear) {
+          e.fase = 'creando'; e.refA = null; e.refB = null;
+          e.quietoDesde = null; evento = 'start';
+        } else evento = 'full';
       }
     }
-    return { estado: e, evento: evento,
-             proximidad: proximidadContacto(distNorm),
-             progresoQuitar: progresoQuitar };
+    if (e.fase === 'creando') {
+      var a = entrada.a, b = entrada.b;
+      var longitud = Math.hypot(b.x - a.x, b.y - a.y);
+      var longitudRel = entrada.diagonal > 0 ? longitud / entrada.diagonal : 0;
+      provisional = { a: { x: a.x, y: a.y }, b: { x: b.x, y: b.y },
+                      longitudRel: longitudRel };
+      // Umbral de quietud generoso con el temblor del seguimiento.
+      var umbral = Math.max(16, entrada.diagonal * 0.028);
+      var quieto = e.refA && e.refB
+        && Math.hypot(a.x - e.refA.x, a.y - e.refA.y) <= umbral
+        && Math.hypot(b.x - e.refB.x, b.y - e.refB.y) <= umbral;
+      if (longitudRel < LONGITUD_MIN_REL || !quieto) {
+        e.refA = { x: a.x, y: a.y }; e.refB = { x: b.x, y: b.y };
+        e.quietoDesde = ahoraMs;
+      } else {
+        progreso = Math.min(1, (ahoraMs - e.quietoDesde) / ANCLAR_MS);
+        if (progreso >= 1) {
+          evento = 'anchored';
+          e = estadoCreacionInicial();
+        }
+      }
+    }
+    return { estado: e, evento: evento, progreso: progreso,
+             provisional: provisional };
+  }
+
+  // Borrar una cuerda fija manteniendo una yema quieta sobre ella.
+  // candidato: {cuerda: índice, punto:{x,y}} o null si ninguna yema está
+  // sobre ninguna cuerda. Moverse o cambiar de cuerda reinicia.
+  function estadoBorradoInicial() {
+    return { cuerda: -1, ref: null, desde: null };
+  }
+  function evaluarBorrado(estado, candidato, ahoraMs) {
+    if (!candidato) return { estado: estadoBorradoInicial(),
+                              evento: null, progreso: 0 };
+    var e = estado;
+    var movido = !e.ref
+      || Math.hypot(candidato.punto.x - e.ref.x,
+                    candidato.punto.y - e.ref.y) > 34;
+    if (e.cuerda !== candidato.cuerda || movido) {
+      e = { cuerda: candidato.cuerda,
+            ref: { x: candidato.punto.x, y: candidato.punto.y },
+            desde: ahoraMs };
+      return { estado: e, evento: null, progreso: 0 };
+    }
+    var progreso = Math.min(1, (ahoraMs - e.desde) / BORRAR_MS);
+    if (progreso >= 1) {
+      return { estado: estadoBorradoInicial(),
+               evento: 'removed', progreso: 0, cuerda: e.cuerda };
+    }
+    return { estado: e, evento: null, progreso: progreso };
   }
 
   return {
     distanciaNormalizada: distanciaNormalizada,
     proximidadContacto: proximidadContacto,
-    estadoContactoInicial: estadoContactoInicial,
-    evaluarContacto: evaluarContacto,
+    notaPorLongitud: notaPorLongitud,
+    estadoCreacionInicial: estadoCreacionInicial,
+    evaluarCreacion: evaluarCreacion,
+    estadoBorradoInicial: estadoBorradoInicial,
+    evaluarBorrado: evaluarBorrado,
     interseccionSegmentos: interseccionSegmentos,
     distanciaPuntoSegmento: distanciaPuntoSegmento,
     cruceConTolerancia: cruceConTolerancia,
-    ratioFlexion: ratioFlexion,
-    evaluarFlexion: evaluarFlexion,
-    muestrasKarplusStrong: muestrasKarplusStrong
+    muestrasKarplusStrong: muestrasKarplusStrong,
+    MAX_CUERDAS: MAX_CUERDAS
   };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = CuerdasLogica;
 </script>
 
 <script type="module">
-const { cruceConTolerancia, ratioFlexion, evaluarFlexion, muestrasKarplusStrong,
-        distanciaNormalizada, estadoContactoInicial, evaluarContacto } = window.CuerdasLogica;
+const { cruceConTolerancia, distanciaPuntoSegmento, muestrasKarplusStrong,
+        distanciaNormalizada, proximidadContacto, notaPorLongitud,
+        estadoCreacionInicial, evaluarCreacion,
+        estadoBorradoInicial, evaluarBorrado, MAX_CUERDAS } = window.CuerdasLogica;
 
 // ---------- Constantes ----------
 const VERSION_MEDIAPIPE = '0.10.14';
@@ -490,13 +490,19 @@ const URL_MODELO = 'https://storage.googleapis.com/mediapipe-models/hand_landmar
 
 // Yemas: pulgar, índice, medio, anular, meñique.
 const YEMAS = [4, 8, 12, 16, 20];
-// Pentatónica mayor de Do, de grave (pulgar) a aguda (meñique).
+// Pentatónica mayor de Do en dos octavas: la nota de cada cuerda fija
+// sale de su longitud (larga = grave Do4, corta = aguda La5).
 const NOTAS = [
   { nombre: 'Do4',  frecuencia: 261.63, color: '#ff5d73' },
   { nombre: 'Re4',  frecuencia: 293.66, color: '#ffb86b' },
   { nombre: 'Mi4',  frecuencia: 329.63, color: '#ffe66d' },
   { nombre: 'Sol4', frecuencia: 392.00, color: '#6dffa8' },
-  { nombre: 'La4',  frecuencia: 440.00, color: '#7dd7ff' }
+  { nombre: 'La4',  frecuencia: 440.00, color: '#7dd7ff' },
+  { nombre: 'Do5',  frecuencia: 523.25, color: '#c792ff' },
+  { nombre: 'Re5',  frecuencia: 587.33, color: '#ff8fab' },
+  { nombre: 'Mi5',  frecuencia: 659.25, color: '#ffd166' },
+  { nombre: 'Sol5', frecuencia: 783.99, color: '#8affc1' },
+  { nombre: 'La5',  frecuencia: 880.00, color: '#9be7ff' }
 ];
 // Conexiones estándar del esqueleto de 21 landmarks de MediaPipe.
 const CONEXIONES = [
@@ -505,10 +511,8 @@ const CONEXIONES = [
   [13,17],[17,18],[18,19],[19,20], [0,17]
 ];
 const COOLDOWN_MS = 140;
-// Umbral bajo a propósito: con 0.14 diagonales/s y cruce exacto de
-// segmentos, pulsar de frente a la cámara casi nunca disparaba (al
-// mover la mano, las cuerdas se mueven con ella). El gesto principal
-// ahora es flexionar el dedo; el cruce queda como vía secundaria.
+// Umbral bajo a propósito: las cuerdas están fijas en pantalla y basta
+// atravesarlas con una yema a velocidad modesta para pulsarlas.
 const VELOCIDAD_MIN = 0.05; // diagonales de pantalla por segundo
 const TOLERANCIA_CRUCE = 30; // px de cercanía a la cuerda al cambiar de lado
 
@@ -526,22 +530,23 @@ const errorInicio = $('error-inicio'), errorTitulo = $('error-titulo'), errorTex
 // ---------- Estado ----------
 let stream = null, landmarker = null, corriendo = false;
 let audioCtx = null, master = null, buffersNota = [];
-let yemasPrevias = null;       // [[{x,y}×5] manoA, [{x,y}×5] manoB] en píxeles CSS
+let yemasPrevias = null;       // [[{x,y}×5] por mano detectada] en píxeles CSS
 let tiempoPrevio = 0;
-let cuerdas = [];             // [null | {a:{x,y}, b:{x,y}}] por dedo; null = sin crear
-// Crear/quitar: una máquina de estados por par de dedos. Las cuerdas NO
-// aparecen solas: nacen al juntar las yemas correspondientes (como en el
-// reel) y se retiran volviendo a juntarlas y manteniéndolas un instante.
-let contactos = NOTAS.map(() => estadoContactoInicial());
-let proximidades = NOTAS.map(() => 0);
-let progresosQuitar = NOTAS.map(() => 0);
-let destellos = NOTAS.map(() => -1e9); // anillo de destello al crear/quitar
-let ultimoEvento = 'strings 0';        // línea de evento de la terminal
-let gapMinimo = null;                  // distancia normalizada del par más cercano
-let vibraciones = NOTAS.map(() => ({ inicio: -1e9, amplitud: 0 }));
-let ultimoDisparo = NOTAS.map(() => -1e9);
+// Cuerdas FIJAS en pantalla, ancladas donde David las creó: no siguen a
+// las manos y persisten aunque salgan de cuadro. Cada una:
+// {a:{x,y}, b:{x,y}, nota, vibracion:{inicio,amplitud}, ultimoDisparo}
+let cuerdasFijas = [];
+let creacion = estadoCreacionInicial(); // máquina de crear una cuerda
+let provisional = null;        // {a,b,longitudRel} mientras se crea
+let progresoAnclaje = 0;
+let indicesSuaves = null;      // índices con suavizado EMA para crear
+let gapIndices = null;         // distancia normalizada entre índices
+let borrado = estadoBorradoInicial();
+let progresoBorrado = 0, cuerdaBorrando = -1;
+let destelloAnclaje = null;    // {x,y,nota,inicio}
+let ultimoEvento = 'strings 0';
 let fpsSuave = 0, ultimoFrame = 0, ultimoTerminal = 0;
-let ultimaPulsacion = null;   // {cuerda, velocidad, pos}
+let ultimaPulsacion = null;   // {cuerda, nota, velocidad, pos}
 let manosDetectadas = 0;
 let generacion = 0;           // invalida bucles al detener/rearrancar
 // Endurecimiento de la detección (fallo real en Android: el delegate GPU
@@ -551,9 +556,7 @@ let generacion = 0;           // invalida bucles al detener/rearrancar
 let visionMod = null, filesetVision = null, delegateActual = null;
 let recreando = false, fallosDeteccion = 0, ultimoTimestamp = 0;
 let inicioEscenario = 0, ultimaDeteccion = 0;
-// Flexión por mano y dedo: estado de la máquina de evaluarFlexion.
-let flexionEstados = null; // [[{ratioPrevio, armado}×5]×2]
-let haTocado = false;      // primera nota de la sesión: oculta la pista
+let haTocado = false;      // primera pulsación: acorta la pista
 
 // ---------- Audio ----------
 function prepararAudio() {
@@ -608,7 +611,7 @@ async function probarSonido() {
     prepararAudio();
     await audioCtx.resume();
     // Arpegio corto de las cinco cuerdas.
-    NOTAS.forEach((nota, i) => {
+    NOTAS.slice(0, 5).forEach((nota, i) => {
       setTimeout(() => tocarNota(i, 0.85), i * 160);
     });
     sonidoEstado.textContent = audioCtx.state === 'running'
@@ -782,11 +785,13 @@ function detenerTodo() {
   aviso.classList.remove('visible');
   pista.classList.remove('visible');
   notaActual.classList.remove('suena');
-  yemasPrevias = null; cuerdas = []; manosDetectadas = 0;
-  contactos = NOTAS.map(() => estadoContactoInicial());
-  proximidades = NOTAS.map(() => 0); progresosQuitar = NOTAS.map(() => 0);
-  ultimoEvento = 'strings 0'; gapMinimo = null; btnBorrar.disabled = true;
-  flexionEstados = null; haTocado = false; ultimaPulsacion = null;
+  yemasPrevias = null; cuerdasFijas = []; manosDetectadas = 0;
+  creacion = estadoCreacionInicial(); provisional = null;
+  progresoAnclaje = 0; indicesSuaves = null; gapIndices = null;
+  borrado = estadoBorradoInicial(); progresoBorrado = 0; cuerdaBorrando = -1;
+  destelloAnclaje = null;
+  ultimoEvento = 'strings 0'; btnBorrar.disabled = true;
+  haTocado = false; ultimaPulsacion = null;
   recreando = false; fallosDeteccion = 0; ultimaDeteccion = 0;
 }
 
@@ -862,22 +867,16 @@ function bucle(miGeneracion) {
 
 function procesarYDibujar(manosCrudas, ahora) {
   const ancho = window.innerWidth, alto = window.innerHeight;
+  const diagonal = Math.hypot(ancho, alto);
   ctx.clearRect(0, 0, ancho, alto);
 
-  // Mapear a píxeles y ordenar por posición visual x de la muñeca:
-  // mano A = la que se ve a la izquierda, mano B = la de la derecha.
-  // (La etiqueta handedness de MediaPipe se invierte al espejar; ordenar
-  // por posición empareja las yemas de forma estable mientras las manos
-  // estén separadas, que es como se toca.)
+  // Mapear a píxeles y ordenar por posición visual x de la muñeca.
   const manos = manosCrudas
     .map((lms) => lms.map((lm) => mapearPunto(lm, ancho, alto)))
     .sort((a, b) => a[0].x - b[0].x);
 
-  // Línea de estado siempre visible hasta tocar: que nunca parezca que
-  // «no hace nada» sin decir en qué punto está.
   let estado = '';
   if (recreando) estado = 'Ajustando el seguimiento a tu dispositivo…';
-  else if (manos.length === 1) estado = '1 mano detectada · muestra la otra';
   else if (manos.length === 0) {
     estado = ahora - inicioEscenario > 6000
       ? 'No veo manos: buena luz, manos dentro del encuadre y aleja un poco el móvil'
@@ -886,169 +885,187 @@ function procesarYDibujar(manosCrudas, ahora) {
   if (aviso.textContent !== estado) aviso.textContent = estado;
   aviso.classList.toggle('visible', estado !== '');
 
+  // Crear una cuerda fija necesita las dos manos (índice con índice).
   if (manos.length === 2) {
-    actualizarContactos(manos, ahora);
-    cuerdas = YEMAS.map((yema, d) => contactos[d].creada
-      ? { a: manos[0][yema], b: manos[1][yema] } : null);
-    detectarPulsaciones(manos, ahora, ancho, alto);
-    dibujarCuerdas(ahora);
-    dibujarProximidad(manos, ahora);
+    actualizarCreacion(manos, ahora, diagonal);
   } else {
-    cuerdas = [];
-    yemasPrevias = null;
-    flexionEstados = null;
-    // Sin las dos manos no se crea ni se quita nada; las cuerdas ya
-    // creadas se conservan para cuando vuelvan a verse. El contacto en
-    // curso se da por separado para no retirar al reaparecer juntas.
-    contactos.forEach((c) => {
-      c.tocando = false; c.contactoDesde = null; c.bloqueo = false;
-      if (c.creada) c.separada = true;
-    });
-    proximidades = NOTAS.map(() => 0); progresosQuitar = NOTAS.map(() => 0);
-    gapMinimo = null;
+    // Sin las dos manos se cancela la provisional; las fijas persisten.
+    creacion = estadoCreacionInicial();
+    provisional = null; progresoAnclaje = 0;
+    indicesSuaves = null; gapIndices = null;
   }
-  actualizarPista(manos.length === 2);
+
+  // Tocar y borrar funcionan con una o dos manos, salvo mientras se
+  // está creando (separar los índices cruzaría cuerdas sin querer).
+  if (manos.length >= 1 && creacion.fase !== 'creando') {
+    detectarPulsaciones(manos, ahora, diagonal);
+    actualizarBorrado(manos, ahora);
+  } else {
+    borrado = estadoBorradoInicial();
+    progresoBorrado = 0; cuerdaBorrando = -1;
+  }
+
+  dibujarCuerdasFijas(ahora);
+  if (provisional) dibujarProvisional(ahora);
+  if (manos.length === 2 && creacion.fase === 'espera') dibujarProximidad(manos);
+  dibujarDestello(ahora);
+  actualizarPista(manos.length);
   manos.forEach(dibujarMano);
-  if (manos.length === 2) {
-    yemasPrevias = manos.map((mano) => YEMAS.map((yema) => mano[yema]));
-    tiempoPrevio = ahora;
-  }
+
+  yemasPrevias = manos.length
+    ? manos.map((mano) => YEMAS.map((yema) => mano[yema])) : null;
+  tiempoPrevio = ahora;
+  btnBorrar.disabled = cuerdasFijas.length === 0;
 }
 
-// Crear/quitar cuerdas: distancia normalizada entre yemas correspondientes.
-function actualizarContactos(manos, ahora) {
+// Crear: junta los índices (empieza), separa hasta donde quieras y
+// quédate quieto ~600 ms: la cuerda queda ANCLADA FIJA en pantalla.
+function actualizarCreacion(manos, ahora, diagonal) {
   const escalas = manos.map((mano) =>
     Math.hypot(mano[9].x - mano[0].x, mano[9].y - mano[0].y));
-  gapMinimo = null;
-  for (let d = 0; d < 5; d++) {
-    const dist = distanciaNormalizada(
-      manos[0][YEMAS[d]], manos[1][YEMAS[d]], escalas[0], escalas[1]);
-    if (gapMinimo === null || dist < gapMinimo) gapMinimo = dist;
-    const r = evaluarContacto(contactos[d], dist, ahora);
-    contactos[d] = r.estado;
-    proximidades[d] = r.proximidad;
-    progresosQuitar[d] = r.progresoQuitar;
-    if (r.evento === 'created') {
-      destellos[d] = ahora;
-      vibraciones[d] = { inicio: ahora, amplitud: 12 };
-      ultimoDisparo[d] = ahora; // no pulsar por el propio gesto de crear
-      ultimoEvento = `fingers touch - pinch\nstring created (${NOTAS[d].nombre})`;
-      tocarNota(d, 0.45); // confirmación suave de su nota
-      mostrarNota(d);
-    } else if (r.evento === 'removed') {
-      destellos[d] = ahora;
-      ultimoEvento = `string removed (${NOTAS[d].nombre})`;
-    } else if (r.evento === 'touch') {
-      ultimoEvento = 'fingers touch - pinch';
-    }
+  const crudos = [manos[0][8], manos[1][8]]; // índices
+  gapIndices = distanciaNormalizada(crudos[0], crudos[1], escalas[0], escalas[1]);
+  // Suavizado EMA: el temblor del seguimiento no debe mover el ancla.
+  if (!indicesSuaves) indicesSuaves = crudos.map((p) => ({ x: p.x, y: p.y }));
+  else indicesSuaves = indicesSuaves.map((p, i) => ({
+    x: p.x + (crudos[i].x - p.x) * 0.45,
+    y: p.y + (crudos[i].y - p.y) * 0.45
+  }));
+
+  const r = evaluarCreacion(creacion, {
+    gap: gapIndices,
+    a: indicesSuaves[0], b: indicesSuaves[1],
+    diagonal,
+    puedeCrear: cuerdasFijas.length < MAX_CUERDAS
+  }, ahora);
+  creacion = r.estado;
+  provisional = r.provisional;
+  progresoAnclaje = r.progreso;
+
+  if (r.evento === 'start') {
+    ultimoEvento = 'fingers touch - pinch';
+  } else if (r.evento === 'full') {
+    ultimoEvento = `strings full (${MAX_CUERDAS})`;
+  } else if (r.evento === 'anchored' && provisional) {
+    const nota = notaPorLongitud(provisional.longitudRel);
+    cuerdasFijas.push({
+      a: provisional.a, b: provisional.b, nota,
+      vibracion: { inicio: ahora, amplitud: 14 },
+      // Enfriamiento: alejar los índices del ancla no la pulsa al instante.
+      ultimoDisparo: ahora + 500
+    });
+    destelloAnclaje = {
+      x: (provisional.a.x + provisional.b.x) / 2,
+      y: (provisional.a.y + provisional.b.y) / 2,
+      nota, inicio: ahora
+    };
+    ultimoEvento = `string anchored (${NOTAS[nota].nombre}, ` +
+      `len ${provisional.longitudRel.toFixed(2)})`;
+    tocarNota(nota, 0.5); // confirmación de su nota
+    mostrarNota(nota);
+    provisional = null; progresoAnclaje = 0;
   }
-  btnBorrar.disabled = !contactos.some((c) => c.creada);
 }
 
-function mostrarNota(c) {
-  notaActual.textContent = NOTAS[c].nombre;
-  notaActual.style.color = NOTAS[c].color;
+function mostrarNota(nota) {
+  notaActual.textContent = NOTAS[nota].nombre;
+  notaActual.style.color = NOTAS[nota].color;
   notaActual.classList.remove('suena');
   void notaActual.offsetWidth; // reinicia la animación
   notaActual.classList.add('suena');
 }
 
-// Pista según el estado: crear la primera, crear más / tocar, o quitar.
-function actualizarPista(dosManos) {
-  const creadas = contactos.filter((c) => c.creada).length;
-  const quitando = contactos.some((c) => c.creada && c.tocando && c.separada);
+function actualizarPista(numManos) {
   let texto = '';
-  if (dosManos && quitando) {
-    texto = 'Mantén las yemas juntas para quitar esta cuerda';
-  } else if (dosManos && creadas === 0) {
+  if (creacion.fase === 'creando') {
+    texto = provisional && provisional.longitudRel >= 0.12
+      ? 'Quédate quieto un instante para fijar la cuerda ahí'
+      : 'Separa las manos hasta donde quieras la cuerda';
+  } else if (numManos === 2 && cuerdasFijas.length >= MAX_CUERDAS) {
+    texto = 'Ocho cuerdas creadas: atraviésalas para tocar, o mantén una yema sobre una para borrarla';
+  } else if (numManos === 2 && cuerdasFijas.length === 0) {
     texto = 'Junta las puntas de los índices para crear tu primera cuerda';
-  } else if (dosManos && !haTocado) {
-    texto = creadas < 5
-      ? 'Cuerda creada: sepáralas y flexiona un dedo para tocarla, o junta otro par de yemas para crear otra'
-      : 'Cinco cuerdas creadas: flexiona un dedo o atraviesa una cuerda para tocar';
+  } else if (numManos >= 1 && cuerdasFijas.length > 0 && !haTocado) {
+    texto = 'Cuerda fijada: atraviésala con un dedo para tocarla. Junta los índices para crear otra';
+  } else if (numManos === 1 && cuerdasFijas.length === 0) {
+    texto = 'Muestra la otra mano y junta los índices para crear una cuerda';
   }
   if (pista.textContent !== texto) pista.textContent = texto;
   pista.classList.toggle('visible', texto !== '');
 }
 
 function borrarCuerdas() {
-  contactos = NOTAS.map(() => estadoContactoInicial());
-  proximidades = NOTAS.map(() => 0);
-  progresosQuitar = NOTAS.map(() => 0);
-  cuerdas = [];
+  cuerdasFijas = [];
+  creacion = estadoCreacionInicial();
+  provisional = null; progresoAnclaje = 0;
+  borrado = estadoBorradoInicial();
+  progresoBorrado = 0; cuerdaBorrando = -1;
   haTocado = false;
   ultimaPulsacion = null;
   ultimoEvento = 'strings 0';
   btnBorrar.disabled = true;
 }
 
-// Disparo central: sonido + destello inconfundible + nota en pantalla.
-function disparar(c, volumen, pos, gesto, velocidad, ahora) {
-  tocarNota(c, volumen);
-  vibraciones[c] = { inicio: ahora, amplitud: 10 + volumen * 22 };
-  ultimoDisparo[c] = ahora;
-  ultimaPulsacion = { cuerda: c, velocidad, pos, gesto };
-  haTocado = true;
-  mostrarNota(c);
-}
-
-function detectarPulsaciones(manos, ahora, ancho, alto) {
+// Tocar: cualquier yema que atraviese una cuerda FIJA la pulsa.
+function detectarPulsaciones(manos, ahora, diagonal) {
   const dt = (ahora - tiempoPrevio) / 1000;
-  if (!yemasPrevias || dt <= 0 || dt > 0.25) {
-    // Primer frame con dos manos: sembrar estados sin disparar.
-    flexionEstados = manos.map((mano) => YEMAS.map((yema) => ({
-      ratioPrevio: ratioFlexion(mano[yema], mano[0], mano[9]), armado: true
-    })));
-    return;
-  }
-  const diagonal = Math.hypot(ancho, alto);
-
-  // --- Gesto principal: flexionar un dedo pulsa su cuerda ---
-  // Cada dedo (de cualquiera de las dos manos) dispara la cuerda que
-  // nace en su yema al cerrarse rápido hacia la palma. Es el gesto
-  // natural y no exige cruces imposibles de frente a la cámara.
-  if (!flexionEstados) {
-    flexionEstados = manos.map((mano) => YEMAS.map((yema) => ({
-      ratioPrevio: ratioFlexion(mano[yema], mano[0], mano[9]), armado: true
-    })));
-  }
-  for (let m = 0; m < 2; m++) {
-    for (let d = 0; d < 5; d++) {
-      const ratio = ratioFlexion(manos[m][YEMAS[d]], manos[m][0], manos[m][9]);
-      const r = evaluarFlexion(flexionEstados[m][d], ratio, dt);
-      flexionEstados[m][d] = r.estado;
-      // Solo suenan cuerdas creadas, y no mientras sus yemas se tocan
-      // (ese gesto crea/quita, no pulsa).
-      if (r.dispara && contactos[d].creada && !contactos[d].tocando
-          && ahora - ultimoDisparo[d] >= COOLDOWN_MS) {
-        const volumen = Math.min(1, 0.35 + r.velocidad * 0.22);
-        disparar(d, volumen, m === 0 ? 0.12 : 0.88, 'flexion', r.velocidad, ahora);
-      }
-    }
-  }
-
-  // --- Gesto secundario: atravesar una cuerda con una yema ---
-  for (let c = 0; c < cuerdas.length; c++) {
-    if (!cuerdas[c] || contactos[c].tocando) continue; // sin crear no suena
-    if (ahora - ultimoDisparo[c] < COOLDOWN_MS) continue;
-    const cuerda = cuerdas[c];
+  if (!yemasPrevias || yemasPrevias.length !== manos.length
+      || dt <= 0 || dt > 0.25) return;
+  for (let c = 0; c < cuerdasFijas.length; c++) {
+    const cuerda = cuerdasFijas[c];
+    if (ahora - cuerda.ultimoDisparo < COOLDOWN_MS) continue;
     let disparada = false;
-    for (let m = 0; m < 2 && !disparada; m++) {
+    for (let m = 0; m < manos.length && !disparada; m++) {
       for (let d = 0; d < 5; d++) {
-        if (d === c) continue; // yema extremo de esta cuerda en ambas manos
         const antes = yemasPrevias[m][d];
         const ahoraP = manos[m][YEMAS[d]];
         const recorrido = Math.hypot(ahoraP.x - antes.x, ahoraP.y - antes.y);
         const velocidad = (recorrido / diagonal) / dt; // diagonales/s
         if (velocidad < VELOCIDAD_MIN) continue;
-        const cruce = cruceConTolerancia(antes, ahoraP, cuerda.a, cuerda.b, TOLERANCIA_CRUCE);
-        if (!cruce) continue;
+        const cruce = cruceConTolerancia(antes, ahoraP, cuerda.a, cuerda.b,
+                                         TOLERANCIA_CRUCE);
+        if (!cruce || cruce.u < 0.03 || cruce.u > 0.97) continue;
         const volumen = Math.min(1, 0.3 + velocidad * 0.8);
-        disparar(c, volumen, cruce.u, 'cruce', velocidad, ahora);
+        tocarNota(cuerda.nota, volumen);
+        cuerda.vibracion = { inicio: ahora, amplitud: 10 + volumen * 22 };
+        cuerda.ultimoDisparo = ahora;
+        ultimaPulsacion = { cuerda: c, nota: cuerda.nota,
+                            velocidad, pos: cruce.u };
+        ultimoEvento = `pluck (${NOTAS[cuerda.nota].nombre})`;
+        haTocado = true;
+        mostrarNota(cuerda.nota);
         disparada = true;
         break;
       }
     }
+  }
+}
+
+// Borrar una: mantener una yema quieta sobre la cuerda ~800 ms.
+function actualizarBorrado(manos, ahora) {
+  let candidato = null;
+  for (let m = 0; m < manos.length && !candidato; m++) {
+    for (let d = 0; d < 5 && !candidato; d++) {
+      const punto = manos[m][YEMAS[d]];
+      for (let c = 0; c < cuerdasFijas.length; c++) {
+        const cuerda = cuerdasFijas[c];
+        if (ahora - cuerda.ultimoDisparo < 900) continue; // recién tocada/fijada
+        const dist = distanciaPuntoSegmento(punto, cuerda.a, cuerda.b);
+        if (dist.distancia <= 26 && dist.u > 0.05 && dist.u < 0.95) {
+          candidato = { cuerda: c, punto };
+          break;
+        }
+      }
+    }
+  }
+  const r = evaluarBorrado(borrado, candidato, ahora);
+  borrado = r.estado;
+  progresoBorrado = r.progreso;
+  cuerdaBorrando = candidato ? candidato.cuerda : -1;
+  if (r.evento === 'removed') {
+    const [quitada] = cuerdasFijas.splice(r.cuerda, 1);
+    ultimoEvento = `string removed (${NOTAS[quitada.nota].nombre})`;
+    progresoBorrado = 0; cuerdaBorrando = -1;
   }
 }
 
@@ -1076,98 +1093,140 @@ function dibujarMano(puntos) {
   }
 }
 
-function dibujarCuerdas(ahora) {
-  ctx.lineCap = 'round';
-  cuerdas.forEach((cuerda, c) => {
-    if (!cuerda) return; // aún sin crear
-    const vib = vibraciones[c];
-    const transcurrido = (ahora - vib.inicio) / 1000;
-    const vibrando = transcurrido < 0.6;
-    const dx = cuerda.b.x - cuerda.a.x, dy = cuerda.b.y - cuerda.a.y;
-    const longitud = Math.hypot(dx, dy) || 1;
-    const px = -dy / longitud, py = dx / longitud; // perpendicular
-
-    const trazar = (anchoLinea, estilo, blur) => {
-      ctx.beginPath();
-      const pasos = 28;
-      for (let i = 0; i <= pasos; i++) {
-        const u = i / pasos;
-        let desplazamiento = 0;
-        if (vibrando) {
-          desplazamiento = Math.sin(Math.PI * u)
-            * Math.sin(transcurrido * Math.PI * 2 * 16)
-            * vib.amplitud * Math.exp(-transcurrido * 6);
-        }
-        const x = cuerda.a.x + dx * u + px * desplazamiento;
-        const y = cuerda.a.y + dy * u + py * desplazamiento;
-        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+function trazarCuerda(a, b, color, vibracion, ahora, discontinua) {
+  const dx = b.x - a.x, dy = b.y - a.y;
+  const longitud = Math.hypot(dx, dy) || 1;
+  const px = -dy / longitud, py = dx / longitud; // perpendicular
+  const transcurrido = vibracion ? (ahora - vibracion.inicio) / 1000 : 9;
+  const vibrando = transcurrido < 0.6;
+  const destello = transcurrido < 0.22;
+  const trazar = (anchoLinea, estilo, blur) => {
+    ctx.beginPath();
+    if (discontinua) ctx.setLineDash([7, 8]); else ctx.setLineDash([]);
+    const pasos = 28;
+    for (let i = 0; i <= pasos; i++) {
+      const u = i / pasos;
+      let desplazamiento = 0;
+      if (vibrando) {
+        desplazamiento = Math.sin(Math.PI * u)
+          * Math.sin(transcurrido * Math.PI * 2 * 16)
+          * vibracion.amplitud * Math.exp(-transcurrido * 6);
       }
-      ctx.strokeStyle = estilo;
-      ctx.lineWidth = anchoLinea;
-      ctx.shadowColor = NOTAS[c].color;
-      ctx.shadowBlur = blur;
+      const x = a.x + dx * u + px * desplazamiento;
+      const y = a.y + dy * u + py * desplazamiento;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = estilo;
+    ctx.lineWidth = anchoLinea;
+    ctx.shadowColor = color;
+    ctx.shadowBlur = blur;
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.setLineDash([]);
+  };
+  if (discontinua) {
+    ctx.globalAlpha = 0.75;
+    trazar(5, color + '44', 12);
+    trazar(2.2, color, 10);
+    ctx.globalAlpha = 1;
+  } else {
+    trazar(destello ? 13 : 7, color + (destello ? '66' : '33'),
+           destello ? 30 : 18);
+    trazar(destello ? 4.5 : 2.6, color, destello ? 24 : 14);
+    trazar(destello ? 2.2 : 1.1, 'rgba(255,255,255,0.95)', 0);
+  }
+  // Clavijas en los extremos: se ve que está anclada a la pantalla.
+  for (const punto of [a, b]) {
+    ctx.beginPath();
+    ctx.arc(punto.x, punto.y, discontinua ? 5 : 6, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.shadowColor = color; ctx.shadowBlur = 12;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.beginPath();
+    ctx.arc(punto.x, punto.y, 2.2, 0, Math.PI * 2);
+    ctx.fillStyle = '#fff';
+    ctx.fill();
+  }
+}
+
+function dibujarCuerdasFijas(ahora) {
+  ctx.lineCap = 'round';
+  cuerdasFijas.forEach((cuerda, c) => {
+    trazarCuerda(cuerda.a, cuerda.b, NOTAS[cuerda.nota].color,
+                 cuerda.vibracion, ahora, false);
+    // Progreso de borrado: anillo blanco que se rellena en el centro.
+    if (c === cuerdaBorrando && progresoBorrado > 0) {
+      const mx = (cuerda.a.x + cuerda.b.x) / 2;
+      const my = (cuerda.a.y + cuerda.b.y) / 2;
+      ctx.beginPath();
+      ctx.arc(mx, my, 20, -Math.PI / 2,
+              -Math.PI / 2 + progresoBorrado * Math.PI * 2);
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4;
+      ctx.shadowColor = NOTAS[cuerda.nota].color; ctx.shadowBlur = 14;
       ctx.stroke();
       ctx.shadowBlur = 0;
-    };
-    const destello = transcurrido < 0.22; // golpe visual al pulsar
-    trazar(destello ? 13 : 7, NOTAS[c].color + (destello ? '66' : '33'), destello ? 30 : 18);
-    trazar(destello ? 4.5 : 2.6, NOTAS[c].color, destello ? 24 : 14);
-    trazar(destello ? 2.2 : 1.1, 'rgba(255,255,255,0.95)', 0);
+    }
   });
 }
 
-// Anillos de proximidad: al acercar las yemas correspondientes sin cuerda,
-// un anillo del color de su nota se cierra sobre cada yema y una línea
-// discontinua anticipa la cuerda; al tocarse, destello de creación. Si la
-// cuerda ya existe y las yemas se juntan, el anillo se rellena con el
-// progreso de «mantener para quitar».
-function dibujarProximidad(manos, ahora) {
-  ctx.lineCap = 'round';
-  for (let d = 0; d < 5; d++) {
-    const a = manos[0][YEMAS[d]], b = manos[1][YEMAS[d]];
-    const color = NOTAS[d].color;
-    const desdeDestello = (ahora - destellos[d]) / 1000;
-    if (desdeDestello < 0.45) {
-      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
-      ctx.beginPath();
-      ctx.arc(mx, my, 12 + desdeDestello * 90, 0, Math.PI * 2);
-      ctx.strokeStyle = color;
-      ctx.globalAlpha = Math.max(0, 0.9 - desdeDestello * 2);
-      ctx.lineWidth = 3;
-      ctx.shadowColor = color; ctx.shadowBlur = 18;
-      ctx.stroke();
-      ctx.shadowBlur = 0; ctx.globalAlpha = 1;
-    }
-    if (!contactos[d].creada && proximidades[d] > 0) {
-      const p = proximidades[d];
-      const radio = 36 - p * 24; // se cierra de 36 a 12 px
-      ctx.save();
-      ctx.setLineDash([5, 7]);
-      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
-      ctx.strokeStyle = color; ctx.globalAlpha = 0.25 + p * 0.55;
-      ctx.lineWidth = 2; ctx.stroke();
-      ctx.restore();
-      for (const punto of [a, b]) {
-        ctx.beginPath();
-        ctx.arc(punto.x, punto.y, radio, 0, Math.PI * 2);
-        ctx.strokeStyle = color; ctx.globalAlpha = 0.35 + p * 0.65;
-        ctx.lineWidth = 2.5 + p * 2;
-        ctx.shadowColor = color; ctx.shadowBlur = 10 + p * 14;
-        ctx.stroke();
-      }
-      ctx.shadowBlur = 0; ctx.globalAlpha = 1;
-    }
-    if (contactos[d].creada && progresosQuitar[d] > 0) {
-      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
-      ctx.beginPath();
-      ctx.arc(mx, my, 20, -Math.PI / 2,
-        -Math.PI / 2 + progresosQuitar[d] * Math.PI * 2);
-      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4;
-      ctx.shadowColor = color; ctx.shadowBlur = 14;
-      ctx.stroke();
-      ctx.shadowBlur = 0;
-    }
+// Provisional mientras se crea: discontinua, sigue a los índices, con
+// anillo de progreso de anclaje al quedarse quieto y nota prevista.
+function dibujarProvisional(ahora) {
+  const nota = notaPorLongitud(provisional.longitudRel);
+  const color = NOTAS[nota].color;
+  trazarCuerda(provisional.a, provisional.b, color, null, ahora, true);
+  const mx = (provisional.a.x + provisional.b.x) / 2;
+  const my = (provisional.a.y + provisional.b.y) / 2;
+  if (progresoAnclaje > 0) {
+    ctx.beginPath();
+    ctx.arc(mx, my, 22, -Math.PI / 2,
+            -Math.PI / 2 + progresoAnclaje * Math.PI * 2);
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4.5;
+    ctx.shadowColor = color; ctx.shadowBlur = 16;
+    ctx.stroke();
+    ctx.shadowBlur = 0;
   }
+  ctx.font = '700 17px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillStyle = color;
+  ctx.shadowColor = 'rgba(0,0,0,0.8)'; ctx.shadowBlur = 8;
+  ctx.fillText(NOTAS[nota].nombre, mx, my - 30);
+  ctx.shadowBlur = 0;
+}
+
+// Anillo de proximidad sobre los índices al acercarlos para crear.
+function dibujarProximidad(manos) {
+  if (gapIndices === null || cuerdasFijas.length >= MAX_CUERDAS) return;
+  const p = proximidadContacto(gapIndices);
+  if (p <= 0) return;
+  const radio = 38 - p * 25; // se cierra de 38 a 13 px
+  ctx.lineCap = 'round';
+  for (const punto of [manos[0][8], manos[1][8]]) {
+    ctx.beginPath();
+    ctx.arc(punto.x, punto.y, radio, 0, Math.PI * 2);
+    ctx.strokeStyle = '#7dd7ff';
+    ctx.globalAlpha = 0.35 + p * 0.65;
+    ctx.lineWidth = 2.5 + p * 2;
+    ctx.shadowColor = '#7dd7ff'; ctx.shadowBlur = 10 + p * 14;
+    ctx.stroke();
+  }
+  ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+}
+
+function dibujarDestello(ahora) {
+  if (!destelloAnclaje) return;
+  const t = (ahora - destelloAnclaje.inicio) / 1000;
+  if (t >= 0.45) { destelloAnclaje = null; return; }
+  const color = NOTAS[destelloAnclaje.nota].color;
+  ctx.beginPath();
+  ctx.arc(destelloAnclaje.x, destelloAnclaje.y, 12 + t * 90, 0, Math.PI * 2);
+  ctx.strokeStyle = color;
+  ctx.globalAlpha = Math.max(0, 0.9 - t * 2);
+  ctx.lineWidth = 3;
+  ctx.shadowColor = color; ctx.shadowBlur = 18;
+  ctx.stroke();
+  ctx.shadowBlur = 0; ctx.globalAlpha = 1;
 }
 
 // ---------- Terminal ----------
@@ -1175,7 +1234,7 @@ function actualizarTerminal(ahora) {
   if (ahora - ultimoTerminal < 100) return;
   ultimoTerminal = ahora;
   const p = ultimaPulsacion;
-  const creadas = contactos.filter((c) => c.creada).length;
+  const creadas = cuerdasFijas.length;
   terminal.innerHTML =
     '<span class="cab">── cuerdas ──</span>\n' +
     `motor  ${delegateActual || '-'}\n` +
@@ -1183,11 +1242,11 @@ function actualizarTerminal(ahora) {
     `hands  ${manosDetectadas}\n` +
     `points ${manosDetectadas * 21}\n` +
     `strings ${creadas}\n` +
-    (gapMinimo !== null ? `gap    ${gapMinimo.toFixed(2)}\n` : 'gap    -\n') +
+    (gapIndices !== null ? `gap    ${gapIndices.toFixed(2)}\n` : 'gap    -\n') +
     `${ultimoEvento}\n` +
     (p
-      ? `string ${p.cuerda + 1} (${NOTAS[p.cuerda].nombre})\n` +
-        `pluck  ${p.velocidad.toFixed(2)} ${p.gesto || ''}\n` +
+      ? `string ${p.cuerda + 1} (${NOTAS[p.nota].nombre})\n` +
+        `pluck  ${p.velocidad.toFixed(2)}\n` +
         `pos    ${p.pos.toFixed(2)}`
       : 'string -\npluck  -\npos    -');
 }

@@ -1,10 +1,9 @@
 # Cuerdas en el aire
 
-Arpa invisible en el navegador: la cámara sigue tus manos y las cuerdas
-las creas tú, como en el reel original: juntas las yemas correspondientes
-de ambas manos hasta tocarse y, al separarlas, la cuerda queda tensa
-entre esos dedos. Al flexionar un dedo o cruzar una cuerda creada con
-otro dedo, suena una nota de cuerda pulsada.
+Arpa invisible en el navegador, como en el reel original: las cuerdas
+las creas tú y quedan **fijas en la pantalla, donde las pongas**; luego
+las tocas atravesándolas con los dedos. No siguen a las manos ni
+aparecen solas.
 
 Todo es gratuito y sin claves: HTML/CSS/JS en un solo `index.html`, sin
 build. El seguimiento de manos es MediaPipe HandLandmarker (Tasks Vision)
@@ -14,38 +13,40 @@ vídeo se procesa en tu dispositivo y no sale de él.
 ## Cómo se toca
 
 1. Pulsa **«Activar cámara y tocar»** y da permiso de cámara.
-2. **Crea las cuerdas juntando las yemas.** Empieza por los índices:
-   junta las puntas hasta tocarse (un anillo de color se cierra sobre
-   cada yema al acercarlas) y la cuerda se crea con un destello y su
-   nota sonando suave. Al separar las manos queda tensa entre esas
-   yemas, siguiéndolas. Repite con cada par —pulgar, índice, medio,
-   anular, meñique— para crear hasta cinco, afinadas en pentatónica
-   mayor de Do (Do4, Re4, Mi4, Sol4, La4). Ninguna aparece sola.
-3. **Flexiona un dedo** como si pulsaras su cuerda: esa cuerda suena.
-   También puedes dejar una mano quieta como «mástil» y atravesar las
-   cuerdas creadas con los dedos de la otra. Cuanto más rápido el
-   gesto, más fuerte suena la nota. Al pulsar, la cuerda destella,
-   vibra y aparece el nombre de la nota.
-4. **Para quitar una cuerda**, vuelve a juntar sus dos yemas y
-   manténlas juntas un instante (un anillo blanco marca el progreso).
-   El botón **«Borrar cuerdas»** del escenario las retira todas.
+2. **Junta las puntas de los índices** de ambas manos hasta tocarse
+   (un anillo se cierra sobre cada índice al acercarlos): así empiezas
+   una cuerda.
+3. **Separa las manos** hasta donde quieras la cuerda —la provisional
+   discontinua sigue a tus índices y muestra su nota prevista: larga
+   suena grave, corta aguda— y **quédate quieto un instante**
+   (~600 ms, con anillo de progreso). La cuerda queda **anclada fija**
+   entre esos dos puntos de la pantalla, con clavijas en los extremos,
+   y suena su nota de confirmación. Repite para crear hasta **ocho**,
+   en cualquier posición y orientación.
+4. **Tócalas atravesándolas** con cualquier dedo de cualquier mano,
+   como en el vídeo. Cuanto más rápido el cruce, más fuerte suena. Al
+   pulsar, la cuerda destella, vibra y aparece el nombre de la nota.
+   Las cuerdas fijas persisten aunque las manos salgan de cuadro.
+5. **Para borrar una**, mantén una yema quieta sobre ella ~800 ms
+   (anillo blanco de progreso; moverte cancela). El botón
+   **«Borrar cuerdas»** del escenario las retira todas.
 
 Si no oyes nada, usa el botón **«🔊 Probar sonido»** de la pantalla
 inicial: toca un arpegio sin cámara y te dice si el audio está activo
 (revisa volumen multimedia y modo silencio).
 
-Detalles: el contacto para crear/quitar se mide como distancia entre
-yemas normalizada por el tamaño de la mano, con histéresis (entra a
-0,38 y sale a 0,55) para que el temblor del seguimiento no parpadee;
-mantener el contacto de creación no quita la cuerda, hace falta haber
-separado antes y mantener 600 ms al volver a juntar. La flexión se mide
-como distancia yema–muñeca normalizada por
-el tamaño de la mano, así acercar o alejar las manos no dispara notas;
-tras disparar, el dedo debe volver a extenderse para rearmarse. El cruce
-acepta pasar cerca de la cuerda cambiando de lado, sin exigir la
-intersección exacta. Hay un enfriamiento de 140 ms por cuerda. Funciona
-mejor con buena luz, fondo despejado y las manos a unos 40–70 cm de la
-cámara.
+Detalles: el toque de índices se mide como distancia normalizada por
+el tamaño de la mano; los índices se suavizan (EMA) y la quietud para
+anclar admite el temblor normal del seguimiento, pero moverse reinicia
+el temporizador. Longitud mínima para anclar: 12 % de la diagonal. La
+nota sale de la longitud, cuantizada en escala logarítmica a la
+pentatónica mayor de Do en dos octavas (Do4…La5). Mientras creas una
+cuerda no se pulsan las demás (separar los índices cruzaría cuerdas sin
+querer) y tras anclarla hay un breve enfriamiento para que alejar las
+manos no la dispare. El cruce acepta pasar cerca cambiando de lado,
+sin exigir intersección exacta; enfriamiento de 140 ms por cuerda.
+Funciona mejor con buena luz, fondo despejado y las manos a unos
+40–70 cm de la cámara.
 
 ## Instalar en Android (PWA)
 
@@ -74,20 +75,21 @@ primera apertura sí necesita conexión para descargar MediaPipe.
   2 manos, 21 puntos por mano. Esqueleto rojo/rosa, puntos verdes,
   yemas destacadas. Las manos se ordenan por posición visual para
   emparejar las yemas de forma estable.
-- **Crear/quitar**: máquina de estados por par de dedos sobre la
-  distancia normalizada entre yemas (ver arriba); anillos de
-  proximidad y destello al crear, progreso al quitar. Solo suenan las
-  cuerdas creadas, y no mientras sus yemas se tocan.
-- **Pulsación**: intersección de segmentos entre el movimiento de cada
-  yema (posición anterior → actual) y el segmento de la cuerda, con
-  velocidad mínima y volumen según la velocidad de cruce. La cuerda
-  vibra visualmente ~0,6 s.
+- **Crear**: máquina de estados (espera → creando → anclada) sobre la
+  distancia normalizada entre índices y la quietud de ambos; la cuerda
+  anclada guarda sus extremos en píxeles de pantalla y ya no depende
+  de las manos. Borrar una: permanencia de una yema sobre ella.
+- **Pulsación**: cualquier yema que atraviese una cuerda fija (cruce
+  con tolerancia entre su posición anterior y la actual), con velocidad
+  mínima y volumen según la velocidad de cruce. La cuerda vibra
+  visualmente ~0,6 s.
 - **Audio**: síntesis Karplus-Strong con buffers pre-renderizados por
   nota (ruido + filtro paso bajo en realimentación) y reverb por
   convolución con impulso generado. Sin archivos de sonido.
 - **Panel**: terminal abajo a la derecha al estilo del reel: motor,
-  fps, manos, puntos, `strings N`, `gap` del par más cercano, eventos
-  (`fingers touch - pinch`, `string created (Mi4)`) y la última
+  fps, manos, puntos, `strings N`, `gap` entre índices, eventos
+  (`fingers touch - pinch`, `string anchored (Mi4, len 0.42)`,
+  `pluck (Mi4)`) y la última
   pulsación (cuerda, velocidad y posición 0–1 a lo largo de ella).
 
 ## Ejecutar en local
@@ -112,8 +114,9 @@ rewrites sin tocar el manifest.
 ## Verificación
 
 En `verificacion/` están las capturas de escritorio y móvil, el test de
-la lógica pura (`test-logica.js`: intersección, flexión, crear/quitar
-con histéresis y toggle, y buffer Karplus-Strong; 28 pruebas) y los
+la lógica pura (`test-logica.js`: intersección, crear cuerdas fijas
+por quietud, nota por longitud, límite de 8, borrado por permanencia
+y buffer Karplus-Strong; 27 pruebas) y los
 scripts de navegador con cámara falsa (`verificar.js`,
 `verificar-pulsacion.js`, `verificar-creacion.js`). Crear y pulsar con
 manos reales no se pudo probar en el entorno de desarrollo (sin cámara
