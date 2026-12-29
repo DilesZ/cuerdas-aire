@@ -17,11 +17,12 @@ vídeo se procesa en tu dispositivo y no sale de él.
    controles. La nota **no se preselecciona**: en modo Manos se mide
    con los pulgares (ver paso 3); el selector de nota del panel es
    opcional y solo manda si eliges una concreta:
-   en el móvil es una hoja inferior plegable (cerrada solo se ve
-   Manos/Manual, el resumen de instrumento y nota/acorde, y ▴ para
-   desplegar; la terminal queda en una línea de estado que se expande
-   tocándola) y en PC un panel lateral derecho con todo visible,
-   dejando el resto de la pantalla al escenario:
+   en el móvil es una hoja inferior plegable de cristal oscuro
+   (cerrada solo se ve Manos/Manual, el resumen de instrumento y
+   nota/acorde, y ▴ para desplegar) y en PC un panel lateral derecho
+   con todo visible, dejando el resto de la pantalla al escenario.
+   Sin terminal ni fps a la vista: el diagnóstico técnico está oculto
+   tras el botón discreto «Diagnóstico» del final del panel:
    - *Nota*: **Medir (pulgares)** por defecto en Manos; opcionalmente
      una nota concreta de **todas las cromáticas de Do3 a Si5**
      —teclado de 12 teclas con sostenidos y selector de octava 3/4/5—.
@@ -31,9 +32,12 @@ vídeo se procesa en tu dispositivo y no sale de él.
      cromática concreta, y tipo:
      mayor, menor, disminuido, aumentado, sus2, sus4, 6, m6, 7, maj7,
      m7, m7♭5, dim7, 9 y add9. Al elegirlo suena una prueba arpegiada.
-   - Instrumento: **guitarra, arpa, piano, bajo o campana** (al
-     elegirlo suena una prueba). Cada cuerda guarda su nota y su
-     instrumento y los muestra en una etiqueta en un extremo.
+   - Instrumento: **16 sintetizados** —guitarra, eléctrica, ukelele,
+     arpa, piano, piano eléctrico, órgano, violín, chelo, flauta,
+     clarinete, trompeta, marimba, campana, bajo y sintetizador— en
+     rejilla de iconos con color propio (al elegirlo suena una prueba).
+     Cada cuerda guarda su nota y su instrumento y los muestra en una
+     etiqueta en un extremo.
 3. **Créala con manos o manual** (selector Manos/Manual):
    - *Manos (medir con pulgares)*: junta las puntas de los dos
      pulgares hasta tocarse y sepáralos con los demás dedos recogidos:
@@ -153,31 +157,27 @@ primera apertura sí necesita conexión para descargar MediaPipe.
   proximidad solo ilumina, no suena. Volumen según la velocidad de
   cruce; la cuerda vibra visualmente ~0,6 s.
 - **Audio**: todo sintetizado, con buffers generados bajo demanda y
-  cacheados por instrumento+nota (no se pre-renderizan las 36×5):
-  guitarra/arpa/bajo con Karplus-Strong de distinto carácter (bajo una
-  octava abajo y redondeado), piano aditivo con decaimiento y campana
-  FM inarmónica; reverb por convolución con impulso generado. Sin
-  archivos de sonido.
+  cacheados por instrumento+nota (no se pre-renderizan las 36×16):
+  guitarra/eléctrica (con saturación)/ukelele/arpa/bajo con
+  Karplus-Strong de distinto carácter, piano y marimba aditivos,
+  piano eléctrico y campana FM, y órgano/violín/chelo/flauta/
+  clarinete/trompeta/sintetizador aditivos con envolventes y vibrato;
+  reverb por convolución con impulso generado. Sin archivos.
 - **Escenas**: serialización pura en la lógica (`serializarEscena` /
   `validarEscena` / `deserializarEscena` con posiciones relativas y
   remapeo de grupos de acorde al cargar), persistencia en
   `localStorage` (`cuerdas-escenas-v1`) y exportar/importar JSON con
   validación de notas, instrumentos y coordenadas.
-- **Interfaz**: móvil con barra superior mínima (título, pista en una
-  línea, Deshacer/Borrar/Detener como iconos), hoja inferior plegable
-  con rejillas sin scroll horizontal y objetivos táctiles ≥40 px, y
-  terminal de una línea expandible al tocarla. En PC (≥900 px) panel
-  lateral derecho fijo de 320 px con todas las secciones y terminal
-  completa abajo a la izquierda; el escenario (vídeo, lienzo y
-  coordenadas de cuerdas) ocupa el resto del ancho. Terminal al
-  estilo del reel: motor,
-  fps, manos, puntos, `strings N`, modo/instrumento, nota o acorde
-  elegido o `measure (thumbs)`, `gap` entre pulgares, eventos
-  (`thumbs touch - measure`, `measure note Fa#3`,
-  `string anchored (Fa#3 guitarra, len 0.65)`,
-  `chord created La m7 x4 piano`, `pluck (Sol5 piano)`,
-  `undo chord La m7 (4 strings)`) y la última
-  pulsación (cuerda, velocidad y posición 0–1 a lo largo de ella).
+- **Interfaz** (v16, rediseño completo): fondo oscuro con auroras y
+  viñeta cinematográfica sobre el vídeo, paneles de cristal esmerilado,
+  acento de color por instrumento, cuerdas con glow y clavijas,
+  etiquetas en pastilla y pantalla inicial con los 3 pasos. Móvil con
+  barra superior mínima y hoja inferior plegable (rejilla de
+  instrumentos 4×4 con scroll interno, objetivos táctiles ≥40 px);
+  PC (≥900 px) con panel lateral derecho de 332 px y el escenario con
+  el resto del ancho. **Sin terminal visible**: fps, motor, manos y
+  eventos solo aparecen si se activa el botón «Diagnóstico» del final
+  del panel (apagado por defecto).
 
 ## Ejecutar en local
 
@@ -207,9 +207,9 @@ raíz de acorde medida, quietud de respaldo de 1,2 s, nota manual vs
 Auto, instrumento por cuerda, persistencia y deshacer, límite de 64,
 las 36 notas cromáticas con sus frecuencias, intervalos de los 15
 tipos de acorde, grupo paralelo y deshacer grupo, y síntesis de los
-cinco instrumentos, serializar/deserializar escenas con posiciones
+16 instrumentos con timbre medible distinto, serializar/deserializar escenas con posiciones
 relativas y grupo de acorde conservado, validación de importadas,
-nombre por defecto y guardar/renombrar/borrar en lista; 48 pruebas) y los scripts de navegador con cámara
+nombre por defecto y guardar/renombrar/borrar en lista; 54 pruebas) y los scripts de navegador con cámara
 falsa (`verificar-pulgares.js` es la verificación de la v10: stub de
 MediaPipe con manos sintéticas guionizadas —pulgares juntos, midiendo
 con la nota en vivo y anclaje al abrir— en móvil y PC, capturas
@@ -219,7 +219,11 @@ crea el acorde La m7 de 4 cuerdas, lo rasguea y deshace el grupo;
 la de la v12: crea cuerdas manuales y un acorde en móvil, guarda la
 escena con nombre, borra las cuerdas, la carga y comprueba que
 vuelven y suenan al tocarlas, exporta el JSON, importa otra escena,
-la borra de la lista y repite guardar/cargar en PC).
+la borra de la lista y repite guardar/cargar en PC;
+`verificar-v16.js` es la del rediseño: sin terminal visible, 16
+instrumentos, cuerda de violín guardada y cargada en escena en móvil
+390/360, marimba en PC 1440 y diagnóstico solo al pedirlo, capturas
+`v16-antes-*.png` / `v16-despues-*.png`).
 Crear y pulsar con manos reales no se pudo probar en el entorno de
 desarrollo (sin cámara física): queda pendiente probarlo con una
 cámara de verdad.
