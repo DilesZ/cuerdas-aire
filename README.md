@@ -25,6 +25,24 @@ ella); la disparan las demás yemas al cruzarla. Hay un enfriamiento de
 120 ms por cuerda para evitar redisparos. Funciona mejor con buena luz,
 fondo despejado y las manos a unos 40–70 cm de la cámara.
 
+## Instalar en Android (PWA)
+
+Es una PWA instalable, sin tienda ni coste:
+
+1. Abre https://cuerdas-aire.vercel.app en **Chrome** en tu Android.
+2. Menú **⋮** → **«Instalar aplicación»** (o «Añadir a pantalla de
+   inicio»).
+3. Queda un icono «Cuerdas» en tu pantalla de inicio y se abre a
+   pantalla completa, como una app.
+
+La primera vez que la abras instalada te pedirá permiso de cámara,
+igual que en el navegador.
+
+Sin conexión: el service worker guarda la app y, tras el primer uso
+con red (cuando MediaPipe y su modelo se descargan del CDN), también
+esos archivos, así que después puede arrancar y tocar sin red. La
+primera apertura sí necesita conexión para descargar MediaPipe.
+
 ## Cómo funciona por dentro
 
 - **Vídeo**: `getUserMedia` (cámara frontal, 1280×720 ideal), espejado
@@ -54,8 +72,14 @@ python3 -m http.server 8000
 # abre http://localhost:8000
 ```
 
-Para publicarla basta subir `index.html` a cualquier alojamiento
-estático con https (GitHub Pages, Vercel, Netlify…).
+Para publicarla basta subir los archivos (`index.html`,
+`manifest.webmanifest`, `sw.js`, `vercel.json` y `api/icono.js`) a un
+alojamiento con https y funciones serverless tipo Vercel. El https
+también es requisito para que Chrome ofrezca instalarla como PWA.
+Nota: los iconos PNG se sirven desde `api/icono.js` (base64) porque
+la vía de subida a GitHub de este proyecto solo acepta texto; si se
+suben los `.png` como archivos, se pueden borrar la función y los
+rewrites sin tocar el manifest.
 
 ## Verificación
 
