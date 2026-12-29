@@ -80,6 +80,12 @@
   }
   #btn-arranque:hover{transform:translateY(-2px); box-shadow:0 14px 40px rgba(125,215,255,.45)}
   #btn-arranque:disabled{opacity:.55; cursor:wait; transform:none}
+  #btn-sonido{
+    margin-top:14px; border:1px solid var(--borde); background:rgba(255,255,255,.05);
+    color:var(--texto); border-radius:999px; padding:11px 24px; font-weight:600;
+  }
+  #btn-sonido:hover{background:rgba(255,255,255,.1)}
+  #sonido-estado{display:block; margin-top:10px; color:var(--suave); font-size:.88rem; min-height:1.2em}
   .nota{margin-top:16px; color:var(--suave); font-size:.85rem; line-height:1.5}
   #error-inicio{
     display:none; margin-top:20px; text-align:left; padding:16px 18px; border-radius:16px;
@@ -119,6 +125,28 @@
     font-size:.95rem; display:none;
   }
   #aviso.visible{display:block}
+  #pista{
+    position:absolute; left:50%; bottom:calc(96px + env(safe-area-inset-bottom));
+    transform:translateX(-50%); padding:11px 22px; border-radius:999px;
+    background:rgba(10,12,24,.66); border:1px solid var(--borde); backdrop-filter:blur(6px);
+    font-size:1rem; font-weight:600; text-align:center; max-width:92vw;
+    display:none; pointer-events:none;
+    animation:pista-pulso 1.8s ease-in-out infinite;
+  }
+  #pista.visible{display:block}
+  @keyframes pista-pulso{0%,100%{opacity:.75}50%{opacity:1}}
+  #nota-actual{
+    position:absolute; left:50%; top:22%; transform:translate(-50%,-50%);
+    font-size:clamp(3rem,14vw,6rem); font-weight:800; letter-spacing:.02em;
+    opacity:0; pointer-events:none; text-shadow:0 4px 30px rgba(0,0,0,.75);
+  }
+  #nota-actual.suena{animation:nota-destello .9s ease-out}
+  @keyframes nota-destello{
+    0%{opacity:0; transform:translate(-50%,-50%) scale(.8)}
+    15%{opacity:1; transform:translate(-50%,-50%) scale(1.08)}
+    35%{transform:translate(-50%,-50%) scale(1)}
+    100%{opacity:0; transform:translate(-50%,-62%) scale(1)}
+  }
   #estado-carga{
     position:absolute; inset:0; display:none; align-items:center; justify-content:center;
     background:rgba(5,7,16,.72); backdrop-filter:blur(4px); text-align:center; padding:24px;
@@ -168,8 +196,8 @@
 <main id="inicio">
   <section class="tarjeta" aria-labelledby="titulo">
     <h1 id="titulo">Cuerdas <span class="brillo">en el aire</span></h1>
-    <p class="subtitulo">Un arpa invisible entre tus manos. La cámara sigue tus dedos
-      y cada cuerda que cruces sonará.</p>
+    <p class="subtitulo">Un arpa invisible entre tus manos. Las líneas de colores
+      ya son las cuerdas: flexiona un dedo o atraviesa una cuerda y sonará.</p>
 
     <div class="cuerdas-deco" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
 
@@ -178,11 +206,13 @@
         <p>Muestra las dos manos a la cámara, separadas. Cinco cuerdas brillantes unirán las yemas correspondientes.</p></div>
       <div class="paso"><span class="num">2</span><b>Deja una mano quieta</b>
         <p>Una mano hace de mástil: déjala firme, con los dedos extendidos y separados.</p></div>
-      <div class="paso"><span class="num">3</span><b>Cruza las cuerdas</b>
-        <p>Con los dedos de la otra mano, atraviesa una cuerda como si la pulsaras. Cuanto más rápido cruces, más fuerte sonará.</p></div>
+      <div class="paso"><span class="num">3</span><b>Flexiona o cruza</b>
+        <p>Flexiona un dedo como si pulsaras su cuerda, o atraviesa una cuerda con un dedo de la otra mano. Cuanto más rápido, más fuerte sonará.</p></div>
     </div>
 
-    <button id="btn-arranque" type="button">Activar cámara y tocar</button>
+    <button id="btn-arranque" type="button">Activar cámara y tocar</button><br>
+    <button id="btn-sonido" type="button">🔊 Probar sonido</button>
+    <span id="sonido-estado" role="status"></span>
     <p class="nota">Todo ocurre en tu dispositivo: el vídeo no sale de aquí.
       Necesita cámara y sonido; funciona mejor con buena luz.</p>
 
@@ -202,6 +232,8 @@
     <button id="btn-detener" type="button">Detener cámara</button>
   </div>
   <div id="aviso" role="status"></div>
+  <div id="nota-actual" aria-hidden="true"></div>
+  <div id="pista">Flexiona un dedo o atraviesa una cuerda para tocar</div>
   <div id="estado-carga"><div class="caja">
     <div class="rueda" aria-hidden="true"></div>
     <p id="estado-texto">Cargando modelo…</p>
@@ -271,8 +303,83 @@ var CuerdasLogica = (function () {
     return salida;
   }
 
+  // Distancia de un punto a un segmento y posición u (0..1) del punto
+  // más cercano sobre el segmento.
+  function distanciaPuntoSegmento(p, a, b) {
+    var dx = b.x - a.x, dy = b.y - a.y;
+    var len2 = dx * dx + dy * dy;
+    var u = len2 > 0 ? ((p.x - a.x) * dx + (p.y - a.y) * dy) / len2 : 0;
+    u = Math.max(0, Math.min(1, u));
+    var cx = a.x + u * dx, cy = a.y + u * dy;
+    return { distancia: Math.hypot(p.x - cx, p.y - cy), u: u };
+  }
+
+  // Signo del lado del segmento a->b en el que cae p (producto cruzado).
+  function ladoDeSegmento(p, a, b) {
+    return (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x);
+  }
+
+  // Cruce con tolerancia: la yema cambia de lado de la cuerda y pasa
+  // cerca de ella (a menos de `tolerancia` px), aunque el segmento de
+  // movimiento no la intersecte de forma exacta entre dos frames
+  // (el seguimiento tiembla y la intersección exacta casi nunca cae
+  // dentro del segmento). Devuelve {u} o null.
+  function cruceConTolerancia(antes, ahoraP, a, b, tolerancia) {
+    var exacto = interseccionSegmentos(antes, ahoraP, a, b);
+    if (exacto) return { u: exacto.u };
+    var ladoAntes = ladoDeSegmento(antes, a, b);
+    var ladoAhora = ladoDeSegmento(ahoraP, a, b);
+    if (ladoAntes === 0 || ladoAhora === 0) return null;
+    if ((ladoAntes > 0) === (ladoAhora > 0)) return null; // mismo lado
+    var dAntes = distanciaPuntoSegmento(antes, a, b);
+    var dAhora = distanciaPuntoSegmento(ahoraP, a, b);
+    if (Math.min(dAntes.distancia, dAhora.distancia) > tolerancia) return null;
+    // u aproximado interpolando por la distancia con signo a la recta.
+    var t = Math.abs(ladoAntes) / (Math.abs(ladoAntes) + Math.abs(ladoAhora));
+    return { u: dAntes.u + (dAhora.u - dAntes.u) * t };
+  }
+
+  // Ratio de flexión de un dedo: distancia yema-muñeca normalizada por
+  // el tamaño de la mano (muñeca a nudillo del medio, landmark 9).
+  // Dedo extendido ≈ 1.9-2.2; dedo flexionado ≈ 1.0-1.4. Al normalizar,
+  // acercar/alejar la mano de la cámara no dispara falsos positivos.
+  function ratioFlexion(yema, muneca, nudilloMedio) {
+    var escala = Math.hypot(nudilloMedio.x - muneca.x, nudilloMedio.y - muneca.y);
+    if (escala < 1e-6) return 2;
+    return Math.hypot(yema.x - muneca.x, yema.y - muneca.y) / escala;
+  }
+
+  // Máquina de estados de la flexión: dispara cuando el dedo se cierra
+  // rápido entrando en la zona flexionada, y no se rearma hasta que el
+  // dedo vuelve a extenderse (evita disparos en ráfaga al mantenerlo
+  // cerrado o al mover la mano entera despacio).
+  var FLEXION_UMBRAL = 1.55;   // por debajo: dedo considerado flexionado
+  var FLEXION_REARME = 1.72;   // por encima: listo para disparar otra vez
+  var FLEXION_VELOCIDAD = 1.1; // caída mínima del ratio, por segundo
+  function evaluarFlexion(estado, ratio, dt) {
+    // estado: {ratioPrevio, armado}; devuelve {dispara, velocidad, estado}
+    var velocidad = dt > 0 ? (estado.ratioPrevio - ratio) / dt : 0;
+    var armado = estado.armado;
+    var dispara = false;
+    if (armado && ratio < FLEXION_UMBRAL && velocidad >= FLEXION_VELOCIDAD) {
+      dispara = true;
+      armado = false;
+    } else if (ratio > FLEXION_REARME) {
+      armado = true;
+    }
+    return {
+      dispara: dispara,
+      velocidad: velocidad,
+      estado: { ratioPrevio: ratio, armado: armado }
+    };
+  }
+
   return {
     interseccionSegmentos: interseccionSegmentos,
+    distanciaPuntoSegmento: distanciaPuntoSegmento,
+    cruceConTolerancia: cruceConTolerancia,
+    ratioFlexion: ratioFlexion,
+    evaluarFlexion: evaluarFlexion,
     muestrasKarplusStrong: muestrasKarplusStrong
   };
 })();
@@ -280,7 +387,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = CuerdasLog
 </script>
 
 <script type="module">
-const { interseccionSegmentos, muestrasKarplusStrong } = window.CuerdasLogica;
+const { cruceConTolerancia, ratioFlexion, evaluarFlexion, muestrasKarplusStrong } = window.CuerdasLogica;
 
 // ---------- Constantes ----------
 const VERSION_MEDIAPIPE = '0.10.14';
@@ -304,8 +411,13 @@ const CONEXIONES = [
   [5,9],[9,10],[10,11],[11,12], [9,13],[13,14],[14,15],[15,16],
   [13,17],[17,18],[18,19],[19,20], [0,17]
 ];
-const COOLDOWN_MS = 120;
-const VELOCIDAD_MIN = 0.14; // diagonales de pantalla por segundo
+const COOLDOWN_MS = 140;
+// Umbral bajo a propósito: con 0.14 diagonales/s y cruce exacto de
+// segmentos, pulsar de frente a la cámara casi nunca disparaba (al
+// mover la mano, las cuerdas se mueven con ella). El gesto principal
+// ahora es flexionar el dedo; el cruce queda como vía secundaria.
+const VELOCIDAD_MIN = 0.05; // diagonales de pantalla por segundo
+const TOLERANCIA_CRUCE = 30; // px de cercanía a la cuerda al cambiar de lado
 
 // ---------- DOM ----------
 const $ = (id) => document.getElementById(id);
@@ -314,6 +426,8 @@ const lienzo = $('lienzo'), ctx = lienzo.getContext('2d');
 const aviso = $('aviso'), terminal = $('terminal');
 const estadoCarga = $('estado-carga'), estadoTexto = $('estado-texto');
 const btnArranque = $('btn-arranque'), btnDetener = $('btn-detener');
+const pista = $('pista'), notaActual = $('nota-actual');
+const btnSonido = $('btn-sonido'), sonidoEstado = $('sonido-estado');
 const errorInicio = $('error-inicio'), errorTitulo = $('error-titulo'), errorTexto = $('error-texto');
 
 // ---------- Estado ----------
@@ -335,6 +449,9 @@ let generacion = 0;           // invalida bucles al detener/rearrancar
 let visionMod = null, filesetVision = null, delegateActual = null;
 let recreando = false, fallosDeteccion = 0, ultimoTimestamp = 0;
 let inicioEscenario = 0, ultimaDeteccion = 0;
+// Flexión por mano y dedo: estado de la máquina de evaluarFlexion.
+let flexionEstados = null; // [[{ratioPrevio, armado}×5]×2]
+let haTocado = false;      // primera nota de la sesión: oculta la pista
 
 // ---------- Audio ----------
 function prepararAudio() {
@@ -372,12 +489,32 @@ function prepararAudio() {
 
 function tocarNota(indice, volumen) {
   if (!audioCtx || !buffersNota[indice]) return;
+  // Si el contexto quedó suspendido (política de autoplay, cambio de
+  // app…), reanudarlo aquí: sin esto la cuerda destella pero no suena.
+  if (audioCtx.state === 'suspended') audioCtx.resume();
   const fuente = audioCtx.createBufferSource();
   fuente.buffer = buffersNota[indice];
   const ganancia = audioCtx.createGain();
   ganancia.gain.value = Math.min(1, Math.max(0.08, volumen));
   fuente.connect(ganancia); ganancia.connect(master);
   fuente.start();
+}
+
+// Prueba de sonido sin cámara: separa «no suena» de «no disparo el gesto».
+async function probarSonido() {
+  try {
+    prepararAudio();
+    await audioCtx.resume();
+    // Arpegio corto de las cinco cuerdas.
+    NOTAS.forEach((nota, i) => {
+      setTimeout(() => tocarNota(i, 0.85), i * 160);
+    });
+    sonidoEstado.textContent = audioCtx.state === 'running'
+      ? 'Sonando: Do Re Mi Sol La. Si no lo oyes, sube el volumen multimedia y quita el silencio.'
+      : `Audio en estado «${audioCtx.state}»: toca otra vez el botón.`;
+  } catch (e) {
+    sonidoEstado.textContent = 'Tu navegador no permite reproducir sonido aquí.';
+  }
 }
 
 // ---------- Cámara y modelo ----------
@@ -541,7 +678,10 @@ function detenerTodo() {
   escenario.classList.remove('activo');
   inicio.style.display = '';
   aviso.classList.remove('visible');
+  pista.classList.remove('visible');
+  notaActual.classList.remove('suena');
   yemasPrevias = null; cuerdas = []; manosDetectadas = 0;
+  flexionEstados = null; haTocado = false; ultimaPulsacion = null;
   recreando = false; fallosDeteccion = 0; ultimaDeteccion = 0;
 }
 
@@ -648,7 +788,10 @@ function procesarYDibujar(manosCrudas, ahora) {
   } else {
     cuerdas = [];
     yemasPrevias = null;
+    flexionEstados = null;
   }
+  // Pista de gesto hasta la primera nota de la sesión.
+  pista.classList.toggle('visible', manos.length === 2 && !haTocado);
   manos.forEach(dibujarMano);
   if (manos.length === 2) {
     yemasPrevias = manos.map((mano) => YEMAS.map((yema) => mano[yema]));
@@ -656,18 +799,57 @@ function procesarYDibujar(manosCrudas, ahora) {
   }
 }
 
+// Disparo central: sonido + destello inconfundible + nota en pantalla.
+function disparar(c, volumen, pos, gesto, velocidad, ahora) {
+  tocarNota(c, volumen);
+  vibraciones[c] = { inicio: ahora, amplitud: 10 + volumen * 22 };
+  ultimoDisparo[c] = ahora;
+  ultimaPulsacion = { cuerda: c, velocidad, pos, gesto };
+  haTocado = true;
+  pista.classList.remove('visible');
+  notaActual.textContent = NOTAS[c].nombre;
+  notaActual.style.color = NOTAS[c].color;
+  notaActual.classList.remove('suena');
+  void notaActual.offsetWidth; // reinicia la animación
+  notaActual.classList.add('suena');
+}
+
 function detectarPulsaciones(manos, ahora, ancho, alto) {
-  if (!yemasPrevias) return;
   const dt = (ahora - tiempoPrevio) / 1000;
-  if (dt <= 0 || dt > 0.25) return;
+  if (!yemasPrevias || dt <= 0 || dt > 0.25) {
+    // Primer frame con dos manos: sembrar estados sin disparar.
+    flexionEstados = manos.map((mano) => YEMAS.map((yema) => ({
+      ratioPrevio: ratioFlexion(mano[yema], mano[0], mano[9]), armado: true
+    })));
+    return;
+  }
   const diagonal = Math.hypot(ancho, alto);
 
+  // --- Gesto principal: flexionar un dedo pulsa su cuerda ---
+  // Cada dedo (de cualquiera de las dos manos) dispara la cuerda que
+  // nace en su yema al cerrarse rápido hacia la palma. Es el gesto
+  // natural y no exige cruces imposibles de frente a la cámara.
+  if (!flexionEstados) {
+    flexionEstados = manos.map((mano) => YEMAS.map((yema) => ({
+      ratioPrevio: ratioFlexion(mano[yema], mano[0], mano[9]), armado: true
+    })));
+  }
+  for (let m = 0; m < 2; m++) {
+    for (let d = 0; d < 5; d++) {
+      const ratio = ratioFlexion(manos[m][YEMAS[d]], manos[m][0], manos[m][9]);
+      const r = evaluarFlexion(flexionEstados[m][d], ratio, dt);
+      flexionEstados[m][d] = r.estado;
+      if (r.dispara && ahora - ultimoDisparo[d] >= COOLDOWN_MS) {
+        const volumen = Math.min(1, 0.35 + r.velocidad * 0.22);
+        disparar(d, volumen, m === 0 ? 0.12 : 0.88, 'flexion', r.velocidad, ahora);
+      }
+    }
+  }
+
+  // --- Gesto secundario: atravesar una cuerda con una yema ---
   for (let c = 0; c < cuerdas.length; c++) {
     if (ahora - ultimoDisparo[c] < COOLDOWN_MS) continue;
     const cuerda = cuerdas[c];
-    // Candidatas: todas las yemas salvo las dos que definen esta cuerda
-    // (esas están siempre sobre ella). Así, los dedos de la mano que
-    // pulsa cruzan las cuerdas de la mano mástil sin falsos positivos.
     let disparada = false;
     for (let m = 0; m < 2 && !disparada; m++) {
       for (let d = 0; d < 5; d++) {
@@ -677,14 +859,10 @@ function detectarPulsaciones(manos, ahora, ancho, alto) {
         const recorrido = Math.hypot(ahoraP.x - antes.x, ahoraP.y - antes.y);
         const velocidad = (recorrido / diagonal) / dt; // diagonales/s
         if (velocidad < VELOCIDAD_MIN) continue;
-        const cruce = interseccionSegmentos(antes, ahoraP, cuerda.a, cuerda.b);
+        const cruce = cruceConTolerancia(antes, ahoraP, cuerda.a, cuerda.b, TOLERANCIA_CRUCE);
         if (!cruce) continue;
-        // ¡Pulsada! Volumen según velocidad de cruce.
-        const volumen = Math.min(1, 0.25 + velocidad * 0.55);
-        tocarNota(c, volumen);
-        vibraciones[c] = { inicio: ahora, amplitud: 6 + volumen * 16 };
-        ultimoDisparo[c] = ahora;
-        ultimaPulsacion = { cuerda: c, velocidad, pos: cruce.u };
+        const volumen = Math.min(1, 0.3 + velocidad * 0.8);
+        disparar(c, volumen, cruce.u, 'cruce', velocidad, ahora);
         disparada = true;
         break;
       }
@@ -748,9 +926,10 @@ function dibujarCuerdas(ahora) {
       ctx.stroke();
       ctx.shadowBlur = 0;
     };
-    trazar(7, NOTAS[c].color + '33', 18);  // halo
-    trazar(2.6, NOTAS[c].color, 14);       // núcleo brillante
-    trazar(1.1, 'rgba(255,255,255,0.9)', 0); // centro blanco
+    const destello = transcurrido < 0.22; // golpe visual al pulsar
+    trazar(destello ? 13 : 7, NOTAS[c].color + (destello ? '66' : '33'), destello ? 30 : 18);
+    trazar(destello ? 4.5 : 2.6, NOTAS[c].color, destello ? 24 : 14);
+    trazar(destello ? 2.2 : 1.1, 'rgba(255,255,255,0.95)', 0);
   });
 }
 
@@ -767,7 +946,7 @@ function actualizarTerminal(ahora) {
     `points ${manosDetectadas * 21}\n` +
     (p
       ? `string ${p.cuerda + 1} (${NOTAS[p.cuerda].nombre})\n` +
-        `pluck  ${p.velocidad.toFixed(2)}\n` +
+        `pluck  ${p.velocidad.toFixed(2)} ${p.gesto || ''}\n` +
         `pos    ${p.pos.toFixed(2)}`
       : 'string -\npluck  -\npos    -');
 }
@@ -776,6 +955,11 @@ function actualizarTerminal(ahora) {
 btnArranque.addEventListener('click', arrancar);
 $('btn-reintentar').addEventListener('click', arrancar);
 btnDetener.addEventListener('click', detenerTodo);
+btnSonido.addEventListener('click', probarSonido);
+// Cualquier toque en el escenario reanuda el audio si quedó suspendido.
+escenario.addEventListener('pointerdown', () => {
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+});
 </script>
 <script>
 // PWA: registro del service worker (instalable en Android/Chrome).
