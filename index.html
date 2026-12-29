@@ -328,6 +328,13 @@ let fpsSuave = 0, ultimoFrame = 0, ultimoTerminal = 0;
 let ultimaPulsacion = null;   // {cuerda, velocidad, pos}
 let manosDetectadas = 0;
 let generacion = 0;           // invalida bucles al detener/rearrancar
+// Endurecimiento de la detección (fallo real en Android: el delegate GPU
+// crea bien pero devuelve cero manos o lanza en cada frame, y la app se
+// quedaba muda en «Buscando manos…»). Guardamos módulo y fileset para
+// poder recrear el landmarker en CPU sin recargar la página.
+let visionMod = null, filesetVision = null, delegateActual = null;
+let recreando = false, fallosDeteccion = 0, ultimoTimestamp = 0;
+let inicioEscenario = 0, ultimaDeteccion = 0;
 
 // ---------- Audio ----------
 function prepararAudio() {
@@ -400,6 +407,8 @@ async function arrancar() {
     estadoCarga.classList.remove('visible');
     corriendo = true;
     yemasPrevias = null; ultimoFrame = performance.now();
+    inicioEscenario = performance.now(); ultimaDeteccion = 0;
+    fallosDeteccion = 0; ultimoTimestamp = 0;
     ajustarLienzo();
     bucle(miGeneracion);
   } catch (err) {
@@ -412,30 +421,73 @@ async function arrancar() {
 }
 
 async function crearLandmarker() {
-  let vision;
-  try {
-    vision = await import(URL_BUNDLE);
-  } catch (e) {
-    throw Object.assign(new Error('No se pudo descargar la librería de seguimiento de manos.'), { codigo: 'cdn' });
+  if (!visionMod) {
+    try {
+      visionMod = await import(URL_BUNDLE);
+    } catch (e) {
+      throw Object.assign(new Error('No se pudo descargar la librería de seguimiento de manos.'),
+        { codigo: 'cdn', detalle: e.message });
+    }
+    filesetVision = await visionMod.FilesetResolver.forVisionTasks(URL_WASM);
   }
-  const fileset = await vision.FilesetResolver.forVisionTasks(URL_WASM);
-  const opciones = (delegate) => ({
+  // Si en este dispositivo ya hizo falta CPU una vez, empieza en CPU.
+  let preferido = 'GPU';
+  try { if (localStorage.getItem('cuerdas-delegate') === 'CPU') preferido = 'CPU'; } catch (_) {}
+  const orden = preferido === 'CPU' ? ['CPU', 'GPU'] : ['GPU', 'CPU'];
+  let ultimoError = null;
+  for (const delegate of orden) {
+    try {
+      const creado = await visionMod.HandLandmarker.createFromOptions(filesetVision, opcionesLandmarker(delegate));
+      delegateActual = delegate;
+      return creado;
+    } catch (e) {
+      console.warn(`HandLandmarker con ${delegate} falló:`, e);
+      ultimoError = e;
+    }
+  }
+  throw Object.assign(new Error('No se pudo cargar el modelo de manos.'),
+    { codigo: 'modelo', detalle: ultimoError?.message });
+}
+
+function opcionesLandmarker(delegate) {
+  return {
     baseOptions: { modelAssetPath: URL_MODELO, delegate },
     runningMode: 'VIDEO',
     numHands: 2,
-    minHandDetectionConfidence: 0.5,
-    minHandPresenceConfidence: 0.5,
-    minTrackingConfidence: 0.5
-  });
+    // Umbrales algo más permisivos que 0.5: con luz doméstica y cámara
+    // frontal de móvil, 0.5 dejaba fuera manos perfectamente visibles.
+    minHandDetectionConfidence: 0.4,
+    minHandPresenceConfidence: 0.4,
+    minTrackingConfidence: 0.4
+  };
+}
+
+// Caída real GPU -> CPU en caliente: en bastantes Android el delegate GPU
+// se crea sin error pero detectForVideo devuelve cero manos siempre (o
+// lanza en cada frame). Si pasa, recreamos en CPU y lo recordamos para
+// la próxima visita. Nunca dejamos la app muda en «Buscando manos…».
+async function recrearEnCpu(motivo) {
+  if (recreando || delegateActual === 'CPU' || !visionMod) return;
+  recreando = true;
+  console.warn('Recreando HandLandmarker en CPU:', motivo);
+  aviso.textContent = 'Ajustando el seguimiento a tu dispositivo…';
+  aviso.classList.add('visible');
   try {
-    return await vision.HandLandmarker.createFromOptions(fileset, opciones('GPU'));
-  } catch (eGpu) {
-    console.warn('GPU no disponible, usando CPU:', eGpu);
-    try {
-      return await vision.HandLandmarker.createFromOptions(fileset, opciones('CPU'));
-    } catch (eCpu) {
-      throw Object.assign(new Error('No se pudo cargar el modelo de manos.'), { codigo: 'modelo' });
-    }
+    if (landmarker) { try { landmarker.close(); } catch (_) {} landmarker = null; }
+    landmarker = await visionMod.HandLandmarker.createFromOptions(
+      filesetVision, opcionesLandmarker('CPU'));
+    delegateActual = 'CPU';
+    try { localStorage.setItem('cuerdas-delegate', 'CPU'); } catch (_) {}
+    fallosDeteccion = 0;
+    inicioEscenario = performance.now(); // reinicia el reloj de «sin manos»
+    ultimoTimestamp = 0;
+  } catch (e) {
+    console.error('La caída a CPU también falló:', e);
+    detenerTodo();
+    mostrarError(Object.assign(new Error('No se pudo cargar el modelo de manos.'),
+      { codigo: 'modelo', detalle: e.message }));
+  } finally {
+    recreando = false;
   }
 }
 
@@ -472,7 +524,7 @@ function mostrarError(err) {
     }
   }
   errorTitulo.textContent = titulo;
-  errorTexto.textContent = texto;
+  errorTexto.textContent = texto + (err.detalle ? ` (${err.detalle})` : '');
   errorInicio.classList.add('visible');
 }
 
@@ -490,6 +542,7 @@ function detenerTodo() {
   inicio.style.display = '';
   aviso.classList.remove('visible');
   yemasPrevias = null; cuerdas = []; manosDetectadas = 0;
+  recreando = false; fallosDeteccion = 0; ultimaDeteccion = 0;
 }
 
 // ---------- Geometría: landmarks -> píxeles del canvas ----------
@@ -526,13 +579,32 @@ function bucle(miGeneracion) {
   }
 
   let manos = [];
-  if (landmarker && video.readyState >= 2 && video.videoWidth > 0) {
+  if (landmarker && !recreando && video.readyState >= 2 && video.videoWidth > 0) {
+    // detectForVideo exige timestamps estrictamente crecientes.
+    const timestamp = Math.max(ahora, ultimoTimestamp + 1);
+    ultimoTimestamp = timestamp;
     try {
-      const resultado = landmarker.detectForVideo(video, ahora);
+      const resultado = landmarker.detectForVideo(video, timestamp);
       manos = resultado.landmarks || [];
-    } catch (e) { console.warn('detectForVideo:', e); }
+      fallosDeteccion = 0;
+    } catch (e) {
+      // Antes esto se tragaba con un warn y la app quedaba muda para
+      // siempre. Tres fallos seguidos = recrear en CPU.
+      fallosDeteccion++;
+      if (fallosDeteccion === 1) console.warn('detectForVideo:', e);
+      if (fallosDeteccion >= 3) recrearEnCpu('detectForVideo lanza errores');
+    }
   }
   manosDetectadas = manos.length;
+  if (manos.length > 0) ultimaDeteccion = ahora;
+  // Vigilante: vídeo activo, GPU y cero detecciones en los primeros
+  // segundos = casi seguro el delegate GPU devolviendo vacío en este
+  // dispositivo. Cambiar a CPU es inocuo aunque solo tardara en
+  // mostrar las manos (algo más lento, mucho más compatible).
+  if (!recreando && delegateActual === 'GPU' && ultimaDeteccion === 0
+      && video.readyState >= 2 && ahora - inicioEscenario > 5000) {
+    recrearEnCpu('cero detecciones con GPU');
+  }
   procesarYDibujar(manos, ahora);
   actualizarTerminal(ahora);
 
@@ -556,9 +628,18 @@ function procesarYDibujar(manosCrudas, ahora) {
     .map((lms) => lms.map((lm) => mapearPunto(lm, ancho, alto)))
     .sort((a, b) => a[0].x - b[0].x);
 
-  aviso.textContent = manos.length === 1 ? 'Muestra las dos manos'
-    : manos.length === 0 ? 'Buscando manos…' : '';
-  aviso.classList.toggle('visible', manos.length < 2);
+  // Línea de estado siempre visible hasta tocar: que nunca parezca que
+  // «no hace nada» sin decir en qué punto está.
+  let estado = '';
+  if (recreando) estado = 'Ajustando el seguimiento a tu dispositivo…';
+  else if (manos.length === 1) estado = '1 mano detectada · muestra la otra';
+  else if (manos.length === 0) {
+    estado = ahora - inicioEscenario > 6000
+      ? 'No veo manos: buena luz, manos dentro del encuadre y aleja un poco el móvil'
+      : 'Modelo listo · muestra tus manos';
+  }
+  if (aviso.textContent !== estado) aviso.textContent = estado;
+  aviso.classList.toggle('visible', estado !== '');
 
   if (manos.length === 2) {
     cuerdas = YEMAS.map((yema) => ({ a: manos[0][yema], b: manos[1][yema] }));
@@ -680,6 +761,7 @@ function actualizarTerminal(ahora) {
   const p = ultimaPulsacion;
   terminal.innerHTML =
     '<span class="cab">── cuerdas ──</span>\n' +
+    `motor  ${delegateActual || '-'}\n` +
     `fps    ${fpsSuave ? fpsSuave.toFixed(0).padStart(3) : '  -'}\n` +
     `hands  ${manosDetectadas}\n` +
     `points ${manosDetectadas * 21}\n` +
