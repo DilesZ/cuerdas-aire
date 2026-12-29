@@ -32,17 +32,22 @@ vídeo se procesa en tu dispositivo y no sale de él.
      cromática concreta, y tipo:
      mayor, menor, disminuido, aumentado, sus2, sus4, 6, m6, 7, maj7,
      m7, m7♭5, dim7, 9 y add9. Al elegirlo suena una prueba arpegiada.
-   - Instrumento: **32 sintetizados** con filtro por familia (Todos,
-     Cuerda, Viento, Tecla, Percusión, Electrónico) y buscador, en
-     rejilla de iconos con color propio (al elegirlo suena una prueba):
-     cuerda —guitarra, eléctrica, ukelele, arpa, banjo, mandolina,
-     sitar, violín, viola, chelo, contrabajo y bajo—; viento —flauta,
-     oboe, clarinete, fagot, saxofón, trompeta, trompa, tuba y
-     armónica—; tecla —piano, órgano y acordeón—; percusión
-     —marimba, xilófono, vibráfono, kalimba, campana y caja de
-     música—; electrónicos —piano eléctrico y sintetizador—.
-     Cada cuerda guarda su nota y su instrumento y los muestra en una
-     etiqueta en un extremo.
+   - Instrumento: **42 sintetizados** con filtro por familia (Todos,
+     Cuerda, Viento, Tecla, Percusión, Batería, Electrónico) y
+     buscador, en rejilla de iconos con color propio (al elegirlo
+     suena una prueba): cuerda —guitarra, eléctrica, ukelele, arpa,
+     banjo, mandolina, sitar, violín, viola, chelo, contrabajo y
+     bajo—; viento —flauta, oboe, clarinete, fagot, saxofón,
+     trompeta, trompa, tuba y armónica—; tecla —piano, órgano y
+     acordeón—; percusión —marimba, xilófono, vibráfono, kalimba,
+     campana y caja de música—; **batería típica —bombo, caja,
+     hi-hat cerrado y abierto, tom grave y agudo, crash, ride,
+     palmas y cencerro—**; electrónicos —piano eléctrico y
+     sintetizador—. En las piezas de batería la nota de la cuerda
+     **modula el tono** (Do4 es el tono natural: cuerda más grave,
+     pieza más grave; más aguda, más aguda) sin que pierda su
+     identidad. Cada cuerda guarda su nota y su instrumento y los
+     muestra en una etiqueta en un extremo.
 3. **Créala con manos o manual** (selector Manos/Manual):
    - *Manos (medir con pulgares)*: junta las puntas de los dos
      pulgares hasta tocarse y sepáralos con los demás dedos recogidos:
@@ -107,7 +112,13 @@ vídeo se procesa en tu dispositivo y no sale de él.
    melodía de unos **15 segundos solo con las notas e instrumentos
    de las cuerdas de la escena** (frases pregunta/respuesta, bajo en
    tiempos fuertes, arpegios si hay acorde, resolución final; con
-   1–2 cuerdas, ritmo y octavas de la misma nota). Suena al crearla
+   1–2 cuerdas, ritmo y octavas de la misma nota). Si hay cuerdas
+   de **batería**, no tocan la melodía: hacen de **sección rítmica**
+   con el patrón típico (bombo en 1 y 3, caja en 2 y 4, hi-hat en
+   corcheas, abierto en contratiempos, ride de patrón, crash al
+   empezar y al resolver y relleno de toms antes del final; solo
+   suenan las piezas que haya). Si **solo hay batería**, sale un
+   ritmo de 15 segundos con estructura y rellenos. Suena al crearla
    iluminando la cuerda de cada nota; el reproductor tiene
    **play/pausa**, **parar**, barra de progreso con tiempos (tocable
    para saltar), **🎲 Otra melodía** para componer otra distinta,
@@ -260,11 +271,12 @@ raíz de acorde medida, quietud de respaldo de 1,2 s, nota manual vs
 Auto, instrumento por cuerda, persistencia y deshacer, límite de 64,
 las 36 notas cromáticas con sus frecuencias, intervalos de los 15
 tipos de acorde, grupo paralelo y deshacer grupo, y síntesis de los
-32 instrumentos con timbre medible distinto, escena con instrumento
-nuevo y antiguo conservada, serializar/deserializar escenas con
-posiciones relativas y grupo de acorde conservado, validación de
-importadas, nombre por defecto y guardar/renombrar/borrar en lista;
-62 pruebas) y los scripts de navegador con cámara
+42 instrumentos con timbre medible distinto (la batería, por
+energía en bandas), escena con instrumento nuevo, antiguo y de
+batería conservada, serializar/deserializar escenas con posiciones
+relativas y grupo de acorde conservado, validación de importadas,
+nombre por defecto y guardar/renombrar/borrar en lista, melodía
+con batería en ritmo típico y solo batería; 65 pruebas) y los scripts de navegador con cámara
 falsa (`verificar-pulgares.js` es la verificación de la v10: stub de
 MediaPipe con manos sintéticas guionizadas —pulgares juntos, midiendo
 con la nota en vivo y anclaje al abrir— en móvil y PC, capturas
@@ -292,7 +304,12 @@ por un extremo, mover el extremo conservando nota/instrumento,
 deseleccionar tocando fuera, eliminar solo esa, Deshacer la
 recupera y cerrar/descartar la melodía con ✕ parando el audio; en
 PC, eliminar una cuerda de un grupo de acorde dejando el resto y
-cerrar la melodía; captura `seleccion-cuerda-movil.png`).
+cerrar la melodía; captura `seleccion-cuerda-movil.png`);
+`verificar-bateria.js` es la de la v20 (filtro Batería con las 10
+piezas en móvil 390/360 sin desborde, crear bombo y caja en manual,
+cruzarlas barriendo, guardar/cargar la escena, melodía solo
+batería con descarga MP3 validada y melodía con sección rítmica en
+PC, capturas `v20-bateria-*.png`).
 Crear y pulsar con manos reales no se pudo probar en el entorno de
 desarrollo (sin cámara física): queda pendiente probarlo con una
 cámara de verdad.
