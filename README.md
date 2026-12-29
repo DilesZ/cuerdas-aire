@@ -60,8 +60,8 @@ vídeo se procesa en tu dispositivo y no sale de él.
    de su tramo (de canto también cuenta, aunque la yema pase fuera;
    el barrido interpolado entre frames no pierde cruces rápidos).
    Rozarla, quedarte encima u oscilar sobre la línea **no** repite la
-   nota: tras sonar, ese dedo debe alejarse claramente de la cuerda
-   y volver a cruzarla para que suene otra vez, y un rasgueo con
+   nota: tras sonar, basta retirar ese dedo un poco (unos 22 px) y
+   volver a cruzarla para que suene otra vez, y un rasgueo con
    varios dedos suena una vez por cuerda. La cuerda se ilumina al
    acercarse un dedo (aviso sin sonido), con destello y el nombre de
    la nota al sonar. Cuanto más rápido el cruce, más fuerte suena,
@@ -146,8 +146,10 @@ primera apertura sí necesita conexión para descargar MediaPipe.
   línea de la cuerda al otro dentro del tramo, con pequeña extensión
   en los extremos), evaluado con el barrido interpolado de los huesos
   de los dedos entre frames. Un cruce = un sonido: estado por dedo y
-  cuerda desarmado tras sonar hasta alejarse >60 px, bloqueo por mano
-  hasta alejarse entera y ventana de 250 ms por cuerda. La banda de
+  cuerda desarmado tras sonar hasta retirar la yema unos 18-24 px
+  (rearme corto adaptativo al tamaño de la mano; de canto manda el
+  hueso), bloqueo breve por mano que se rearma al retirar el dedo que
+  sonó y ventana de 140 ms por cuerda. La banda de
   proximidad solo ilumina, no suena. Volumen según la velocidad de
   cruce; la cuerda vibra visualmente ~0,6 s.
 - **Audio**: todo sintetizado, con buffers generados bajo demanda y

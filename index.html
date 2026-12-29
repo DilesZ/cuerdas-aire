@@ -513,7 +513,15 @@ var CuerdasLogica = (function () {
   // rápidos o a fps bajos sin convertir la cercanía en sonido.
   var BANDA_PULSACION = 30; // px: solo proximidad/brillo, no suena
   var EXTENSION_EXTREMOS = 18; // px más allá de cada clavija
-  var REARME_PX = 60; // alejarse esto rearma un dedo desarmado
+  var REARME_PX = 22; // rearme corto de referencia (ver abajo)
+  // Distancia corta y natural para rearmar tras un cruce: 18-24 px
+  // según el tamaño de la mano en pantalla. La v14 pedía >60 px y
+  // David lo notó demasiado lejos; con ~22 px basta retirar un poco
+  // el dedo y volver a cruzar, sin que oscilar sobre la línea repita.
+  function rearmeAdaptativo(escalaMano) {
+    var rearme = 18 + Math.min(6, (escalaMano || 0) * 0.04);
+    return Math.round(Math.max(18, Math.min(24, rearme)));
+  }
   // Banda adaptativa 30-55 px para el brillo de proximidad según
   // tamaño de mano y fps. escalaMano = muñeca->nudillo del medio.
   function bandaAdaptativa(escalaMano, dtMs) {
@@ -1185,6 +1193,7 @@ var CuerdasLogica = (function () {
     HUESOS_DEDOS: HUESOS_DEDOS,
     BANDA_PULSACION: BANDA_PULSACION,
     REARME_PX: REARME_PX,
+    rearmeAdaptativo: rearmeAdaptativo,
     muestrasKarplusStrong: muestrasKarplusStrong,
     MAX_CUERDAS: MAX_CUERDAS
   };
@@ -1198,7 +1207,7 @@ const { serializarEscena, validarEscena, deserializarEscena,
         eliminarDeLista, renombrarEnLista,
         cruceConTolerancia, evaluarPasoYema, BANDA_PULSACION,
         bandaAdaptativa, distanciaSegmentoSegmento, evaluarBarridoDedo,
-        HUESOS_DEDOS, REARME_PX, ladoDeSegmento,
+        HUESOS_DEDOS, REARME_PX, rearmeAdaptativo, ladoDeSegmento,
         distanciaPuntoSegmento,
         distanciaNormalizada, proximidadContacto, extensionMano,
         notaPorLongitud,
@@ -1234,7 +1243,7 @@ const CONEXIONES = [
   [5,9],[9,10],[10,11],[11,12], [9,13],[13,14],[14,15],[15,16],
   [13,17],[17,18],[18,19],[19,20], [0,17]
 ];
-const COOLDOWN_MS = 250; // ventana por cuerda: un barrido, un sonido
+const COOLDOWN_MS = 140; // ventana breve por cuerda: un barrido, un sonido
 // Regla v14: solo suena un cruce real de un dedo, una vez; la banda
 // de proximidad solo ilumina (BANDA_PULSACION en la lógica pura).
 
@@ -2168,7 +2177,7 @@ function pulsarCuerda(c, volumen, pos, velocidad, ahora) {
 // del tramo, con pequeña extensión en los extremos). Entrar en la
 // banda de proximidad no suena, solo ilumina la cuerda. Un cruce =
 // un sonido: tras sonar, ese dedo queda desarmado para esa cuerda
-// hasta alejarse claramente (> REARME_PX) y volver a cruzar;
+// hasta alejarse un poco (~22 px) y volver a cruzar;
 // quedarse encima u oscilar sobre la línea no repite. Ventana de
 // COOLDOWN_MS por cuerda para que un rasgueo con varios dedos suene
 // una vez por cuerda y barrido. Se evalúa el barrido interpolado de
@@ -2211,13 +2220,15 @@ function detectarPulsaciones(manos, ahora, diagonal) {
       viaje /= 6;
     }
     return { mano, antes, pista, escala,
+             rearme: rearmeAdaptativo(escala),
              banda: bandaAdaptativa(escala, dtMs),
              velocidad: Math.min(2.5, (viaje / diagonal) / dt) };
   });
   pistasManos = seguimiento.map((s) => s.pista);
 
   // Estado por DEDO y cuerda: armado/desarmado. Tras sonar, el dedo
-  // no vuelve a sonar en esa cuerda hasta alejarse > REARME_PX.
+  // no vuelve a sonar en esa cuerda hasta alejarse ~22 px (rearme
+  // corto adaptativo) y volver a cruzar.
   const DEDOS = [[0,1,2],[3,4,5],[6,7,8],[9,10,11],[12,13,14]];
   for (const s of seguimiento) {
     const candidatos = [];
@@ -2229,20 +2240,30 @@ function detectarPulsaciones(manos, ahora, diagonal) {
       const pulgarEnExtremo = ahora - (cuerda.ancladaEn || 0) < 1500
         && Math.min(Math.hypot(pulgar.x - cuerda.a.x, pulgar.y - cuerda.a.y),
                     Math.hypot(pulgar.x - cuerda.b.x, pulgar.y - cuerda.b.y))
-           < REARME_PX;
+           < s.rearme;
       let estados = s.pista.estado.get(cuerda);
       if (!estados) {
         estados = DEDOS.map(() => ({ armada: true, lado: 0, toco: false }));
         s.pista.estado.set(cuerda, estados);
       }
-      // Bloqueo por mano y cuerda: tras sonar, esa mano no repite en
-      // la cuerda hasta alejarse entera (> REARME_PX con todos los
-      // dedos); un rasgueo lento dedo a dedo suena una sola vez.
+      // Bloqueo por mano y cuerda: un rasgueo con varios dedos suena
+      // una vez por cuerda, aunque los dedos crucen escalonados. El
+      // dedo que sonó sí puede repetir en cuanto se retira el rearme
+      // corto (~22 px) y vuelve a cruzar (no hace falta alejar la
+      // mano entera como en la v14); el bloqueo para los demás dedos
+      // se levanta cuando todas las yemas se han retirado.
       if (!s.pista.bloqueos) s.pista.bloqueos = new Map();
       let bloqueo = s.pista.bloqueos.get(cuerda);
-      if (!bloqueo) { bloqueo = { bloqueada: false };
+      if (!bloqueo) { bloqueo = { bloqueada: false, dedo: null };
                       s.pista.bloqueos.set(cuerda, bloqueo); }
-      let distanciaMano = Infinity;
+      if (bloqueo.bloqueada) {
+        const minYema = Math.min(...[4, 8, 12, 16, 20].map((lm) =>
+          distanciaPuntoSegmento(s.mano[lm], cuerda.a, cuerda.b)
+            .distancia));
+        if (minYema > s.rearme) {
+          bloqueo.bloqueada = false; bloqueo.dedo = null;
+        }
+      }
       for (let f = 0; f < DEDOS.length; f++) {
         let cruce = null, distanciaAhora = Infinity;
         for (const h of DEDOS[f]) {
@@ -2266,8 +2287,24 @@ function detectarPulsaciones(manos, ahora, diagonal) {
             Math.max(cuerda.brilloProximidad || 0, brillo);
           cuerda.brilloHasta = ahora + 140;
         }
-        distanciaMano = Math.min(distanciaMano, distanciaAhora);
         const est = estados[f];
+        // Si la yema está dentro del tramo, el cruce que cuenta es
+        // el de la YEMA: el hueso ya intersecta la cuerda antes y su
+        // centro cambiaría de lado después, disparando una segunda
+        // vez el mismo paso. De canto (yema fuera del tramo) sí
+        // cuenta el hueso.
+        if (cruce && s.antes) {
+          const lmYema = [4, 8, 12, 16, 20][f];
+          const uYema = distanciaPuntoSegmento(
+            s.mano[lmYema], cuerda.a, cuerda.b).u;
+          const ladoYemaAntes = Math.sign(ladoDeSegmento(
+            s.antes[lmYema], cuerda.a, cuerda.b));
+          const ladoYemaAhora = Math.sign(ladoDeSegmento(
+            s.mano[lmYema], cuerda.a, cuerda.b));
+          if (uYema > 0 && uYema < 1 && ladoYemaAntes && ladoYemaAhora
+              && ladoYemaAntes === ladoYemaAhora)
+            cruce = null;
+        }
         // Fotograma justo sobre la línea: se recuerda el último lado
         // y el toque; al salir por el lado contrario se completa el
         // cruce (si retrocede por el mismo lado, no suena).
@@ -2280,17 +2317,23 @@ function detectarPulsaciones(manos, ahora, diagonal) {
         else if (ladoTip && ladoTip === est.lado) est.toco = false;
         if (ladoTip) est.lado = ladoTip;
         if (f === 0 && pulgarEnExtremo) est.armada = false;
-        // Rearme solo al alejarse claramente de la cuerda.
-        if (distanciaAhora > REARME_PX) est.armada = true;
+        // Rearme corto medido desde la YEMA: si se midiera desde el
+        // hueso entero, un dedo apuntando a la cuerda seguiría
+        // «tocándola» hasta retirar toda su longitud. De canto (yema
+        // fuera del tramo) manda la distancia del hueso.
+        const yema = s.mano[[4, 8, 12, 16, 20][f]];
+        const dYema = distanciaPuntoSegmento(yema, cuerda.a, cuerda.b);
+        const distanciaRearme = (dYema.u > 0 && dYema.u < 1)
+          ? dYema.distancia : distanciaAhora;
+        if (distanciaRearme > s.rearme) est.armada = true;
         if (cruce && est.armada)
-          candidatos.push({ c, cuerda, cruce, est, bloqueo,
+          candidatos.push({ c, cuerda, cruce, est, bloqueo, f,
                             distanciaAhora });
         else if (cruce && !est.armada) {
           // Cruce con el dedo desarmado (oscilar sobre la línea,
           // quedarse encima): no suena y sigue desarmado.
         }
       }
-      if (distanciaMano > REARME_PX) bloqueo.bloqueada = false;
     }
     // Un sonido por cuerda y barrido: si varios dedos cruzan la
     // misma cuerda a la vez o dentro de la ventana, suena una vez y
@@ -2299,11 +2342,13 @@ function detectarPulsaciones(manos, ahora, diagonal) {
     const sonadas = new Set();
     for (const cand of candidatos) {
       cand.est.armada = false;
-      if (sonadas.has(cand.c) || cand.bloqueo.bloqueada) continue;
+      if (sonadas.has(cand.c)) continue;
+      if (cand.bloqueo.bloqueada && cand.f !== cand.bloqueo.dedo)
+        continue; // otro dedo del mismo barrido: ya sonó
       if (ahora - cand.cuerda.ultimoDisparo < COOLDOWN_MS) continue;
       const volumen = Math.min(1, 0.38 + s.velocidad * 0.5);
       pulsarCuerda(cand.c, volumen, cand.cruce.u, s.velocidad, ahora);
-      cand.bloqueo.bloqueada = true;
+      cand.bloqueo.bloqueada = true; cand.bloqueo.dedo = cand.f;
       sonadas.add(cand.c);
     }
   }
@@ -2769,7 +2814,7 @@ function moverPuntero(e) {
                                                cuerda.b).distancia;
       let est = puntero.estados.get(cuerda);
       if (!est) est = { armada: true, lado: 0, toco: false };
-      if (distancia > REARME_PX) est.armada = true;
+      if (distancia > rearmeAdaptativo(100)) est.armada = true;
       let cruce = evaluarPasoYema(puntero.previo, punto,
                                   cuerda.a, cuerda.b);
       const lado = Math.sign(ladoDeSegmento(punto, cuerda.a, cuerda.b));
