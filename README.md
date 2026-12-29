@@ -56,8 +56,11 @@ vídeo se procesa en tu dispositivo y no sale de él.
 4. **Tócalas pasando por encima** con cualquier dedo de cualquier
    mano, como en el vídeo; en manual, tocándolas o barriéndolas con el
    dedo en pantalla. No hace falta cruzarlas del todo ni ir rápido:
-   entrar en su banda acercándote ya la pulsa, con destello y el
-   nombre de la nota. Cuanto más rápido el paso, más fuerte suena,
+   se evalúa el barrido de los huesos de los dedos entre frames
+   (de canto también cuenta, aunque la yema pase fuera), con banda
+   adaptativa según el tamaño de la mano y los fps; entrar en su
+   banda acercándote ya la pulsa, con destello y el nombre de la
+   nota, y la cuerda se ilumina al acercarse un dedo. Cuanto más rápido el paso, más fuerte suena,
    con el instrumento de cada cuerda. Las ancladas **no se borran solas**
    (ya no hay borrado por permanencia) y persisten aunque las manos
    salgan de cuadro.
