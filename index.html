@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cuerdas en el aire</title>
+<meta name="description" content="Toca cuerdas virtuales en el aire con tus manos, usando la cámara.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23070912'/%3E%3Cg stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M5 8h22' stroke='%23ff5d73'/%3E%3Cpath d='M5 13h22' stroke='%23ffb86b'/%3E%3Cpath d='M5 18h22' stroke='%236dffa8'/%3E%3Cpath d='M5 23h22' stroke='%237dd7ff'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+  :root{
+    --fondo:#070912; --panel:rgba(13,16,32,.82); --borde:rgba(140,160,255,.22);
+    --texto:#eef1ff; --suave:#a7b0d8; --acento:#7dd7ff;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html,body{height:100%}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:radial-gradient(1100px 700px at 50% -10%,#1b2350 0%,var(--fondo) 60%);
+    color:var(--texto); overflow:hidden;
+  }
+  button{font:inherit; cursor:pointer}
+  button:focus-visible{outline:3px solid var(--acento); outline-offset:3px}
+
+  /* ---------- Pantalla inicial ---------- */
+  #inicio{
+    min-height:100dvh; display:flex; align-items:center; justify-content:center;
+    padding:24px 16px; overflow-y:auto;
+  }
+  .tarjeta{
+    width:min(640px,100%); text-align:center; padding:36px 28px 30px;
+    background:var(--panel); border:1px solid var(--borde); border-radius:24px;
+    box-shadow:0 24px 70px rgba(0,0,0,.55); backdrop-filter:blur(8px);
+  }
+  h1{font-size:clamp(2rem,7vw,3.2rem); letter-spacing:.01em; line-height:1.05}
+  h1 .brillo{
+    background:linear-gradient(92deg,#7dd7ff,#c792ff 55%,#ffb86b);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .subtitulo{margin-top:12px; color:var(--suave); font-size:1.05rem; line-height:1.5}
+  .cuerdas-deco{display:flex; flex-direction:column; gap:9px; margin:26px auto 6px; width:min(420px,88%)}
+  .cuerdas-deco span{height:3px; border-radius:2px; animation:ondear 2.6s ease-in-out infinite}
+  .cuerdas-deco span:nth-child(1){background:#ff5d73; box-shadow:0 0 14px #ff5d73}
+  .cuerdas-deco span:nth-child(2){background:#ffb86b; box-shadow:0 0 14px #ffb86b; animation-delay:.15s}
+  .cuerdas-deco span:nth-child(3){background:#ffe66d; box-shadow:0 0 14px #ffe66d; animation-delay:.3s}
+  .cuerdas-deco span:nth-child(4){background:#6dffa8; box-shadow:0 0 14px #6dffa8; animation-delay:.45s}
+  .cuerdas-deco span:nth-child(5){background:#7dd7ff; box-shadow:0 0 14px #7dd7ff; animation-delay:.6s}
+  @keyframes ondear{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.94)}}
+  @media (prefers-reduced-motion:reduce){.cuerdas-deco span{animation:none}}
+  .pasos{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:24px 0 6px; text-align:left;
+  }
+  .paso{background:rgba(255,255,255,.045); border:1px solid var(--borde); border-radius:16px; padding:14px}
+  .paso b{display:block; font-size:.95rem; margin-bottom:6px}
+  .paso p{color:var(--suave); font-size:.88rem; line-height:1.45}
+  .paso .num{
+    display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px;
+    border-radius:50%; background:rgba(125,215,255,.16); color:var(--acento);
+    font-weight:700; font-size:.85rem; margin-bottom:8px;
+  }
+  #btn-arranque{
+    margin-top:24px; border:0; border-radius:999px; padding:16px 34px;
+    font-size:1.08rem; font-weight:700; color:#08101f;
+    background:linear-gradient(92deg,#7dd7ff,#a8ffc9);
+    box-shadow:0 10px 34px rgba(125,215,255,.35); transition:transform .15s ease, box-shadow .15s ease;
+  }
+  #btn-arranque:hover{transform:translateY(-2px); box-shadow:0 14px 40px rgba(125,215,255,.45)}
+  #btn-arranque:disabled{opacity:.55; cursor:wait; transform:none}
+  .nota{margin-top:16px; color:var(--suave); font-size:.85rem; line-height:1.5}
+  #error-inicio{
+    display:none; margin-top:20px; text-align:left; padding:16px 18px; border-radius:16px;
+    background:rgba(255,93,115,.12); border:1px solid rgba(255,93,115,.45); line-height:1.5;
+  }
+  #error-inicio.visible{display:block}
+  #error-inicio b{display:block; margin-bottom:4px}
+  #btn-reintentar{
+    margin-top:12px; border:1px solid rgba(255,255,255,.35); background:transparent; color:var(--texto);
+    border-radius:999px; padding:9px 20px; font-weight:600;
+  }
+
+  /* ---------- Escenario ---------- */
+  #escenario{position:fixed; inset:0; display:none; background:#000}
+  #escenario.activo{display:block}
+  #video{
+    position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+    transform:scaleX(-1); /* espejo, como mirarse */
+  }
+  #lienzo{position:absolute; inset:0; width:100%; height:100%; pointer-events:none}
+  .barra{
+    position:absolute; top:calc(12px + env(safe-area-inset-top)); left:14px; right:14px;
+    display:flex; align-items:center; justify-content:space-between; gap:12px; pointer-events:none;
+  }
+  .barra .titulo-mini{
+    font-weight:700; letter-spacing:.02em; text-shadow:0 2px 12px rgba(0,0,0,.8); font-size:1rem;
+  }
+  #btn-detener{
+    pointer-events:auto; border:1px solid rgba(255,255,255,.4); color:#fff;
+    background:rgba(10,12,24,.55); backdrop-filter:blur(6px);
+    border-radius:999px; padding:9px 18px; font-weight:600;
+  }
+  #aviso{
+    position:absolute; top:calc(64px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%);
+    padding:9px 20px; border-radius:999px; white-space:nowrap;
+    background:rgba(10,12,24,.6); border:1px solid var(--borde); backdrop-filter:blur(6px);
+    font-size:.95rem; display:none;
+  }
+  #aviso.visible{display:block}
+  #estado-carga{
+    position:absolute; inset:0; display:none; align-items:center; justify-content:center;
+    background:rgba(5,7,16,.72); backdrop-filter:blur(4px); text-align:center; padding:24px;
+  }
+  #estado-carga.visible{display:flex}
+  #estado-carga .caja{max-width:440px; line-height:1.55}
+  #estado-carga .rueda{
+    width:46px; height:46px; margin:0 auto 18px; border-radius:50%;
+    border:4px solid rgba(125,215,255,.25); border-top-color:var(--acento);
+    animation:girar .9s linear infinite;
+  }
+  @keyframes girar{to{transform:rotate(360deg)}}
+  #terminal{
+    position:absolute; right:calc(12px + env(safe-area-inset-right));
+    bottom:calc(12px + env(safe-area-inset-bottom));
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:12.5px; line-height:1.65; color:#9fe8b1;
+    background:rgba(4,10,6,.68); border:1px solid rgba(110,255,160,.28);
+    border-radius:10px; padding:10px 14px; min-width:196px; pointer-events:none;
+    text-shadow:0 0 6px rgba(110,255,160,.35); white-space:pre;
+  }
+  #terminal .cab{color:#5f9e72}
+  @media (max-width:560px){
+    .tarjeta{padding:28px 18px 24px}
+    .pasos{grid-template-columns:1fr}
+    #terminal{font-size:11.5px; min-width:168px; padding:8px 11px}
+    #aviso{font-size:.88rem; max-width:92vw; white-space:normal; text-align:center}
+  }
+</style>
+</head>
+<body>
+
+<main id="inicio">
+  <section class="tarjeta" aria-labelledby="titulo">
+    <h1 id="titulo">Cuerdas <span class="brillo">en el aire</span></h1>
+    <p class="subtitulo">Un arpa invisible entre tus manos. La cámara sigue tus dedos
+      y cada cuerda que cruces sonará.</p>
+
+    <div class="cuerdas-deco" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+
+    <div class="pasos">
+      <div class="paso"><span class="num">1</span><b>Separa las manos</b>
+        <p>Muestra las dos manos a la cámara, separadas. Cinco cuerdas brillantes unirán las yemas correspondientes.</p></div>
+      <div class="paso"><span class="num">2</span><b>Deja una mano quieta</b>
+        <p>Una mano hace de mástil: déjala firme, con los dedos extendidos y separados.</p></div>
+      <div class="paso"><span class="num">3</span><b>Cruza las cuerdas</b>
+        <p>Con los dedos de la otra mano, atraviesa una cuerda como si la pulsaras. Cuanto más rápido cruces, más fuerte sonará.</p></div>
+    </div>
+
+    <button id="btn-arranque" type="button">Activar cámara y tocar</button>
+    <p class="nota">Todo ocurre en tu dispositivo: el vídeo no sale de aquí.
+      Necesita cámara y sonido; funciona mejor con buena luz.</p>
+
+    <div id="error-inicio" role="alert">
+      <b id="error-titulo">Algo ha fallado</b>
+      <span id="error-texto"></span><br>
+      <button id="btn-reintentar" type="button">Reintentar</button>
+    </div>
+  </section>
+</main>
+
+<section id="escenario" aria-label="Escenario de cuerdas">
+  <video id="video" playsinline muted autoplay></video>
+  <canvas id="lienzo"></canvas>
+  <div class="barra">
+    <span class="titulo-mini">Cuerdas en el aire</span>
+    <button id="btn-detener" type="button">Detener cámara</button>
+  </div>
+  <div id="aviso" role="status"></div>
+  <div id="estado-carga"><div class="caja">
+    <div class="rueda" aria-hidden="true"></div>
+    <p id="estado-texto">Cargando modelo…</p>
+  </div></div>
+  <div id="terminal" aria-hidden="true"></div>
+</section>
+
+<!-- Lógica pura (sin DOM): la reutilizan la app y los tests de verificacion/ -->
+<script id="logica-pura">
+'use strict';
+var CuerdasLogica = (function () {
+  // Intersección de segmentos p1->p2 con p3->p4.
+  // Devuelve {t, u, x, y} (t sobre el primer segmento, u sobre el segundo, 0..1) o null.
+  function interseccionSegmentos(p1, p2, p3, p4) {
+    var d1x = p2.x - p1.x, d1y = p2.y - p1.y;
+    var d2x = p4.x - p3.x, d2y = p4.y - p3.y;
+    var denom = d1x * d2y - d1y * d2x;
+    if (Math.abs(denom) < 1e-12) return null; // paralelos
+    var dx = p3.x - p1.x, dy = p3.y - p1.y;
+    var t = (dx * d2y - dy * d2x) / denom;
+    var u = (dx * d1y - dy * d1x) / denom;
+    if (t < 0 || t > 1 || u < 0 || u > 1) return null;
+    return { t: t, u: u, x: p1.x + t * d1x, y: p1.y + t * d1y };
+  }
+
+  // Generador pseudoaleatorio con semilla (para buffers reproducibles).
+  function mulberry32(semilla) {
+    var a = semilla >>> 0;
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // Síntesis Karplus-Strong: ráfaga de ruido en una línea de retardo con
+  // filtro paso bajo en realimentación. Devuelve Float32Array mono.
+  function muestrasKarplusStrong(frecuencia, sampleRate, duracionSeg) {
+    var total = Math.max(1, Math.round(sampleRate * duracionSeg));
+    var salida = new Float32Array(total);
+    var periodo = Math.max(2, Math.round(sampleRate / frecuencia));
+    var azar = mulberry32(Math.round(frecuencia * 100));
+    var i;
+    // Excitación: ruido ligeramente suavizado (cuerda menos áspera).
+    var anterior = 0;
+    for (i = 0; i < periodo && i < total; i++) {
+      var ruido = azar() * 2 - 1;
+      anterior = 0.5 * ruido + 0.5 * anterior;
+      salida[i] = anterior;
+    }
+    // Realimentación: y[n] = amortiguación * 0.5 * (y[n-N] + y[n-N-1]).
+    // Notas graves duran más; agudas se apagan antes, como una cuerda real.
+    var amortiguacion = frecuencia < 300 ? 0.996 : (frecuencia < 400 ? 0.994 : 0.992);
+    for (i = periodo; i < total; i++) {
+      var a = salida[i - periodo];
+      var b = i - periodo - 1 >= 0 ? salida[i - periodo - 1] : a;
+      salida[i] = amortiguacion * 0.5 * (a + b);
+    }
+    // Normalizar a pico 0.9 para un volumen parejo entre notas.
+    var pico = 0;
+    for (i = 0; i < total; i++) pico = Math.max(pico, Math.abs(salida[i]));
+    if (pico > 0) {
+      var g = 0.9 / pico;
+      for (i = 0; i < total; i++) salida[i] *= g;
+    }
+    return salida;
+  }
+
+  return {
+    interseccionSegmentos: interseccionSegmentos,
+    muestrasKarplusStrong: muestrasKarplusStrong
+  };
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = CuerdasLogica;
+</script>
+
+<script type="module">
+const { interseccionSegmentos, muestrasKarplusStrong } = window.CuerdasLogica;
+
+// ---------- Constantes ----------
+const VERSION_MEDIAPIPE = '0.10.14';
+const URL_BUNDLE = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${VERSION_MEDIAPIPE}/vision_bundle.mjs`;
+const URL_WASM = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${VERSION_MEDIAPIPE}/wasm`;
+const URL_MODELO = 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
+
+// Yemas: pulgar, índice, medio, anular, meñique.
+const YEMAS = [4, 8, 12, 16, 20];
+// Pentatónica mayor de Do, de grave (pulgar) a aguda (meñique).
+const NOTAS = [
+  { nombre: 'Do4',  frecuencia: 261.63, color: '#ff5d73' },
+  { nombre: 'Re4',  frecuencia: 293.66, color: '#ffb86b' },
+  { nombre: 'Mi4',  frecuencia: 329.63, color: '#ffe66d' },
+  { nombre: 'Sol4', frecuencia: 392.00, color: '#6dffa8' },
+  { nombre: 'La4',  frecuencia: 440.00, color: '#7dd7ff' }
+];
+// Conexiones estándar del esqueleto de 21 landmarks de MediaPipe.
+const CONEXIONES = [
+  [0,1],[1,2],[2,3],[3,4], [0,5],[5,6],[6,7],[7,8],
+  [5,9],[9,10],[10,11],[11,12], [9,13],[13,14],[14,15],[15,16],
+  [13,17],[17,18],[18,19],[19,20], [0,17]
+];
+const COOLDOWN_MS = 120;
+const VELOCIDAD_MIN = 0.14; // diagonales de pantalla por segundo
+
+// ---------- DOM ----------
+const $ = (id) => document.getElementById(id);
+const inicio = $('inicio'), escenario = $('escenario'), video = $('video');
+const lienzo = $('lienzo'), ctx = lienzo.getContext('2d');
+const aviso = $('aviso'), terminal = $('terminal');
+const estadoCarga = $('estado-carga'), estadoTexto = $('estado-texto');
+const btnArranque = $('btn-arranque'), btnDetener = $('btn-detener');
+const errorInicio = $('error-inicio'), errorTitulo = $('error-titulo'), errorTexto = $('error-texto');
+
+// ---------- Estado ----------
+let stream = null, landmarker = null, corriendo = false;
+let audioCtx = null, master = null, buffersNota = [];
+let yemasPrevias = null;       // [[{x,y}×5] manoA, [{x,y}×5] manoB] en píxeles CSS
+let tiempoPrevio = 0;
+let cuerdas = [];             // [{a:{x,y}, b:{x,y}}] actuales
+let vibraciones = NOTAS.map(() => ({ inicio: -1e9, amplitud: 0 }));
+let ultimoDisparo = NOTAS.map(() => -1e9);
+let fpsSuave = 0, ultimoFrame = 0, ultimoTerminal = 0;
+let ultimaPulsacion = null;   // {cuerda, velocidad, pos}
+let manosDetectadas = 0;
+let generacion = 0;           // invalida bucles al detener/rearrancar
+
+// ---------- Audio ----------
+function prepararAudio() {
+  if (audioCtx) { audioCtx.resume(); return; }
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) throw new Error('sin-audio');
+  audioCtx = new AC();
+  const compresor = audioCtx.createDynamicsCompressor();
+  compresor.threshold.value = -18; compresor.ratio.value = 6;
+  compresor.connect(audioCtx.destination);
+  master = audioCtx.createGain(); master.gain.value = 0.9;
+  master.connect(compresor);
+
+  // Reverb sencilla: convolución con impulso de ruido decreciente estéreo.
+  const durImpulso = 1.8, sr = audioCtx.sampleRate;
+  const impulso = audioCtx.createBuffer(2, Math.round(sr * durImpulso), sr);
+  for (let canal = 0; canal < 2; canal++) {
+    const datos = impulso.getChannelData(canal);
+    for (let i = 0; i < datos.length; i++) {
+      datos[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / datos.length, 2.6);
+    }
+  }
+  const convolver = audioCtx.createConvolver(); convolver.buffer = impulso;
+  const wet = audioCtx.createGain(); wet.gain.value = 0.38;
+  master.connect(convolver); convolver.connect(wet); wet.connect(compresor);
+
+  // Buffers Karplus-Strong pre-renderizados, uno por nota.
+  buffersNota = NOTAS.map((nota) => {
+    const muestras = muestrasKarplusStrong(nota.frecuencia, sr, 3);
+    const buffer = audioCtx.createBuffer(1, muestras.length, sr);
+    buffer.copyToChannel(muestras, 0);
+    return buffer;
+  });
+}
+
+function tocarNota(indice, volumen) {
+  if (!audioCtx || !buffersNota[indice]) return;
+  const fuente = audioCtx.createBufferSource();
+  fuente.buffer = buffersNota[indice];
+  const ganancia = audioCtx.createGain();
+  ganancia.gain.value = Math.min(1, Math.max(0.08, volumen));
+  fuente.connect(ganancia); ganancia.connect(master);
+  fuente.start();
+}
+
+// ---------- Cámara y modelo ----------
+async function arrancar() {
+  errorInicio.classList.remove('visible');
+  btnArranque.disabled = true;
+  const miGeneracion = ++generacion;
+  try {
+    if (!navigator.mediaDevices?.getUserMedia) {
+      throw Object.assign(new Error('getUserMedia no disponible'), { codigo: 'sin-api' });
+    }
+    prepararAudio(); // dentro del gesto del botón: el navegador lo permite
+    mostrarCarga('Pidiendo permiso de cámara…');
+    escenario.classList.add('activo'); inicio.style.display = 'none';
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } },
+      audio: false
+    });
+    if (miGeneracion !== generacion) { detenerStream(); return; }
+    video.srcObject = stream;
+    await video.play();
+
+    mostrarCarga('Cargando modelo…');
+    landmarker = await crearLandmarker();
+    if (miGeneracion !== generacion) return;
+
+    estadoCarga.classList.remove('visible');
+    corriendo = true;
+    yemasPrevias = null; ultimoFrame = performance.now();
+    ajustarLienzo();
+    bucle(miGeneracion);
+  } catch (err) {
+    console.error(err);
+    detenerTodo();
+    mostrarError(err);
+  } finally {
+    btnArranque.disabled = false;
+  }
+}
+
+async function crearLandmarker() {
+  let vision;
+  try {
+    vision = await import(URL_BUNDLE);
+  } catch (e) {
+    throw Object.assign(new Error('No se pudo descargar la librería de seguimiento de manos.'), { codigo: 'cdn' });
+  }
+  const fileset = await vision.FilesetResolver.forVisionTasks(URL_WASM);
+  const opciones = (delegate) => ({
+    baseOptions: { modelAssetPath: URL_MODELO, delegate },
+    runningMode: 'VIDEO',
+    numHands: 2,
+    minHandDetectionConfidence: 0.5,
+    minHandPresenceConfidence: 0.5,
+    minTrackingConfidence: 0.5
+  });
+  try {
+    return await vision.HandLandmarker.createFromOptions(fileset, opciones('GPU'));
+  } catch (eGpu) {
+    console.warn('GPU no disponible, usando CPU:', eGpu);
+    try {
+      return await vision.HandLandmarker.createFromOptions(fileset, opciones('CPU'));
+    } catch (eCpu) {
+      throw Object.assign(new Error('No se pudo cargar el modelo de manos.'), { codigo: 'modelo' });
+    }
+  }
+}
+
+function mostrarCarga(texto) {
+  estadoTexto.textContent = texto;
+  estadoCarga.classList.add('visible');
+}
+
+function mostrarError(err) {
+  const mensajes = {
+    'sin-api': ['Tu navegador no permite usar la cámara',
+      'Prueba con un navegador actual (Chrome, Edge, Firefox o Safari) y entra por una dirección segura (https o localhost).'],
+    'sin-audio': ['Tu navegador no permite reproducir sonido',
+      'Prueba con un navegador actual para poder escuchar las cuerdas.'],
+    'cdn': ['No se pudo descargar el seguimiento de manos',
+      'Revisa tu conexión a internet y vuelve a intentarlo.'],
+    'modelo': ['No se pudo cargar el modelo de manos',
+      'Revisa tu conexión a internet y vuelve a intentarlo.']
+  };
+  let [titulo, texto] = mensajes[err.codigo] || [null, null];
+  if (!titulo) {
+    if (err.name === 'NotAllowedError' || err.name === 'SecurityError') {
+      titulo = 'Permiso de cámara denegado';
+      texto = 'Para tocar necesitas dar permiso de cámara. Pulsa el icono de la cámara en la barra de direcciones, permite el acceso y reinténtalo.';
+    } else if (err.name === 'NotFoundError' || err.name === 'OverconstrainedError') {
+      titulo = 'No se ha encontrado ninguna cámara';
+      texto = 'Conecta una cámara (o usa un móvil o portátil con cámara frontal) y vuelve a intentarlo.';
+    } else if (err.name === 'NotReadableError') {
+      titulo = 'La cámara está ocupada';
+      texto = 'Otra aplicación está usando la cámara. Ciérrala y vuelve a intentarlo.';
+    } else {
+      titulo = 'Algo ha fallado al arrancar';
+      texto = 'Vuelve a intentarlo. Si sigue fallando, recarga la página.';
+    }
+  }
+  errorTitulo.textContent = titulo;
+  errorTexto.textContent = texto;
+  errorInicio.classList.add('visible');
+}
+
+function detenerStream() {
+  if (stream) { stream.getTracks().forEach((t) => t.stop()); stream = null; }
+  video.srcObject = null;
+}
+function detenerTodo() {
+  generacion++;
+  corriendo = false;
+  detenerStream();
+  if (landmarker) { try { landmarker.close(); } catch (_) {} landmarker = null; }
+  estadoCarga.classList.remove('visible');
+  escenario.classList.remove('activo');
+  inicio.style.display = '';
+  aviso.classList.remove('visible');
+  yemasPrevias = null; cuerdas = []; manosDetectadas = 0;
+}
+
+// ---------- Geometría: landmarks -> píxeles del canvas ----------
+// El vídeo se muestra con object-fit:cover y espejado (scaleX(-1)).
+// Replicamos ese recorte y el espejo para que el dibujo caiga sobre la mano.
+function mapearPunto(lm, ancho, alto) {
+  const vw = video.videoWidth || 1280, vh = video.videoHeight || 720;
+  const escala = Math.max(ancho / vw, alto / vh);
+  const dibujadoAncho = vw * escala, dibujadoAlto = vh * escala;
+  const desplazamientoX = (ancho - dibujadoAncho) / 2;
+  const desplazamientoY = (alto - dibujadoAlto) / 2;
+  return {
+    x: desplazamientoX + (1 - lm.x) * dibujadoAncho, // espejo
+    y: desplazamientoY + lm.y * dibujadoAlto
+  };
+}
+
+function ajustarLienzo() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  lienzo.width = Math.round(window.innerWidth * dpr);
+  lienzo.height = Math.round(window.innerHeight * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+window.addEventListener('resize', ajustarLienzo);
+
+// ---------- Bucle principal ----------
+function bucle(miGeneracion) {
+  if (!corriendo || miGeneracion !== generacion) return;
+  const ahora = performance.now();
+  const dtFrame = ahora - ultimoFrame; ultimoFrame = ahora;
+  if (dtFrame > 0) {
+    const fps = 1000 / dtFrame;
+    fpsSuave = fpsSuave ? fpsSuave * 0.9 + fps * 0.1 : fps;
+  }
+
+  let manos = [];
+  if (landmarker && video.readyState >= 2 && video.videoWidth > 0) {
+    try {
+      const resultado = landmarker.detectForVideo(video, ahora);
+      manos = resultado.landmarks || [];
+    } catch (e) { console.warn('detectForVideo:', e); }
+  }
+  manosDetectadas = manos.length;
+  procesarYDibujar(manos, ahora);
+  actualizarTerminal(ahora);
+
+  if (video.requestVideoFrameCallback) {
+    video.requestVideoFrameCallback(() => bucle(miGeneracion));
+  } else {
+    requestAnimationFrame(() => bucle(miGeneracion));
+  }
+}
+
+function procesarYDibujar(manosCrudas, ahora) {
+  const ancho = window.innerWidth, alto = window.innerHeight;
+  ctx.clearRect(0, 0, ancho, alto);
+
+  // Mapear a píxeles y ordenar por posición visual x de la muñeca:
+  // mano A = la que se ve a la izquierda, mano B = la de la derecha.
+  // (La etiqueta handedness de MediaPipe se invierte al espejar; ordenar
+  // por posición empareja las yemas de forma estable mientras las manos
+  // estén separadas, que es como se toca.)
+  const manos = manosCrudas
+    .map((lms) => lms.map((lm) => mapearPunto(lm, ancho, alto)))
+    .sort((a, b) => a[0].x - b[0].x);
+
+  aviso.textContent = manos.length === 1 ? 'Muestra las dos manos'
+    : manos.length === 0 ? 'Buscando manos…' : '';
+  aviso.classList.toggle('visible', manos.length < 2);
+
+  if (manos.length === 2) {
+    cuerdas = YEMAS.map((yema) => ({ a: manos[0][yema], b: manos[1][yema] }));
+    detectarPulsaciones(manos, ahora, ancho, alto);
+    dibujarCuerdas(ahora);
+  } else {
+    cuerdas = [];
+    yemasPrevias = null;
+  }
+  manos.forEach(dibujarMano);
+  if (manos.length === 2) {
+    yemasPrevias = manos.map((mano) => YEMAS.map((yema) => mano[yema]));
+    tiempoPrevio = ahora;
+  }
+}
+
+function detectarPulsaciones(manos, ahora, ancho, alto) {
+  if (!yemasPrevias) return;
+  const dt = (ahora - tiempoPrevio) / 1000;
+  if (dt <= 0 || dt > 0.25) return;
+  const diagonal = Math.hypot(ancho, alto);
+
+  for (let c = 0; c < cuerdas.length; c++) {
+    if (ahora - ultimoDisparo[c] < COOLDOWN_MS) continue;
+    const cuerda = cuerdas[c];
+    // Candidatas: todas las yemas salvo las dos que definen esta cuerda
+    // (esas están siempre sobre ella). Así, los dedos de la mano que
+    // pulsa cruzan las cuerdas de la mano mástil sin falsos positivos.
+    let disparada = false;
+    for (let m = 0; m < 2 && !disparada; m++) {
+      for (let d = 0; d < 5; d++) {
+        if (d === c) continue; // yema extremo de esta cuerda en ambas manos
+        const antes = yemasPrevias[m][d];
+        const ahoraP = manos[m][YEMAS[d]];
+        const recorrido = Math.hypot(ahoraP.x - antes.x, ahoraP.y - antes.y);
+        const velocidad = (recorrido / diagonal) / dt; // diagonales/s
+        if (velocidad < VELOCIDAD_MIN) continue;
+        const cruce = interseccionSegmentos(antes, ahoraP, cuerda.a, cuerda.b);
+        if (!cruce) continue;
+        // ¡Pulsada! Volumen según velocidad de cruce.
+        const volumen = Math.min(1, 0.25 + velocidad * 0.55);
+        tocarNota(c, volumen);
+        vibraciones[c] = { inicio: ahora, amplitud: 6 + volumen * 16 };
+        ultimoDisparo[c] = ahora;
+        ultimaPulsacion = { cuerda: c, velocidad, pos: cruce.u };
+        disparada = true;
+        break;
+      }
+    }
+  }
+}
+
+// ---------- Dibujo ----------
+function dibujarMano(puntos) {
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = 'rgba(255,70,95,0.55)';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  for (const [i, j] of CONEXIONES) {
+    ctx.moveTo(puntos[i].x, puntos[i].y);
+    ctx.lineTo(puntos[j].x, puntos[j].y);
+  }
+  ctx.stroke();
+
+  for (let i = 0; i < puntos.length; i++) {
+    const esYema = YEMAS.includes(i);
+    ctx.beginPath();
+    ctx.arc(puntos[i].x, puntos[i].y, esYema ? 6 : 3.5, 0, Math.PI * 2);
+    ctx.fillStyle = esYema ? '#b6ff5e' : '#39e75f';
+    ctx.shadowColor = '#39e75f';
+    ctx.shadowBlur = esYema ? 12 : 6;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+  }
+}
+
+function dibujarCuerdas(ahora) {
+  ctx.lineCap = 'round';
+  cuerdas.forEach((cuerda, c) => {
+    const vib = vibraciones[c];
+    const transcurrido = (ahora - vib.inicio) / 1000;
+    const vibrando = transcurrido < 0.6;
+    const dx = cuerda.b.x - cuerda.a.x, dy = cuerda.b.y - cuerda.a.y;
+    const longitud = Math.hypot(dx, dy) || 1;
+    const px = -dy / longitud, py = dx / longitud; // perpendicular
+
+    const trazar = (anchoLinea, estilo, blur) => {
+      ctx.beginPath();
+      const pasos = 28;
+      for (let i = 0; i <= pasos; i++) {
+        const u = i / pasos;
+        let desplazamiento = 0;
+        if (vibrando) {
+          desplazamiento = Math.sin(Math.PI * u)
+            * Math.sin(transcurrido * Math.PI * 2 * 16)
+            * vib.amplitud * Math.exp(-transcurrido * 6);
+        }
+        const x = cuerda.a.x + dx * u + px * desplazamiento;
+        const y = cuerda.a.y + dy * u + py * desplazamiento;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = estilo;
+      ctx.lineWidth = anchoLinea;
+      ctx.shadowColor = NOTAS[c].color;
+      ctx.shadowBlur = blur;
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+    };
+    trazar(7, NOTAS[c].color + '33', 18);  // halo
+    trazar(2.6, NOTAS[c].color, 14);       // núcleo brillante
+    trazar(1.1, 'rgba(255,255,255,0.9)', 0); // centro blanco
+  });
+}
+
+// ---------- Terminal ----------
+function actualizarTerminal(ahora) {
+  if (ahora - ultimoTerminal < 100) return;
+  ultimoTerminal = ahora;
+  const p = ultimaPulsacion;
+  terminal.innerHTML =
+    '<span class="cab">── cuerdas ──</span>\n' +
+    `fps    ${fpsSuave ? fpsSuave.toFixed(0).padStart(3) : '  -'}\n` +
+    `hands  ${manosDetectadas}\n` +
+    `points ${manosDetectadas * 21}\n` +
+    (p
+      ? `string ${p.cuerda + 1} (${NOTAS[p.cuerda].nombre})\n` +
+        `pluck  ${p.velocidad.toFixed(2)}\n` +
+        `pos    ${p.pos.toFixed(2)}`
+      : 'string -\npluck  -\npos    -');
+}
+
+// ---------- Eventos ----------
+btnArranque.addEventListener('click', arrancar);
+$('btn-reintentar').addEventListener('click', arrancar);
+btnDetener.addEventListener('click', detenerTodo);
+</script>
+</body>
+</html>
