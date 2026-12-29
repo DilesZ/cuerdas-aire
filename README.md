@@ -13,8 +13,12 @@ vídeo se procesa en tu dispositivo y no sale de él.
 ## Cómo se toca
 
 1. Pulsa **«Activar cámara y tocar»** y da permiso de cámara.
-2. **Elige nota o acorde e instrumento** en el panel inferior
-   (plegable con ▾):
+2. **Elige nota o acorde e instrumento** en el panel de controles:
+   en el móvil es una hoja inferior plegable (cerrada solo se ve
+   Manos/Manual, el resumen de instrumento y nota/acorde, y ▴ para
+   desplegar; la terminal queda en una línea de estado que se expande
+   tocándola) y en PC un panel lateral derecho con todo visible,
+   dejando el resto de la pantalla al escenario:
    - *Nota*: **todas las notas cromáticas de Do3 a Si5** —teclado de
      12 teclas con sostenidos y selector de octava 3/4/5— o **Auto**
      por longitud (larga grave Do3, corta aguda Si5).
@@ -108,7 +112,14 @@ primera apertura sí necesita conexión para descargar MediaPipe.
   octava abajo y redondeado), piano aditivo con decaimiento y campana
   FM inarmónica; reverb por convolución con impulso generado. Sin
   archivos de sonido.
-- **Panel**: terminal abajo a la derecha al estilo del reel: motor,
+- **Interfaz**: móvil con barra superior mínima (título, pista en una
+  línea, Deshacer/Borrar/Detener como iconos), hoja inferior plegable
+  con rejillas sin scroll horizontal y objetivos táctiles ≥40 px, y
+  terminal de una línea expandible al tocarla. En PC (≥900 px) panel
+  lateral derecho fijo de 320 px con todas las secciones y terminal
+  completa abajo a la izquierda; el escenario (vídeo, lienzo y
+  coordenadas de cuerdas) ocupa el resto del ancho. Terminal al
+  estilo del reel: motor,
   fps, manos, puntos, `strings N`, modo/instrumento, nota o acorde
   elegido, `gap` entre índices, eventos (`fingers touch - pinch`,
   `string anchored manual (Fa#4 piano, len 0.29)`,
@@ -145,7 +156,11 @@ intervalos de los 15 tipos de acorde, grupo paralelo y deshacer grupo,
 y síntesis de los cinco instrumentos; 33 pruebas) y los scripts de
 navegador con cámara falsa (`verificar-acordes.js` crea Fa#4 manual,
 crea el acorde La m7 de 4 cuerdas, lo rasguea y deshace el grupo;
-`verificar-manual.js` es la verificación de la v7).
+`verificar-manual.js` es la verificación de la v7 y
+`verificar-ui.js` la de la interfaz v9: capturas 390×844, 360×740,
+1440×900 y 1024×768 con panel cerrado/abierto y lateral, sin
+desbordes horizontales ni errores, creando una cuerda manual y un
+acorde tras el rediseño).
 Crear y pulsar con manos reales no se pudo probar en el entorno de
 desarrollo (sin cámara física): queda pendiente probarlo con una
 cámara de verdad.

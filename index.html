@@ -108,67 +108,87 @@
   #lienzo{position:absolute; inset:0; width:100%; height:100%; pointer-events:none; touch-action:none}
   #escenario.modo-manual #lienzo{pointer-events:auto; cursor:crosshair}
   .barra{
-    position:absolute; top:calc(12px + env(safe-area-inset-top)); left:14px; right:14px;
-    display:flex; align-items:center; justify-content:space-between; gap:12px; pointer-events:none;
+    position:absolute; top:calc(8px + env(safe-area-inset-top)); left:8px; right:8px;
+    display:flex; align-items:center; gap:8px; pointer-events:none; z-index:6;
   }
   .barra .titulo-mini{
-    font-weight:700; letter-spacing:.02em; text-shadow:0 2px 12px rgba(0,0,0,.8); font-size:1rem;
+    font-weight:800; letter-spacing:.01em; text-shadow:0 2px 12px rgba(0,0,0,.85);
+    font-size:.92rem; white-space:nowrap;
   }
-  .barra .acciones{display:flex; gap:8px; pointer-events:none}
-  #btn-detener{
-    pointer-events:auto; border:1px solid rgba(255,255,255,.4); color:#fff;
-    background:rgba(10,12,24,.55); backdrop-filter:blur(6px);
-    border-radius:999px; padding:9px 18px; font-weight:600;
+  .barra .acciones{display:flex; gap:6px; pointer-events:none; flex:0 0 auto}
+  .icono-barra{
+    pointer-events:auto; width:42px; height:42px; border-radius:50%;
+    border:1px solid rgba(255,255,255,.4); color:#fff; font-size:1.05rem; line-height:1;
+    background:rgba(10,12,24,.6); backdrop-filter:blur(6px);
   }
-  #panel{
-    position:absolute; left:10px; right:10px; bottom:calc(10px + env(safe-area-inset-bottom));
-    background:rgba(8,10,22,.78); border:1px solid var(--borde); border-radius:18px;
-    padding:9px 10px 10px; backdrop-filter:blur(10px); z-index:5;
-  }
-  .fila-panel{display:flex; align-items:center; gap:7px; margin-top:7px}
-  .fila-panel:first-child{margin-top:0}
-  .etiqueta-panel{flex:0 0 74px; font-size:.78rem; font-weight:700; color:var(--suave);
-    text-transform:uppercase; letter-spacing:.04em}
-  .chips{display:flex; gap:7px; overflow-x:auto; scrollbar-width:none; padding-bottom:2px}
-  .chips::-webkit-scrollbar{display:none}
-  .chip,.accion-panel{
-    flex:0 0 auto; min-height:44px; border:1px solid rgba(255,255,255,.28); color:#fff;
-    background:rgba(255,255,255,.07); border-radius:999px; padding:9px 14px; font-weight:700;
-  }
-  .chip.activo{background:linear-gradient(92deg,#7dd7ff,#a8ffc9); color:#08101f; border-color:transparent}
-  .accion-panel:disabled{opacity:.42; cursor:default}
-  .fila-acciones{justify-content:space-between; flex-wrap:wrap}
-  #panel.plegado .fila-plegable{display:none}
-  .teclas{display:grid; grid-template-columns:repeat(12,1fr); gap:4px; flex:1}
-  .tecla{min-height:42px; border:1px solid rgba(255,255,255,.35); border-radius:9px;
-    background:rgba(255,255,255,.92); color:#141830; font-weight:700; font-size:.68rem; padding:4px 0}
-  .tecla.sostenido{background:#141830; color:#fff}
-  .tecla.activo{background:linear-gradient(180deg,#7dd7ff,#a8ffc9); color:#08101f; border-color:transparent}
-  .chip.mini{min-height:38px; padding:6px 10px; font-size:.8rem}
-  .fila-wrap{flex-wrap:wrap}
-  #terminal{max-width:min(300px,60vw); overflow:hidden}
-  .segmentado{display:flex; gap:7px}
-  #aviso{
-    position:absolute; top:calc(64px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%);
-    padding:9px 20px; border-radius:999px; white-space:nowrap;
-    background:rgba(10,12,24,.6); border:1px solid var(--borde); backdrop-filter:blur(6px);
-    font-size:.95rem; display:none;
-  }
-  #aviso.visible{display:block}
+  .icono-barra:disabled{opacity:.38; cursor:default}
   #pista{
-    position:absolute; left:14px; bottom:calc(var(--panel-alto,300px) + 20px + env(safe-area-inset-bottom));
-    padding:11px 18px; border-radius:18px;
+    flex:1 1 auto; min-width:0; padding:9px 13px; border-radius:999px;
     background:rgba(10,12,24,.66); border:1px solid var(--borde); backdrop-filter:blur(6px);
-    font-size:.95rem; font-weight:600; text-align:left; max-width:min(38vw,420px);
-    display:none; pointer-events:none;
-    animation:pista-pulso 1.8s ease-in-out infinite;
+    font-size:.86rem; font-weight:600; white-space:nowrap; overflow:hidden;
+    text-overflow:ellipsis; display:none; pointer-events:none;
   }
   #pista.visible{display:block}
-  @keyframes pista-pulso{0%,100%{opacity:.75}50%{opacity:1}}
+  #panel{
+    position:absolute; left:8px; right:8px; bottom:calc(8px + env(safe-area-inset-bottom));
+    background:rgba(8,10,22,.86); border:1px solid var(--borde); border-radius:18px;
+    padding:8px; backdrop-filter:blur(12px); z-index:5;
+  }
+  .panel-cabecera{display:flex; align-items:center; gap:7px}
+  .segmentado{display:flex; gap:5px; flex:0 0 auto}
+  #resumen{
+    flex:1 1 auto; min-width:0; text-align:center; font-weight:700; font-size:.88rem;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.18);
+    border-radius:999px; padding:10px 8px;
+  }
+  #btn-plegar{
+    flex:0 0 auto; width:46px; min-height:44px; border-radius:999px;
+    border:1px solid rgba(255,255,255,.35); color:#fff; font-size:1.05rem;
+    background:linear-gradient(92deg,rgba(125,215,255,.35),rgba(168,255,201,.3));
+  }
+  #panel-cuerpo{margin-top:8px; max-height:64dvh; overflow-y:auto; overscroll-behavior:contain;
+    scrollbar-width:thin; padding-right:2px}
+  #panel.plegado #panel-cuerpo{display:none}
+  .seccion{margin-top:10px}
+  .seccion:first-child{margin-top:2px}
+  .etiqueta-panel{display:block; font-size:.72rem; font-weight:800; color:var(--suave);
+    text-transform:uppercase; letter-spacing:.06em; margin:0 2px 6px}
+  .rejilla{display:grid; gap:6px}
+  #chips-instrumentos{grid-template-columns:repeat(5,1fr)}
+  #chips-instrumentos .chip{font-size:.78rem; padding:8px 2px}
+  #chips-acordes{grid-template-columns:repeat(5,1fr)}
+  .chip{
+    min-height:44px; border:1px solid rgba(255,255,255,.28); color:#fff;
+    background:rgba(255,255,255,.07); border-radius:12px; padding:8px 6px;
+    font-weight:700; font-size:.86rem; white-space:nowrap; overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .segmentado .chip{border-radius:999px; padding:8px 11px}
+  .chip.activo{background:linear-gradient(92deg,#7dd7ff,#a8ffc9); color:#08101f; border-color:transparent}
+  .fila-selector{display:flex; flex-wrap:wrap; gap:6px; align-items:center}
+  .fila-selector .segmentado{flex:1 1 150px}
+  .fila-selector .segmentado .chip{flex:1}
+  #chips-octava{flex:0 0 auto}
+  #chips-octava .chip{flex:0 0 auto; min-width:42px; padding:8px 6px}
+  #chip-auto{flex:0 0 auto; border-radius:999px; padding:8px 11px}
+  .teclas{display:grid; grid-template-columns:repeat(6,1fr); gap:5px}
+  .tecla{min-height:46px; border:1px solid rgba(255,255,255,.35); border-radius:9px;
+    background:rgba(255,255,255,.92); color:#141830; font-weight:800; font-size:.8rem; padding:2px 0}
+  .tecla.sostenido{background:#141830; color:#fff}
+  .tecla.activo{background:linear-gradient(180deg,#7dd7ff,#a8ffc9); color:#08101f; border-color:transparent}
+  #aviso{
+    position:absolute; top:calc(58px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%);
+    padding:8px 16px; border-radius:999px; white-space:nowrap; max-width:94vw;
+    overflow:hidden; text-overflow:ellipsis; z-index:6;
+    background:rgba(10,12,24,.62); border:1px solid var(--borde); backdrop-filter:blur(6px);
+    font-size:.9rem; display:none;
+  }
+  #aviso.visible{display:block}
   #nota-actual{
-    position:absolute; left:50%; top:22%; transform:translate(-50%,-50%);
+    position:absolute; left:50%; top:24%; transform:translate(-50%,-50%);
     font-size:clamp(3rem,14vw,6rem); font-weight:800; letter-spacing:.02em;
-    opacity:0; pointer-events:none; text-shadow:0 4px 30px rgba(0,0,0,.75);
+    opacity:0; pointer-events:none; text-shadow:0 4px 30px rgba(0,0,0,.75); z-index:4;
   }
   #nota-actual.suena{animation:nota-destello .9s ease-out}
   @keyframes nota-destello{
@@ -179,7 +199,7 @@
   }
   #estado-carga{
     position:absolute; inset:0; display:none; align-items:center; justify-content:center;
-    background:rgba(5,7,16,.72); backdrop-filter:blur(4px); text-align:center; padding:24px;
+    background:rgba(5,7,16,.72); backdrop-filter:blur(4px); text-align:center; padding:24px; z-index:7;
   }
   #estado-carga.visible{display:flex}
   #estado-carga .caja{max-width:440px; line-height:1.55}
@@ -189,28 +209,58 @@
     animation:girar .9s linear infinite;
   }
   @keyframes girar{to{transform:rotate(360deg)}}
+  /* Terminal: en móvil una sola línea de estado (tocar para expandir) */
   #terminal{
-    position:absolute; right:calc(12px + env(safe-area-inset-right));
-    bottom:calc(var(--panel-alto,300px) + 20px + env(safe-area-inset-bottom));
+    position:absolute; left:8px; right:8px;
+    bottom:calc(var(--panel-alto,64px) + 14px + env(safe-area-inset-bottom));
     font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-    font-size:12.5px; line-height:1.65; color:#9fe8b1;
-    background:rgba(4,10,6,.68); border:1px solid rgba(110,255,160,.28);
-    border-radius:10px; padding:10px 14px; min-width:196px; pointer-events:none;
+    font-size:11.5px; line-height:1.55; color:#9fe8b1;
+    background:rgba(4,10,6,.72); border:1px solid rgba(110,255,160,.28);
+    border-radius:10px; padding:7px 11px; cursor:pointer; z-index:4;
     text-shadow:0 0 6px rgba(110,255,160,.35); white-space:pre;
+    height:34px; overflow:hidden;
   }
+  #terminal.expandida{height:auto; max-height:42dvh; overflow-y:auto}
   #terminal .cab{color:#5f9e72}
+  /* ---------- PC: panel lateral, escenario con el resto ---------- */
+  @media (min-width:900px){
+    #video,#lienzo{width:calc(100% - 344px)}
+    .barra{left:14px; right:358px; top:12px}
+    .barra .titulo-mini{font-size:1.05rem}
+    #pista{font-size:.95rem; padding:10px 16px}
+    #panel{
+      left:auto; right:12px; top:12px; bottom:12px; width:320px;
+      padding:14px; overflow-y:auto; overscroll-behavior:contain;
+    }
+    .panel-cabecera{flex-wrap:wrap}
+    .panel-cabecera .segmentado{flex:1 1 100%}
+    .panel-cabecera .segmentado .chip{flex:1; min-height:48px}
+    #resumen{flex:1 1 100%; order:3; font-size:.95rem; padding:11px 8px}
+    #btn-plegar{display:none}
+    #panel-cuerpo,#panel.plegado #panel-cuerpo{display:block; max-height:none; overflow:visible}
+    .seccion{margin-top:16px}
+    #chips-instrumentos{grid-template-columns:repeat(3,1fr)}
+    #chips-instrumentos .chip{font-size:.84rem}
+    #chips-acordes{grid-template-columns:repeat(5,1fr)}
+    #chips-acordes .chip{font-size:.8rem; padding:8px 2px}
+    .teclas{grid-template-columns:repeat(6,1fr); gap:5px}
+    .tecla{min-height:48px; font-size:.78rem}
+    .chip{min-height:46px}
+    #terminal{
+      left:12px; right:auto; bottom:12px; width:300px; height:auto;
+      max-height:264px; overflow:hidden; font-size:12.5px; line-height:1.65;
+      padding:10px 14px; cursor:default;
+    }
+    #aviso{left:calc((100% - 344px) / 2)}
+    #nota-actual{left:calc((100% - 344px) / 2)}
+    .tarjeta{width:min(760px,100%)}
+  }
   @media (max-width:560px){
     .tarjeta{padding:28px 18px 24px}
     .pasos{grid-template-columns:1fr}
-    #terminal{font-size:11.5px; min-width:168px; padding:8px 11px}
-    #aviso{font-size:.88rem; max-width:92vw; white-space:normal; text-align:center}
-    .barra .titulo-mini{display:none}
-    .barra{justify-content:flex-end}
-    #btn-detener{padding:8px 13px; font-size:.88rem; white-space:nowrap}
-    .etiqueta-panel{flex-basis:62px; font-size:.7rem}
-    .chip,.accion-panel{padding:8px 9px; font-size:.84rem}
-    .segmentado{gap:5px}
-    #pista{font-size:.92rem; padding:10px 16px}
+    .barra .titulo-mini{font-size:.82rem}
+    #pista{font-size:.8rem; padding:8px 10px}
+    .icono-barra{width:40px; height:40px}
   }
   /* Pantallas bajas (móvil en horizontal): tarjeta más compacta para
      que el botón quede a un scroll corto, y terminal más pequeña. */
@@ -223,8 +273,7 @@
     .pasos{margin:16px 0 2px}
     #btn-arranque{margin-top:16px; padding:13px 28px}
     .nota{margin-top:12px}
-    #terminal{font-size:10.5px; line-height:1.5; min-width:0; padding:7px 10px}
-    #aviso{top:calc(56px + env(safe-area-inset-top))}
+    #aviso{top:calc(54px + env(safe-area-inset-top))}
   }
 </style>
 </head>
@@ -266,46 +315,49 @@
   <video id="video" playsinline muted autoplay></video>
   <canvas id="lienzo"></canvas>
   <div class="barra">
-    <span class="titulo-mini">Cuerdas en el aire</span>
+    <span class="titulo-mini">Cuerdas</span>
+    <div id="pista">Junta las puntas de los índices para crear tu primera cuerda</div>
     <span class="acciones">
-      <button id="btn-detener" type="button">Detener cámara</button>
+      <button id="btn-deshacer" class="icono-barra" type="button" disabled aria-label="Deshacer última cuerda" title="Deshacer">↩</button>
+      <button id="btn-borrar" class="icono-barra" type="button" disabled aria-label="Borrar todas las cuerdas" title="Borrar cuerdas">🗑</button>
+      <button id="btn-detener" class="icono-barra" type="button" aria-label="Detener cámara" title="Detener cámara">⏻</button>
     </span>
   </div>
   <div id="aviso" role="status"></div>
   <div id="nota-actual" aria-hidden="true"></div>
-  <div id="pista">Junta las puntas de los índices para crear tu primera cuerda</div>
   <div id="estado-carga"><div class="caja">
     <div class="rueda" aria-hidden="true"></div>
     <p id="estado-texto">Cargando modelo…</p>
   </div></div>
-  <div id="panel" aria-label="Controles de creación">
-    <div class="fila-panel fila-acciones">
+  <div id="panel" class="plegado" aria-label="Controles de creación">
+    <div class="panel-cabecera">
       <span class="segmentado" role="group" aria-label="Modo de creación">
         <button id="modo-manos" class="chip activo" type="button">Manos</button>
         <button id="modo-manual" class="chip" type="button">Manual</button>
       </span>
-      <span class="segmentado">
-        <button id="btn-deshacer" class="accion-panel" type="button" disabled>↩ Deshacer</button>
-        <button id="btn-borrar" class="accion-panel" type="button" disabled>Borrar</button>
-        <button id="btn-plegar" class="accion-panel" type="button" aria-label="Plegar o desplegar el panel">▾</button>
-      </span>
+      <span id="resumen" aria-live="polite">🎸 Guitarra · Auto</span>
+      <button id="btn-plegar" type="button" aria-expanded="false" aria-label="Desplegar controles de nota e instrumento">▴</button>
     </div>
-    <div class="fila-panel fila-plegable"><span class="etiqueta-panel">Instrumento</span>
-      <span id="chips-instrumentos" class="chips"></span></div>
-    <div class="fila-panel fila-plegable fila-wrap">
-      <span class="segmentado" role="group" aria-label="Nota o acorde">
-        <button id="tab-nota" class="chip activo" type="button">Nota</button>
-        <button id="tab-acorde" class="chip" type="button">Acorde</button>
-      </span>
-      <span id="chips-octava" class="segmentado" role="group" aria-label="Octava"></span>
-      <button id="chip-auto" class="chip mini activo" type="button">Auto</button>
+    <div id="panel-cuerpo">
+      <div class="seccion"><span class="etiqueta-panel">Instrumento</span>
+        <span id="chips-instrumentos" class="rejilla"></span></div>
+      <div class="seccion"><span class="etiqueta-panel">Nota o acorde</span>
+        <div class="fila-selector">
+          <span class="segmentado" role="group" aria-label="Nota o acorde">
+            <button id="tab-nota" class="chip activo" type="button">Nota</button>
+            <button id="tab-acorde" class="chip" type="button">Acorde</button>
+          </span>
+          <span id="chips-octava" class="segmentado" role="group" aria-label="Octava"></span>
+          <button id="chip-auto" class="chip activo" type="button">Auto</button>
+        </div>
+      </div>
+      <div class="seccion"><span id="teclas-notas" class="teclas"></span></div>
+      <div class="seccion" id="fila-acordes" style="display:none">
+        <span class="etiqueta-panel">Tipo de acorde</span>
+        <span id="chips-acordes" class="rejilla"></span></div>
     </div>
-    <div class="fila-panel fila-plegable"><span id="teclas-notas" class="teclas"></span></div>
-    <div class="fila-panel fila-plegable" id="fila-acordes" style="display:none">
-      <span class="etiqueta-panel">Tipo</span>
-      <span id="chips-acordes" class="chips"></span></div>
   </div>
-  <div id="terminal" aria-hidden="true"></div>
+  <div id="terminal" title="Tocar para expandir la terminal"></div>
 </section>
 
 <!-- Lógica pura (sin DOM): la reutilizan la app y los tests de verificacion/ -->
@@ -880,7 +932,7 @@ function signoGrupo(a, b) {
   const longitud = Math.hypot(dx, dy) || 1;
   const px = -dy / longitud, py = dx / longitud;
   const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
-  const haciaCentro = px * (window.innerWidth / 2 - mx)
+  const haciaCentro = px * (anchoEscenario() / 2 - mx)
                     + py * (window.innerHeight / 2 - my);
   return haciaCentro >= 0 ? 1 : -1;
 }
@@ -968,6 +1020,7 @@ async function arrancar() {
     if (miGeneracion !== generacion) return;
 
     estadoCarga.classList.remove('visible');
+    requestAnimationFrame(medirPanel);
     corriendo = true;
     yemasPrevias = null; ultimoFrame = performance.now();
     inicioEscenario = performance.now(); ultimaDeteccion = 0;
@@ -1131,21 +1184,26 @@ function mapearPunto(lm, ancho, alto) {
   };
 }
 
-let anchoPrevio = window.innerWidth, altoPrevio = window.innerHeight;
+// En PC el panel lateral ocupa 344 px: el escenario es el resto y
+// todas las coordenadas (manos, cuerdas, puntero) viven en él.
+function anchoEscenario() {
+  return window.innerWidth >= 900 ? window.innerWidth - 344 : window.innerWidth;
+}
+let anchoPrevio = anchoEscenario(), altoPrevio = window.innerHeight;
 function ajustarLienzo() {
-  // Las ancladas se reescalan con la pantalla (rotar no las pierde).
-  if ((window.innerWidth !== anchoPrevio || window.innerHeight !== altoPrevio)
+  // Las ancladas se reescalan con el escenario (rotar no las pierde).
+  if ((anchoEscenario() !== anchoPrevio || window.innerHeight !== altoPrevio)
       && anchoPrevio > 0 && altoPrevio > 0) {
-    const sx = window.innerWidth / anchoPrevio;
+    const sx = anchoEscenario() / anchoPrevio;
     const sy = window.innerHeight / altoPrevio;
     for (const c of cuerdasFijas) {
       c.a = { x: c.a.x * sx, y: c.a.y * sy };
       c.b = { x: c.b.x * sx, y: c.b.y * sy };
     }
   }
-  anchoPrevio = window.innerWidth; altoPrevio = window.innerHeight;
+  anchoPrevio = anchoEscenario(); altoPrevio = window.innerHeight;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  lienzo.width = Math.round(window.innerWidth * dpr);
+  lienzo.width = Math.round(anchoEscenario() * dpr);
   lienzo.height = Math.round(window.innerHeight * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
@@ -1199,7 +1257,7 @@ function bucle(miGeneracion) {
 }
 
 function procesarYDibujar(manosCrudas, ahora) {
-  const ancho = window.innerWidth, alto = window.innerHeight;
+  const ancho = anchoEscenario(), alto = window.innerHeight;
   const diagonal = Math.hypot(ancho, alto);
   ctx.clearRect(0, 0, ancho, alto);
 
@@ -1507,7 +1565,8 @@ function dibujarCuerdasFijas(ahora) {
       + NOTAS[cuerda.nota].nombre + ' ' + cortoInstrumento(cuerda.instrumento);
     ctx.font = '700 12px system-ui, sans-serif';
     const anchoEtiqueta = ctx.measureText(etiqueta).width + 14;
-    const ex = Math.max(6, Math.min(window.innerWidth - anchoEtiqueta - 6, cuerda.a.x + 10));
+    const ex = Math.max(6, Math.min(anchoEscenario() - anchoEtiqueta - 6,
+      cuerda.a.x + 10 + (c % 4) * 44)); // etiquetas escalonadas: no se tapan en acordes
     const ey = Math.max(24, cuerda.a.y - 12);
     ctx.beginPath();
     ctx.roundRect(ex, ey - 15, anchoEtiqueta, 21, 10);
@@ -1602,6 +1661,7 @@ function actualizarTerminal(ahora) {
   const p = ultimaPulsacion;
   const creadas = cuerdasFijas.length;
   terminal.innerHTML =
+    `<span class="cab">strings ${creadas} · gap ${gapIndices !== null ? gapIndices.toFixed(2) : '-'} · ${ultimoEvento}</span>\n` +
     '<span class="cab">── cuerdas ──</span>\n' +
     `motor  ${delegateActual || '-'}\n` +
     `fps    ${fpsSuave ? fpsSuave.toFixed(0).padStart(3) : '  -'}\n` +
@@ -1641,7 +1701,9 @@ function construirSelectores() {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'chip' +
       (inst.id === instrumentoSeleccionado ? ' activo' : '');
-    b.textContent = inst.nombre; b.dataset.instrumento = inst.id;
+    b.textContent = inst.nombre.split(' ')[0] + ' ' + inst.corto;
+    b.title = inst.nombre; b.setAttribute('aria-label', inst.nombre);
+    b.dataset.instrumento = inst.id;
     b.addEventListener('click', () => {
       instrumentoSeleccionado = inst.id;
       construirSelectores();
@@ -1670,7 +1732,9 @@ function construirSelectores() {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'chip mini' +
       (octava === octavaSeleccionada ? ' activo' : '');
-    b.textContent = 'Oct ' + octava; b.dataset.octava = String(octava);
+    b.textContent = String(octava); b.title = 'Octava ' + octava;
+    b.setAttribute('aria-label', 'Octava ' + octava);
+    b.dataset.octava = String(octava);
     b.addEventListener('click', () => {
       octavaSeleccionada = octava; construirSelectores();
     });
@@ -1715,7 +1779,8 @@ function construirSelectores() {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'chip' +
       (tipo.id === tipoAcordeSeleccionado ? ' activo' : '');
-    b.textContent = tipo.nombre; b.dataset.acorde = tipo.id;
+    b.textContent = tipo.sufijo || 'Mayor'; b.title = tipo.nombre;
+    b.dataset.acorde = tipo.id;
     b.addEventListener('click', () => {
       tipoAcordeSeleccionado = tipo.id;
       construirSelectores();
@@ -1726,6 +1791,10 @@ function construirSelectores() {
     });
     contAcordes.appendChild(b);
   }
+  const instActual = INSTRUMENTOS_UI.find((i) => i.id === instrumentoSeleccionado);
+  $('resumen').textContent = instActual.nombre.split(' ')[0] + ' ' + instActual.corto + ' · ' + (tipoSeleccion === 'acorde'
+    ? nombreAcorde(raizEfectiva(), tipoAcordeSeleccionado).replace(' mayor', '') + (raizSeleccionada < 0 ? ' auto' : '')
+    : (notaSeleccionada >= 0 ? NOTAS[notaSeleccionada].nombre : 'Auto'));
   $('modo-manos').classList.toggle('activo', modoCreacion === 'manos');
   $('modo-manual').classList.toggle('activo', modoCreacion === 'manual');
   escenario.classList.toggle('modo-manual', modoCreacion === 'manual');
@@ -1757,8 +1826,15 @@ $('chip-auto').addEventListener('click', () => {
 $('btn-plegar').addEventListener('click', () => {
   const panel = $('panel');
   panel.classList.toggle('plegado');
-  $('btn-plegar').textContent = panel.classList.contains('plegado') ? '▴' : '▾';
+  const plegado = panel.classList.contains('plegado');
+  $('btn-plegar').textContent = plegado ? '▴' : '▾';
+  $('btn-plegar').setAttribute('aria-expanded', String(!plegado));
+  $('btn-plegar').setAttribute('aria-label', plegado
+    ? 'Desplegar controles de nota e instrumento' : 'Plegar controles');
   requestAnimationFrame(medirPanel);
+});
+terminal.addEventListener('click', () => {
+  terminal.classList.toggle('expandida');
 });
 window.addEventListener('resize', () => requestAnimationFrame(medirPanel));
 construirSelectores();
@@ -1806,7 +1882,7 @@ lienzo.addEventListener('pointermove', (e) => {
   e.preventDefault();
   const ahora = performance.now();
   const punto = puntoPuntero(e);
-  const diagonal = Math.hypot(window.innerWidth, window.innerHeight);
+  const diagonal = Math.hypot(anchoEscenario(), window.innerHeight);
   if (puntero.tocando) {
     // Barrido: cruzar cuerdas con el dedo las pulsa.
     const dt = Math.max(1, ahora - puntero.tiempoPrevio) / 1000;
@@ -1833,7 +1909,7 @@ function soltarPuntero(e) {
   if (!puntero || e.pointerId !== puntero.id) return;
   const ahora = performance.now();
   if (!puntero.tocando && provisionalManual) {
-    const diagonal = Math.hypot(window.innerWidth, window.innerHeight);
+    const diagonal = Math.hypot(anchoEscenario(), window.innerHeight);
     if (provisionalManual.longitudRel >= 0.12) {
       const creadas = crearSeleccion(provisionalManual.a,
         provisionalManual.b, diagonal, 'manual', ahora);
