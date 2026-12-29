@@ -13,23 +13,28 @@ vídeo se procesa en tu dispositivo y no sale de él.
 ## Cómo se toca
 
 1. Pulsa **«Activar cámara y tocar»** y da permiso de cámara.
-2. **Junta las puntas de los índices** de ambas manos hasta tocarse
-   (un anillo se cierra sobre cada índice al acercarlos): así empiezas
-   una cuerda.
-3. **Separa las manos** hasta donde quieras la cuerda —la provisional
-   discontinua sigue a tus índices y muestra su nota prevista: larga
-   suena grave, corta aguda— y **quédate quieto un instante**
-   (~600 ms, con anillo de progreso). La cuerda queda **anclada fija**
-   entre esos dos puntos de la pantalla, con clavijas en los extremos,
-   y suena su nota de confirmación. Repite para crear hasta **ocho**,
-   en cualquier posición y orientación.
+2. **Elige nota e instrumento** en el panel inferior: nota
+   **Auto (longitud)** —larga grave, corta aguda— o una concreta de la
+   pentatónica de Do en dos octavas (Do4…La5), e instrumento:
+   **guitarra, arpa, piano, bajo o campana** (al elegirlo suena una
+   prueba con la nota seleccionada). Cada cuerda guarda su nota y su
+   instrumento y los muestra en una etiqueta en un extremo.
+3. **Créala con manos o manual** (selector Manos/Manual):
+   - *Manos*: junta las puntas de los índices hasta tocarse, separa
+     las manos hasta donde quieras la cuerda y quédate quieto un
+     instante (~600 ms): queda **anclada fija** ahí. Si las manos se
+     pierden a mitad, la provisional se conserva unos segundos con
+     aviso en vez de soltarse en silencio.
+   - *Manual*: arrastra el dedo (o el ratón) sobre la pantalla para
+     dibujarla y suelta: queda fija donde la dibujaste.
+   Repite para crear hasta **doce**, en cualquier posición y orientación.
 4. **Tócalas atravesándolas** con cualquier dedo de cualquier mano,
-   como en el vídeo. Cuanto más rápido el cruce, más fuerte suena. Al
-   pulsar, la cuerda destella, vibra y aparece el nombre de la nota.
-   Las cuerdas fijas persisten aunque las manos salgan de cuadro.
-5. **Para borrar una**, mantén una yema quieta sobre ella ~800 ms
-   (anillo blanco de progreso; moverte cancela). El botón
-   **«Borrar cuerdas»** del escenario las retira todas.
+   como en el vídeo; en manual, tocándolas o barriéndolas con el dedo
+   en pantalla. Cuanto más rápido el cruce, más fuerte suena, con el
+   instrumento de cada cuerda. Las ancladas **no se borran solas**
+   (ya no hay borrado por permanencia) y persisten aunque las manos
+   salgan de cuadro.
+5. **«Deshacer»** retira la última creada y **«Borrar»** las retira todas.
 
 Si no oyes nada, usa el botón **«🔊 Probar sonido»** de la pantalla
 inicial: toca un arpegio sin cámara y te dice si el audio está activo
@@ -38,9 +43,10 @@ inicial: toca un arpegio sin cámara y te dice si el audio está activo
 Detalles: el toque de índices se mide como distancia normalizada por
 el tamaño de la mano; los índices se suavizan (EMA) y la quietud para
 anclar admite el temblor normal del seguimiento, pero moverse reinicia
-el temporizador. Longitud mínima para anclar: 12 % de la diagonal. La
+el temporizador. Longitud mínima para anclar: 12 % de la diagonal. En Auto la
 nota sale de la longitud, cuantizada en escala logarítmica a la
-pentatónica mayor de Do en dos octavas (Do4…La5). Mientras creas una
+pentatónica mayor de Do en dos octavas (Do4…La5); si eliges una nota
+concreta, esa manda sea cual sea la longitud. Mientras creas una
 cuerda no se pulsan las demás (separar los índices cruzaría cuerdas sin
 querer) y tras anclarla hay un breve enfriamiento para que alejar las
 manos no la dispare. El cruce acepta pasar cerca cambiando de lado,
@@ -75,21 +81,26 @@ primera apertura sí necesita conexión para descargar MediaPipe.
   2 manos, 21 puntos por mano. Esqueleto rojo/rosa, puntos verdes,
   yemas destacadas. Las manos se ordenan por posición visual para
   emparejar las yemas de forma estable.
-- **Crear**: máquina de estados (espera → creando → anclada) sobre la
-  distancia normalizada entre índices y la quietud de ambos; la cuerda
-  anclada guarda sus extremos en píxeles de pantalla y ya no depende
-  de las manos. Borrar una: permanencia de una yema sobre ella.
+- **Crear**: con manos, máquina de estados (espera → creando →
+  anclada) sobre la distancia normalizada entre índices y la quietud
+  de ambos, con gracia de 3,5 s si las manos se pierden creando; en
+  manual, arrastre con Pointer Events (`touch-action:none`). La cuerda
+  anclada guarda extremos, nota e instrumento y ya no depende de las
+  manos; solo se retira con Deshacer o Borrar.
 - **Pulsación**: cualquier yema que atraviese una cuerda fija (cruce
   con tolerancia entre su posición anterior y la actual), con velocidad
   mínima y volumen según la velocidad de cruce. La cuerda vibra
   visualmente ~0,6 s.
-- **Audio**: síntesis Karplus-Strong con buffers pre-renderizados por
-  nota (ruido + filtro paso bajo en realimentación) y reverb por
-  convolución con impulso generado. Sin archivos de sonido.
+- **Audio**: todo sintetizado y cacheado por instrumento+nota:
+  guitarra/arpa/bajo con Karplus-Strong de distinto carácter (bajo una
+  octava abajo y redondeado), piano aditivo con decaimiento y campana
+  FM inarmónica; reverb por convolución con impulso generado. Sin
+  archivos de sonido.
 - **Panel**: terminal abajo a la derecha al estilo del reel: motor,
-  fps, manos, puntos, `strings N`, `gap` entre índices, eventos
-  (`fingers touch - pinch`, `string anchored (Mi4, len 0.42)`,
-  `pluck (Mi4)`) y la última
+  fps, manos, puntos, `strings N`, modo/instrumento, nota elegida,
+  `gap` entre índices, eventos (`fingers touch - pinch`,
+  `string anchored manual (Sol4 piano, len 0.29)`, `pluck (Sol4 piano)`,
+  `undo (...)`) y la última
   pulsación (cuerda, velocidad y posición 0–1 a lo largo de ella).
 
 ## Ejecutar en local
@@ -115,9 +126,11 @@ rewrites sin tocar el manifest.
 
 En `verificacion/` están las capturas de escritorio y móvil, el test de
 la lógica pura (`test-logica.js`: intersección, crear cuerdas fijas
-por quietud, nota por longitud, límite de 8, borrado por permanencia
-y buffer Karplus-Strong; 27 pruebas) y los
-scripts de navegador con cámara falsa (`verificar.js`,
-`verificar-pulsacion.js`, `verificar-creacion.js`). Crear y pulsar con
-manos reales no se pudo probar en el entorno de desarrollo (sin cámara
-física): queda pendiente probarlo con una cámara de verdad.
+por quietud, nota manual vs Auto, instrumento por cuerda, persistencia
+y deshacer, límite de 12 y síntesis de los cinco instrumentos;
+30 pruebas) y los scripts de navegador con cámara falsa
+(`verificar-manual.js` crea una cuerda arrastrando, elige Piano+Sol4,
+la toca, comprueba que no se borra sola y deshace la segunda).
+Crear y pulsar con manos reales no se pudo probar en el entorno de
+desarrollo (sin cámara física): queda pendiente probarlo con una
+cámara de verdad.
