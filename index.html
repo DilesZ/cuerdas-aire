@@ -29,11 +29,19 @@
   button:focus-visible{outline:3px solid var(--acento); outline-offset:3px}
 
   /* ---------- Pantalla inicial ---------- */
+  /* Altura fija (no min-height): si el contenido no cabe, #inicio
+     desborda por dentro y su overflow-y:auto permite hacer scroll.
+     Con min-height el contenedor crecía y body{overflow:hidden}
+     recortaba lo que quedaba fuera sin dejar desplazar. */
   #inicio{
-    min-height:100dvh; display:flex; align-items:center; justify-content:center;
-    padding:24px 16px; overflow-y:auto;
+    height:100vh; height:100dvh; display:flex;
+    padding:24px 16px; overflow-y:auto; overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;
   }
   .tarjeta{
+    /* margin:auto centra sin recortar la parte superior al desbordar
+       (align-items:center sí la recorta en contenedores con scroll). */
+    margin:auto;
     width:min(640px,100%); text-align:center; padding:36px 28px 30px;
     background:var(--panel); border:1px solid var(--borde); border-radius:24px;
     box-shadow:0 24px 70px rgba(0,0,0,.55); backdrop-filter:blur(8px);
@@ -138,6 +146,20 @@
     .pasos{grid-template-columns:1fr}
     #terminal{font-size:11.5px; min-width:168px; padding:8px 11px}
     #aviso{font-size:.88rem; max-width:92vw; white-space:normal; text-align:center}
+  }
+  /* Pantallas bajas (móvil en horizontal): tarjeta más compacta para
+     que el botón quede a un scroll corto, y terminal más pequeña. */
+  @media (max-height:520px){
+    #inicio{padding:14px 12px}
+    .tarjeta{padding:20px 20px 18px}
+    h1{font-size:1.7rem}
+    .subtitulo{margin-top:8px; font-size:.95rem}
+    .cuerdas-deco{margin:16px auto 2px; gap:7px}
+    .pasos{margin:16px 0 2px}
+    #btn-arranque{margin-top:16px; padding:13px 28px}
+    .nota{margin-top:12px}
+    #terminal{font-size:10.5px; line-height:1.5; min-width:0; padding:7px 10px}
+    #aviso{top:calc(56px + env(safe-area-inset-top))}
   }
 </style>
 </head>
