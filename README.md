@@ -6,7 +6,7 @@ las tocas atravesándolas con los dedos. No siguen a las manos ni
 aparecen solas.
 
 Todo es gratuito y sin claves: HTML/CSS/JS en un solo `index.html`, sin
-build. El seguimiento de manos es MediaPipe HandLandmarker (Tasks Vision)
+build (más `lame.min.js`, el codificador MP3, como archivo aparte). El seguimiento de manos es MediaPipe HandLandmarker (Tasks Vision)
 desde el CDN público de jsdelivr, con el modelo oficial de Google. El
 vídeo se procesa en tu dispositivo y no sale de él.
 
@@ -32,10 +32,15 @@ vídeo se procesa en tu dispositivo y no sale de él.
      cromática concreta, y tipo:
      mayor, menor, disminuido, aumentado, sus2, sus4, 6, m6, 7, maj7,
      m7, m7♭5, dim7, 9 y add9. Al elegirlo suena una prueba arpegiada.
-   - Instrumento: **16 sintetizados** —guitarra, eléctrica, ukelele,
-     arpa, piano, piano eléctrico, órgano, violín, chelo, flauta,
-     clarinete, trompeta, marimba, campana, bajo y sintetizador— en
-     rejilla de iconos con color propio (al elegirlo suena una prueba).
+   - Instrumento: **32 sintetizados** con filtro por familia (Todos,
+     Cuerda, Viento, Tecla, Percusión, Electrónico) y buscador, en
+     rejilla de iconos con color propio (al elegirlo suena una prueba):
+     cuerda —guitarra, eléctrica, ukelele, arpa, banjo, mandolina,
+     sitar, violín, viola, chelo, contrabajo y bajo—; viento —flauta,
+     oboe, clarinete, fagot, saxofón, trompeta, trompa, tuba y
+     armónica—; tecla —piano, órgano y acordeón—; percusión
+     —marimba, xilófono, vibráfono, kalimba, campana y caja de
+     música—; electrónicos —piano eléctrico y sintetizador—.
      Cada cuerda guarda su nota y su instrumento y los muestra en una
      etiqueta en un extremo.
 3. **Créala con manos o manual** (selector Manos/Manual):
@@ -87,6 +92,18 @@ vídeo se procesa en tu dispositivo y no sale de él.
    para pasar una escena entre móvil y PC, expórtala como archivo
    **JSON** e impórtala en el otro con «Importar escena (JSON)»
    (al importar se guarda en la lista y se ofrece cargarla).
+7. **Melodía de la escena** 🎵: con cuerdas creadas, botón 🎵 de la
+   barra superior o «Crear melodía (15 s)» en el panel. Compone una
+   melodía de unos **15 segundos solo con las notas e instrumentos
+   de las cuerdas de la escena** (frases pregunta/respuesta, bajo en
+   tiempos fuertes, arpegios si hay acorde, resolución final; con
+   1–2 cuerdas, ritmo y octavas de la misma nota). Suena al crearla
+   iluminando la cuerda de cada nota; el reproductor tiene
+   **play/pausa**, **parar**, barra de progreso con tiempos (tocable
+   para saltar), **🎲 Otra melodía** para componer otra distinta y
+   **⬇ Descargar MP3**: renderiza offline con los mismos
+   instrumentos y codifica un **MP3 real a 160 kbps** en el propio
+   navegador (archivo `cuerdas-melodia-AAAAMMDD-HHMMSS.mp3`).
 
 Si no oyes nada, usa el botón **«🔊 Probar sonido»** de la pantalla
 inicial: toca un arpegio sin cámara y te dice si el audio está activo
@@ -157,23 +174,36 @@ primera apertura sí necesita conexión para descargar MediaPipe.
   proximidad solo ilumina, no suena. Volumen según la velocidad de
   cruce; la cuerda vibra visualmente ~0,6 s.
 - **Audio**: todo sintetizado, con buffers generados bajo demanda y
-  cacheados por instrumento+nota (no se pre-renderizan las 36×16):
-  guitarra/eléctrica (con saturación)/ukelele/arpa/bajo con
-  Karplus-Strong de distinto carácter, piano y marimba aditivos,
-  piano eléctrico y campana FM, y órgano/violín/chelo/flauta/
-  clarinete/trompeta/sintetizador aditivos con envolventes y vibrato;
+  cacheados por instrumento+nota (no se pre-renderizan las 36×32):
+  guitarra/eléctrica (con saturación)/ukelele/arpa/bajo/banjo/
+  mandolina (curso doble con trémolo)/sitar (zumbido jawari) con
+  Karplus-Strong de distinto carácter, piano eléctrico y campana FM,
+  y el resto aditivos con envolventes, vibrato, soplo, desafinación
+  de lengüetas (acordeón) y trémolo de motor (vibráfono);
   reverb por convolución con impulso generado. Sin archivos.
 - **Escenas**: serialización pura en la lógica (`serializarEscena` /
   `validarEscena` / `deserializarEscena` con posiciones relativas y
   remapeo de grupos de acorde al cargar), persistencia en
   `localStorage` (`cuerdas-escenas-v1`) y exportar/importar JSON con
   validación de notas, instrumentos y coordenadas.
+- **Melodía** (v18): generador puro `generarMelodia(cuerdas, semilla)`
+  en la lógica (6 compases a 96, 7 a 112 u 8 a 128 bpm = 15 s;
+  motivo con variación, bajo, arpegios de grupo de acorde, cierre en
+  la fundamental; 1–2 cuerdas con octavas de la misma clase).
+  Reproducción programada en el AudioContext con pausa/reanudación
+  por desplazamiento y la cuerda sonando iluminada; descarga con
+  `OfflineAudioContext` (misma reverb) + codificador MP3
+  [lamejs](https://github.com/zhuker/lamejs) 1.2.1 (LGPL-3.0, basado
+  en LAME, lame.sourceforge.net) enlazado como archivo aparte
+  `lame.min.js`, cargado solo al descargar y cacheado por el service
+  worker para que la PWA también descargue sin red.
 - **Interfaz** (v16, rediseño completo): fondo oscuro con auroras y
   viñeta cinematográfica sobre el vídeo, paneles de cristal esmerilado,
   acento de color por instrumento, cuerdas con glow y clavijas,
   etiquetas en pastilla y pantalla inicial con los 3 pasos. Móvil con
   barra superior mínima y hoja inferior plegable (rejilla de
-  instrumentos 4×4 con scroll interno, objetivos táctiles ≥40 px);
+  instrumentos 4 columnas con scroll interno, filtros por familia y
+  buscador, objetivos táctiles ≥40 px);
   PC (≥900 px) con panel lateral derecho de 332 px y el escenario con
   el resto del ancho. **Sin terminal visible**: fps, motor, manos y
   eventos solo aparecen si se activa el botón «Diagnóstico» del final
@@ -207,9 +237,11 @@ raíz de acorde medida, quietud de respaldo de 1,2 s, nota manual vs
 Auto, instrumento por cuerda, persistencia y deshacer, límite de 64,
 las 36 notas cromáticas con sus frecuencias, intervalos de los 15
 tipos de acorde, grupo paralelo y deshacer grupo, y síntesis de los
-16 instrumentos con timbre medible distinto, serializar/deserializar escenas con posiciones
-relativas y grupo de acorde conservado, validación de importadas,
-nombre por defecto y guardar/renombrar/borrar en lista; 54 pruebas) y los scripts de navegador con cámara
+32 instrumentos con timbre medible distinto, escena con instrumento
+nuevo y antiguo conservada, serializar/deserializar escenas con
+posiciones relativas y grupo de acorde conservado, validación de
+importadas, nombre por defecto y guardar/renombrar/borrar en lista;
+55 pruebas) y los scripts de navegador con cámara
 falsa (`verificar-pulgares.js` es la verificación de la v10: stub de
 MediaPipe con manos sintéticas guionizadas —pulgares juntos, midiendo
 con la nota en vivo y anclaje al abrir— en móvil y PC, capturas
@@ -220,10 +252,18 @@ la de la v12: crea cuerdas manuales y un acorde en móvil, guarda la
 escena con nombre, borra las cuerdas, la carga y comprueba que
 vuelven y suenan al tocarlas, exporta el JSON, importa otra escena,
 la borra de la lista y repite guardar/cargar en PC;
-`verificar-v16.js` es la del rediseño: sin terminal visible, 16
-instrumentos, cuerda de violín guardada y cargada en escena en móvil
-390/360, marimba en PC 1440 y diagnóstico solo al pedirlo, capturas
-`v16-antes-*.png` / `v16-despues-*.png`).
+`verificar-v16.js` es la del rediseño (sin terminal visible, cuerda
+de violín guardada y cargada en escena, diagnóstico solo al pedirlo;
+su conteo de 16 instrumentos quedó superado por la v17);
+`verificar-v17.js` es la de los 32 instrumentos: filtros por familia
+(12/9/3/6/2), buscador, cuerda de sitar guardada y cargada en escena,
+escena antigua de la v16 (violín) cargando desde localStorage, móvil
+390/360 sin desborde y kalimba en PC 1440, capturas `v17-*.png`);
+`verificar-melodia.js` es la de la v18 (escena con varias cuerdas e
+instrumentos, crear melodía, play con progreso avanzando, pausa,
+otra melodía distinta y descarga MP3 capturada y validada por
+cabecera de frames y duración, móvil y PC, captura
+`melodia-reproductor-movil.png`).
 Crear y pulsar con manos reales no se pudo probar en el entorno de
 desarrollo (sin cámara física): queda pendiente probarlo con una
 cámara de verdad.
