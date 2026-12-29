@@ -13,29 +13,41 @@ vídeo se procesa en tu dispositivo y no sale de él.
 ## Cómo se toca
 
 1. Pulsa **«Activar cámara y tocar»** y da permiso de cámara.
-2. **Elige nota o acorde e instrumento** en el panel de controles:
+2. **Elige instrumento (y tipo de acorde si quieres)** en el panel de
+   controles. La nota **no se preselecciona**: en modo Manos se mide
+   con los pulgares (ver paso 3); el selector de nota del panel es
+   opcional y solo manda si eliges una concreta:
    en el móvil es una hoja inferior plegable (cerrada solo se ve
    Manos/Manual, el resumen de instrumento y nota/acorde, y ▴ para
    desplegar; la terminal queda en una línea de estado que se expande
    tocándola) y en PC un panel lateral derecho con todo visible,
    dejando el resto de la pantalla al escenario:
-   - *Nota*: **todas las notas cromáticas de Do3 a Si5** —teclado de
-     12 teclas con sostenidos y selector de octava 3/4/5— o **Auto**
-     por longitud (larga grave Do3, corta aguda Si5).
-   - *Acorde*: raíz cromática (o **Auto raíz** por longitud) y tipo:
+   - *Nota*: **Medir (pulgares)** por defecto en Manos; opcionalmente
+     una nota concreta de **todas las cromáticas de Do3 a Si5**
+     —teclado de 12 teclas con sostenidos y selector de octava 3/4/5—.
+     En Manual, **Auto** por longitud (larga grave Do3, corta aguda
+     Si5) o nota concreta.
+   - *Acorde*: raíz medida con los pulgares (**Medir raíz**) o
+     cromática concreta, y tipo:
      mayor, menor, disminuido, aumentado, sus2, sus4, 6, m6, 7, maj7,
      m7, m7♭5, dim7, 9 y add9. Al elegirlo suena una prueba arpegiada.
    - Instrumento: **guitarra, arpa, piano, bajo o campana** (al
      elegirlo suena una prueba). Cada cuerda guarda su nota y su
      instrumento y los muestra en una etiqueta en un extremo.
 3. **Créala con manos o manual** (selector Manos/Manual):
-   - *Manos*: junta las puntas de los índices hasta tocarse, separa
-     las manos hasta donde quieras la cuerda y quédate quieto un
-     instante (~600 ms): queda **anclada fija** ahí. Si las manos se
-     pierden a mitad, la provisional se conserva unos segundos con
-     aviso en vez de soltarse en silencio.
+   - *Manos (medir con pulgares)*: junta las puntas de los dos
+     pulgares hasta tocarse y sepáralos con los demás dedos recogidos:
+     la nota cambia **en vivo** con el largo (larga grave, corta
+     aguda, cromática Do3…Si5), se ve en grande junto a la cuerda y
+     suena un tick suave cada vez que cruza a otra nota. Cuando oigas
+     la que quieres, **abre las manos**: la cuerda queda **anclada
+     fija** entre los pulgares con esa nota (en acorde, esa es la
+     raíz medida). Respaldo: quedarte quieto 1,2 s también la fija.
+     Si las manos se pierden a mitad, la provisional se conserva unos
+     segundos con aviso en vez de soltarse en silencio.
    - *Manual*: arrastra el dedo (o el ratón) sobre la pantalla para
-     dibujarla y suelta: queda fija donde la dibujaste.
+     dibujarla y suelta: queda fija donde la dibujaste. En Auto la
+     nota también se muestra en vivo según el largo del arrastre.
    Un acorde crea un **grupo de cuerdas paralelas** (la fundamental
    donde la dibujas, las demás desplazadas unos píxeles) con etiqueta
    del acorde, para tocarlas una a una o rasguearlas barriendo.
@@ -54,16 +66,20 @@ Si no oyes nada, usa el botón **«🔊 Probar sonido»** de la pantalla
 inicial: toca un arpegio sin cámara y te dice si el audio está activo
 (revisa volumen multimedia y modo silencio).
 
-Detalles: el toque de índices se mide como distancia normalizada por
-el tamaño de la mano; los índices se suavizan (EMA) y la quietud para
-anclar admite el temblor normal del seguimiento, pero moverse reinicia
-el temporizador. Longitud mínima para anclar: 12 % de la diagonal. En Auto la
-nota sale de la longitud, cromática en escala logarítmica de Do3 a
-Si5; si eliges una nota concreta, esa manda sea cual sea la longitud.
-En acorde Auto, la raíz sale de la longitud igual. Si una nota del
-acorde pasaría de Si5, baja una octava para seguir en el rango. Mientras creas una
-cuerda no se pulsan las demás (separar los índices cruzaría cuerdas sin
-querer) y tras anclarla hay un breve enfriamiento para que alejar las
+Detalles: el toque de pulgares se mide como distancia normalizada por
+el tamaño de la mano y los pulgares se suavizan (EMA) para que el
+temblor no haga saltar la nota entre semitonos. La apertura se detecta
+por la rectitud media de índice a meñique con histéresis: hay que
+haber recogido los dedos midiendo para armar el gesto y abrir del todo
+para anclar; abrir con la cuerda aún corta desarma. Longitud mínima
+para anclar: 12 % de la diagonal. La nota medida sale de la longitud,
+cromática en escala logarítmica de Do3 a Si5, y se fija al abrir; si
+eliges una nota concreta en el panel, esa manda sea cual sea la
+longitud (al volver a Manos se regresa a Medir). En acorde, la raíz se
+mide igual. Si una nota del acorde pasaría de Si5, baja una octava
+para seguir en el rango. Mientras creas una cuerda no se pulsan las
+demás (separar los pulgares cruzaría cuerdas sin querer) y tras
+anclarla hay un breve enfriamiento para que alejar las
 manos no la dispare. El cruce acepta pasar cerca cambiando de lado,
 sin exigir intersección exacta; enfriamiento de 140 ms por cuerda.
 Funciona mejor con buena luz, fondo despejado y las manos a unos
@@ -96,9 +112,11 @@ primera apertura sí necesita conexión para descargar MediaPipe.
   2 manos, 21 puntos por mano. Esqueleto rojo/rosa, puntos verdes,
   yemas destacadas. Las manos se ordenan por posición visual para
   emparejar las yemas de forma estable.
-- **Crear**: con manos, máquina de estados (espera → creando →
-  anclada) sobre la distancia normalizada entre índices y la quietud
-  de ambos, con gracia de 3,5 s si las manos se pierden creando; en
+- **Crear**: con manos, máquina de estados (espera → midiendo →
+  anclada al abrir) sobre la distancia normalizada entre pulgares, la
+  nota en vivo por longitud y la extensión de los dedos con
+  histéresis (quietud de 1,2 s como respaldo), con gracia de 3,5 s si
+  las manos se pierden creando; en
   manual, arrastre con Pointer Events (`touch-action:none`). La cuerda
   anclada guarda extremos, nota e instrumento y ya no depende de las
   manos; solo se retira con Deshacer o Borrar.
@@ -121,8 +139,9 @@ primera apertura sí necesita conexión para descargar MediaPipe.
   coordenadas de cuerdas) ocupa el resto del ancho. Terminal al
   estilo del reel: motor,
   fps, manos, puntos, `strings N`, modo/instrumento, nota o acorde
-  elegido, `gap` entre índices, eventos (`fingers touch - pinch`,
-  `string anchored manual (Fa#4 piano, len 0.29)`,
+  elegido o `measure (thumbs)`, `gap` entre pulgares, eventos
+  (`thumbs touch - measure`, `measure note Fa#3`,
+  `string anchored (Fa#3 guitarra, len 0.65)`,
   `chord created La m7 x4 piano`, `pluck (Sol5 piano)`,
   `undo chord La m7 (4 strings)`) y la última
   pulsación (cuerda, velocidad y posición 0–1 a lo largo de ella).
@@ -149,18 +168,19 @@ rewrites sin tocar el manifest.
 ## Verificación
 
 En `verificacion/` están las capturas de escritorio y móvil, el test de
-la lógica pura (`test-logica.js`: intersección, crear cuerdas fijas
-por quietud, nota manual vs Auto, instrumento por cuerda, persistencia
-y deshacer, límite de 64, las 36 notas cromáticas con sus frecuencias,
-intervalos de los 15 tipos de acorde, grupo paralelo y deshacer grupo,
-y síntesis de los cinco instrumentos; 33 pruebas) y los scripts de
-navegador con cámara falsa (`verificar-acordes.js` crea Fa#4 manual,
+la lógica pura (`test-logica.js`: intersección, medir con pulgares y
+anclar al abrir con histéresis, nota medida solo al cruzar de nota,
+raíz de acorde medida, quietud de respaldo de 1,2 s, nota manual vs
+Auto, instrumento por cuerda, persistencia y deshacer, límite de 64,
+las 36 notas cromáticas con sus frecuencias, intervalos de los 15
+tipos de acorde, grupo paralelo y deshacer grupo, y síntesis de los
+cinco instrumentos; 38 pruebas) y los scripts de navegador con cámara
+falsa (`verificar-pulgares.js` es la verificación de la v10: stub de
+MediaPipe con manos sintéticas guionizadas —pulgares juntos, midiendo
+con la nota en vivo y anclaje al abrir— en móvil y PC, capturas
+`pulgares-midiendo-*.png`; `verificar-acordes.js` crea Fa#4 manual,
 crea el acorde La m7 de 4 cuerdas, lo rasguea y deshace el grupo;
-`verificar-manual.js` es la verificación de la v7 y
-`verificar-ui.js` la de la interfaz v9: capturas 390×844, 360×740,
-1440×900 y 1024×768 con panel cerrado/abierto y lateral, sin
-desbordes horizontales ni errores, creando una cuerda manual y un
-acorde tras el rediseño).
+`verificar-ui.js` es la de la interfaz v9).
 Crear y pulsar con manos reales no se pudo probar en el entorno de
 desarrollo (sin cámara física): queda pendiente probarlo con una
 cámara de verdad.

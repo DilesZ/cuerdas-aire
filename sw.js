@@ -14,7 +14,7 @@
 // Al cambiar archivos del shell, sube el número de versión de las
 // cachés para limpiar las antiguas en la activación.
 
-const VERSION = 'v9';
+const VERSION = 'v10';
 const CACHE_SHELL = `cuerdas-shell-${VERSION}`;
 const CACHE_CDN = `cuerdas-cdn-${VERSION}`;
 
