@@ -53,10 +53,12 @@ vídeo se procesa en tu dispositivo y no sale de él.
    del acorde, para tocarlas una a una o rasguearlas barriendo.
    Repite sin límite práctico (**64** cuerdas), en cualquier posición
    y orientación.
-4. **Tócalas atravesándolas** con cualquier dedo de cualquier mano,
-   como en el vídeo; en manual, tocándolas o barriéndolas con el dedo
-   en pantalla. Cuanto más rápido el cruce, más fuerte suena, con el
-   instrumento de cada cuerda. Las ancladas **no se borran solas**
+4. **Tócalas pasando por encima** con cualquier dedo de cualquier
+   mano, como en el vídeo; en manual, tocándolas o barriéndolas con el
+   dedo en pantalla. No hace falta cruzarlas del todo ni ir rápido:
+   entrar en su banda acercándote ya la pulsa, con destello y el
+   nombre de la nota. Cuanto más rápido el paso, más fuerte suena,
+   con el instrumento de cada cuerda. Las ancladas **no se borran solas**
    (ya no hay borrado por permanencia) y persisten aunque las manos
    salgan de cuadro.
 5. **«Deshacer»** retira la última creada (el grupo entero si era un

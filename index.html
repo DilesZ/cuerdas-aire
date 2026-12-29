@@ -458,6 +458,38 @@ var CuerdasLogica = (function () {
     return { u: dAntes.u + (dAhora.u - dAntes.u) * t };
   }
 
+  // Paso de una yema sobre una cuerda fija, pensado para manos reales:
+  // no exige intersección exacta entre dos frames (a fps bajos la yema
+  // salta la cuerda sin «tocarla» en el muestreo) ni cruzar del todo
+  // (pasar por encima y quedarse sobre ella también debe sonar).
+  // Dispara si: intersecta, cambia de lado pasando cerca, o ENTRA en
+  // la banda de la cuerda acercándose a ella. Devuelve {u, tipo}.
+  var BANDA_PULSACION = 30; // px alrededor de la cuerda
+  function evaluarPasoYema(antes, ahoraP, a, b, banda) {
+    banda = banda || BANDA_PULSACION;
+    var dAhora = distanciaPuntoSegmento(ahoraP, a, b);
+    if (!antes) return null;
+    var exacto = interseccionSegmentos(antes, ahoraP, a, b);
+    if (exacto && exacto.u > 0.02 && exacto.u < 0.98)
+      return { u: exacto.u, tipo: 'cruce' };
+    var dAntes = distanciaPuntoSegmento(antes, a, b);
+    var ladoAntes = ladoDeSegmento(antes, a, b);
+    var ladoAhora = ladoDeSegmento(ahoraP, a, b);
+    if (ladoAntes !== 0 && ladoAhora !== 0
+        && (ladoAntes > 0) !== (ladoAhora > 0)
+        && Math.min(dAntes.distancia, dAhora.distancia) <= banda * 1.5
+        && dAhora.u > 0.02 && dAhora.u < 0.98) {
+      var t = Math.abs(ladoAntes) / (Math.abs(ladoAntes) + Math.abs(ladoAhora));
+      return { u: dAntes.u + (dAhora.u - dAntes.u) * t, tipo: 'lado' };
+    }
+    // Entrar en la banda acercándose: pasar por encima sin llegar a
+    // cruzar del todo también pulsa (es lo que hace un dedo real).
+    if (dAntes.distancia > banda && dAhora.distancia <= banda
+        && dAhora.u > 0.02 && dAhora.u < 0.98)
+      return { u: dAhora.u, tipo: 'banda' };
+    return null;
+  }
+
   // ---- Crear cuerdas FIJAS donde se crean (como en el reel) ----
   // Gesto «medir con pulgares»: junta las puntas de los dos pulgares,
   // sepáralos midiendo el largo (la nota cambia en vivo con la
@@ -540,9 +572,16 @@ var CuerdasLogica = (function () {
     return suma / nudillos.length;
   }
 
+  var CONTACTO_MS = 250;       // tocar sostenido para empezar otra
+                               // cuerda si ya hay cuerdas (un retoque
+                               // breve al cruzar no debe bloquear el
+                               // toque entrando en «creando»)
+  var CONTACTO_REARMA = 0.75;  // hay que separar los pulgares más que
+                               // esto tras anclar para poder crear otra
   function estadoCreacionInicial() {
     return { fase: 'espera', refA: null, refB: null, quietoDesde: null,
-             aperturaArmada: false, ultimaNotaMedida: null };
+             aperturaArmada: false, ultimaNotaMedida: null,
+             armadoParaCrear: true, contactoDesde: null };
   }
 
   // Máquina de creación de UNA cuerda fija midiendo con los pulgares:
@@ -560,16 +599,31 @@ var CuerdasLogica = (function () {
     var e = { fase: estado.fase, refA: estado.refA, refB: estado.refB,
               quietoDesde: estado.quietoDesde,
               aperturaArmada: !!estado.aperturaArmada,
-              ultimaNotaMedida: estado.ultimaNotaMedida };
+              ultimaNotaMedida: estado.ultimaNotaMedida,
+              armadoParaCrear: estado.armadoParaCrear !== false,
+              contactoDesde: estado.contactoDesde || null };
     var evento = null, progreso = 0, provisional = null;
     var notaMedida = null, cambioNota = false, manosAbiertas = false;
     if (e.fase === 'espera') {
-      if (entrada.gap < CONTACTO_ENTRA) {
-        if (entrada.puedeCrear) {
-          e.fase = 'creando'; e.refA = null; e.refB = null;
-          e.quietoDesde = null; e.aperturaArmada = false;
-          e.ultimaNotaMedida = null; evento = 'start';
-        } else evento = 'full';
+      if (entrada.gap > CONTACTO_REARMA) {
+        e.armadoParaCrear = true; e.contactoDesde = null;
+      } else if (entrada.gap < CONTACTO_ENTRA && e.armadoParaCrear) {
+        // Con cuerdas ya creadas, empezar otra exige tocar sostenido:
+        // juntar los pulgares un instante al pasar sobre una cuerda
+        // no debe entrar en «creando» y bloquear su pulsación.
+        if (e.contactoDesde === null) e.contactoDesde = ahoraMs;
+        var sostenido = !entrada.hayCuerdas
+          || (ahoraMs - e.contactoDesde) >= CONTACTO_MS;
+        if (sostenido) {
+          if (entrada.puedeCrear) {
+            e.fase = 'creando'; e.refA = null; e.refB = null;
+            e.quietoDesde = null; e.aperturaArmada = false;
+            e.ultimaNotaMedida = null; e.contactoDesde = null;
+            evento = 'start';
+          } else evento = 'full';
+        }
+      } else if (entrada.gap >= CONTACTO_ENTRA) {
+        e.contactoDesde = null;
       }
     }
     if (e.fase === 'creando') {
@@ -600,6 +654,7 @@ var CuerdasLogica = (function () {
         if (longitudRel >= LONGITUD_MIN_REL) {
           evento = 'anchored';
           e = estadoCreacionInicial();
+          e.armadoParaCrear = false; // separar antes de crear otra
           return { estado: e, evento: evento, progreso: 1,
                    provisional: provisional, notaMedida: notaMedida,
                    cambioNota: false, aperturaArmada: false,
@@ -620,6 +675,7 @@ var CuerdasLogica = (function () {
         if (progreso >= 1) {
           evento = 'anchored';
           e = estadoCreacionInicial();
+          e.armadoParaCrear = false;
         }
       }
     }
@@ -692,7 +748,7 @@ var CuerdasLogica = (function () {
       esFundamental: !!opciones.esFundamental,
       longitudRel: longitudRel,
       vibracion: { inicio: opciones.ahora || 0, amplitud: 14 },
-      ultimoDisparo: (opciones.ahora || 0) + 500
+      ultimoDisparo: (opciones.ahora || 0) // enfriamiento corto al nacer
     };
   }
   // Grupo de cuerdas paralelas de un acorde: la fundamental queda en la
@@ -833,6 +889,8 @@ var CuerdasLogica = (function () {
     interseccionSegmentos: interseccionSegmentos,
     distanciaPuntoSegmento: distanciaPuntoSegmento,
     cruceConTolerancia: cruceConTolerancia,
+    evaluarPasoYema: evaluarPasoYema,
+    BANDA_PULSACION: BANDA_PULSACION,
     muestrasKarplusStrong: muestrasKarplusStrong,
     MAX_CUERDAS: MAX_CUERDAS
   };
@@ -841,7 +899,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = CuerdasLog
 </script>
 
 <script type="module">
-const { cruceConTolerancia, distanciaPuntoSegmento,
+const { cruceConTolerancia, evaluarPasoYema, BANDA_PULSACION,
+        distanciaPuntoSegmento,
         distanciaNormalizada, proximidadContacto, extensionMano,
         notaPorLongitud,
         estadoCreacionInicial, evaluarCreacion, resolverNota, crearCuerda,
@@ -876,11 +935,9 @@ const CONEXIONES = [
   [5,9],[9,10],[10,11],[11,12], [9,13],[13,14],[14,15],[15,16],
   [13,17],[17,18],[18,19],[19,20], [0,17]
 ];
-const COOLDOWN_MS = 140;
-// Umbral bajo a propósito: las cuerdas están fijas en pantalla y basta
-// atravesarlas con una yema a velocidad modesta para pulsarlas.
-const VELOCIDAD_MIN = 0.05; // diagonales de pantalla por segundo
-const TOLERANCIA_CRUCE = 30; // px de cercanía a la cuerda al cambiar de lado
+const COOLDOWN_MS = 140; // por cuerda, también al nacer (antes 640 ms)
+// Sin umbral de velocidad: pasar por encima despacio también suena.
+// La banda de pulsación (px) vive en la lógica pura: BANDA_PULSACION.
 
 // ---------- DOM ----------
 const $ = (id) => document.getElementById(id);
@@ -896,7 +953,9 @@ const errorInicio = $('error-inicio'), errorTitulo = $('error-titulo'), errorTex
 // ---------- Estado ----------
 let stream = null, landmarker = null, corriendo = false;
 let audioCtx = null, master = null; const buffersCache = new Map();
-let yemasPrevias = null;       // [[{x,y}×5] por mano detectada] en píxeles CSS
+let pistasYemas = [];          // seguimiento de yemas por cercanía:
+                               // sobrevive a que MediaPipe pierda una
+                               // mano un frame o cambie el orden
 let tiempoPrevio = 0;
 // Cuerdas FIJAS en pantalla, ancladas donde David las creó: no siguen a
 // las manos y persisten aunque salgan de cuadro. Cada una:
@@ -924,6 +983,7 @@ let destelloAnclaje = null;    // {x,y,nota,inicio}
 let ultimoEvento = 'strings 0';
 let fpsSuave = 0, ultimoFrame = 0, ultimoTerminal = 0;
 let ultimaPulsacion = null;   // {cuerda, nota, velocidad, pos}
+let contadorPulsaciones = 0;
 let manosDetectadas = 0;
 let generacion = 0;           // invalida bucles al detener/rearrancar
 // Endurecimiento de la detección (fallo real en Android: el delegate GPU
@@ -1112,7 +1172,7 @@ async function arrancar() {
     estadoCarga.classList.remove('visible');
     requestAnimationFrame(medirPanel);
     corriendo = true;
-    yemasPrevias = null; ultimoFrame = performance.now();
+    pistasYemas = []; ultimoFrame = performance.now();
     inicioEscenario = performance.now(); ultimaDeteccion = 0;
     fallosDeteccion = 0; ultimoTimestamp = 0;
     ajustarLienzo();
@@ -1249,7 +1309,7 @@ function detenerTodo() {
   aviso.classList.remove('visible');
   pista.classList.remove('visible');
   notaActual.classList.remove('suena');
-  yemasPrevias = null; cuerdasFijas = []; manosDetectadas = 0;
+  pistasYemas = []; cuerdasFijas = []; manosDetectadas = 0;
   creacion = estadoCreacionInicial(); provisional = null;
   progresoAnclaje = 0; pulgaresSuaves = null; gapPulgares = null;
   provisionalManual = null; puntero = null; manosPerdidasDesde = null;
@@ -1397,11 +1457,13 @@ function procesarYDibujar(manosCrudas, ahora) {
     }
   }
 
-  // Tocar atravesando funciona con una o dos manos, salvo mientras se
-  // está creando (separar los pulgares cruzaría cuerdas sin querer).
-  // Ya NO hay borrado por permanencia: era la causa de que las cuerdas
-  // «se soltaran» al quedarse una yema sobre ellas tras tocarlas.
-  if (manos.length >= 1 && creacion.fase !== 'creando' && !puntero) {
+  // Tocar atravesando funciona con una o dos manos. Solo se bloquea
+  // mientras se está midiendo de verdad (provisional ya larga):
+  // juntar los pulgares un instante al cruzar sobre una cuerda no debe
+  // silenciarla. Ya NO hay borrado por permanencia.
+  const midiendoDeVerdad = creacion.fase === 'creando' && provisional
+    && provisional.longitudRel >= 0.12 && manos.length === 2;
+  if (manos.length >= 1 && !midiendoDeVerdad && !puntero) {
     detectarPulsaciones(manos, ahora, diagonal);
   }
 
@@ -1413,8 +1475,6 @@ function procesarYDibujar(manosCrudas, ahora) {
   actualizarPista(manos.length);
   manos.forEach(dibujarMano);
 
-  yemasPrevias = manos.length
-    ? manos.map((mano) => YEMAS.map((yema) => mano[yema])) : null;
   tiempoPrevio = ahora;
   actualizarBotonesCuerdas();
 }
@@ -1441,6 +1501,7 @@ function actualizarCreacion(manos, ahora, diagonal) {
     a: pulgaresSuaves[0], b: pulgaresSuaves[1],
     diagonal,
     puedeCrear: cuerdasFijas.length + cuerdasPorCrear() <= MAX_CUERDAS,
+    hayCuerdas: cuerdasFijas.length > 0,
     extensionA: extensionMano(manos[0]),
     extensionB: extensionMano(manos[1])
   }, ahora);
@@ -1525,6 +1586,8 @@ function actualizarBotonesCuerdas() {
   escenario.dataset.ultimoInstrumento = ultima ? ultima.instrumento : '';
   escenario.dataset.ultimoAcorde = ultima && ultima.acorde ? ultima.acorde : '';
   escenario.dataset.faseCreacion = creacion.fase;
+  escenario.dataset.ultimoPluck = ultimaPulsacion
+    ? `${NOTAS[ultimaPulsacion.nota].nombre} #${contadorPulsaciones}` : '';
   const provActual = provisional || provisionalManual;
   escenario.dataset.notaMedida = provActual
     && provActual.notaMedida !== undefined && provActual.notaMedida !== null
@@ -1559,35 +1622,67 @@ function pulsarCuerda(c, volumen, pos, velocidad, ahora) {
   cuerda.vibracion = { inicio: ahora, amplitud: 10 + volumen * 22 };
   cuerda.ultimoDisparo = ahora;
   ultimaPulsacion = { cuerda: c, nota: cuerda.nota, velocidad, pos };
+  contadorPulsaciones++;
   ultimoEvento = `pluck (${NOTAS[cuerda.nota].nombre} ${cuerda.instrumento})`;
   haTocado = true;
   mostrarNota(cuerda.nota);
 }
 
-// Tocar: cualquier yema que atraviese una cuerda FIJA la pulsa.
+// Tocar: cualquier yema que pase por encima de una cuerda FIJA la
+// pulsa. Las yemas se siguen por cercanía (no por mano ni orden):
+// MediaPipe pierde una mano un frame, cambia el orden al cruzarse las
+// manos y en CPU el frame puede tardar >250 ms; nada de eso debe
+// silenciar la cuerda. Sin umbral de velocidad: despacio también
+// suena, con suelo de volumen audible. Cada pista debe salir de la
+// banda para poder volver a pulsar la misma cuerda (sin ametrallar
+// quedándose encima).
 function detectarPulsaciones(manos, ahora, diagonal) {
-  const dt = (ahora - tiempoPrevio) / 1000;
-  if (!yemasPrevias || yemasPrevias.length !== manos.length
-      || dt <= 0 || dt > 0.25) return;
+  const dt = Math.max(0.016, (ahora - tiempoPrevio) / 1000);
+  const yemas = [];
+  manos.forEach((mano) => YEMAS.forEach((yema) => yemas.push(mano[yema])));
+  // Emparejar cada yema con su pista anterior más cercana.
+  const usadas = new Set();
+  const pistas = yemas.map((punto) => {
+    let mejor = null, mejorDist = 150; // px: salto máximo entre frames
+    for (const pista of pistasYemas) {
+      if (usadas.has(pista) || ahora - pista.ultimo > 1500) continue;
+      const d = Math.hypot(punto.x - pista.x, punto.y - pista.y);
+      if (d < mejorDist) { mejorDist = d; mejor = pista; }
+    }
+    if (mejor) {
+      usadas.add(mejor);
+      const antes = { x: mejor.x, y: mejor.y };
+      mejor.x = punto.x; mejor.y = punto.y; mejor.ultimo = ahora;
+      return { pista: mejor, antes, ahoraP: punto };
+    }
+    const pista = { x: punto.x, y: punto.y, ultimo: ahora, enBanda: new Map() };
+    return { pista, antes: null, ahoraP: punto };
+  });
+  pistasYemas = pistas.map((p) => p.pista);
+
   for (let c = 0; c < cuerdasFijas.length; c++) {
     const cuerda = cuerdasFijas[c];
-    if (ahora - cuerda.ultimoDisparo < COOLDOWN_MS) continue;
     let disparada = false;
-    for (let m = 0; m < manos.length && !disparada; m++) {
-      for (let d = 0; d < 5; d++) {
-        const antes = yemasPrevias[m][d];
-        const ahoraP = manos[m][YEMAS[d]];
-        const recorrido = Math.hypot(ahoraP.x - antes.x, ahoraP.y - antes.y);
-        const velocidad = (recorrido / diagonal) / dt; // diagonales/s
-        if (velocidad < VELOCIDAD_MIN) continue;
-        const cruce = cruceConTolerancia(antes, ahoraP, cuerda.a, cuerda.b,
-                                         TOLERANCIA_CRUCE);
-        if (!cruce || cruce.u < 0.03 || cruce.u > 0.97) continue;
-        const volumen = Math.min(1, 0.3 + velocidad * 0.8);
-        pulsarCuerda(c, volumen, cruce.u, velocidad, ahora);
-        disparada = true;
-        break;
+    for (const { pista, antes, ahoraP } of pistas) {
+      const d = distanciaPuntoSegmento(ahoraP, cuerda.a, cuerda.b);
+      const dentro = d.distancia <= BANDA_PULSACION && d.u > 0.02 && d.u < 0.98;
+      if (!dentro && d.distancia > BANDA_PULSACION + 14)
+        pista.enBanda.set(cuerda, false); // salió: puede volver a pulsar
+      if (disparada || !antes) {
+        if (!antes && dentro) pista.enBanda.set(cuerda, true);
+        continue;
       }
+      if (ahora - cuerda.ultimoDisparo < COOLDOWN_MS) continue;
+      if (pista.enBanda.get(cuerda)) continue; // ya estaba encima
+      const paso = evaluarPasoYema(antes, ahoraP, cuerda.a, cuerda.b,
+                                   BANDA_PULSACION);
+      if (!paso) continue;
+      const recorrido = Math.hypot(ahoraP.x - antes.x, ahoraP.y - antes.y);
+      const velocidad = Math.min(2, (recorrido / diagonal) / dt);
+      const volumen = Math.min(1, 0.38 + velocidad * 0.55);
+      pulsarCuerda(c, volumen, paso.u, velocidad, ahora);
+      pista.enBanda.set(cuerda, true);
+      disparada = true;
     }
   }
 }
@@ -2037,9 +2132,9 @@ lienzo.addEventListener('pointermove', (e) => {
       punto.y - puntero.previo.y) / diagonal) / dt;
     cuerdasFijas.forEach((cuerda, c) => {
       if (ahora - cuerda.ultimoDisparo < COOLDOWN_MS) return;
-      const cruce = cruceConTolerancia(puntero.previo, punto,
-                                       cuerda.a, cuerda.b, TOLERANCIA_CRUCE);
-      if (cruce && cruce.u > 0.03 && cruce.u < 0.97) {
+      const cruce = evaluarPasoYema(puntero.previo, punto,
+                                    cuerda.a, cuerda.b, BANDA_PULSACION);
+      if (cruce) {
         pulsarCuerda(c, Math.min(1, 0.35 + velocidad * 0.7),
                      cruce.u, velocidad, ahora);
       }
