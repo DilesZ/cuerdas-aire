@@ -177,6 +177,37 @@
     background:rgba(255,255,255,.92); color:#141830; font-weight:800; font-size:.8rem; padding:2px 0}
   .tecla.sostenido{background:#141830; color:#fff}
   .tecla.activo{background:linear-gradient(180deg,#7dd7ff,#a8ffc9); color:#08101f; border-color:transparent}
+  /* Escenas guardadas (localStorage de este dispositivo) */
+  .fila-guardar{display:flex; gap:6px}
+  #nombre-escena{
+    flex:1 1 auto; min-width:0; min-height:44px; border-radius:12px;
+    border:1px solid rgba(255,255,255,.3); background:rgba(255,255,255,.08);
+    color:#fff; padding:8px 12px; font:inherit; font-weight:600;
+  }
+  #nombre-escena::placeholder{color:var(--suave)}
+  .btn-escena{
+    min-height:44px; border:1px solid rgba(255,255,255,.28); color:#fff;
+    background:rgba(255,255,255,.07); border-radius:12px; padding:8px 12px;
+    font-weight:700; font-size:.86rem; white-space:nowrap;
+  }
+  .btn-escena:disabled{opacity:.38; cursor:default}
+  #btn-guardar-escena{background:linear-gradient(92deg,#7dd7ff,#a8ffc9);
+    color:#08101f; border-color:transparent; flex:0 0 auto}
+  .nota-escenas{color:var(--suave); font-size:.78rem; line-height:1.4; margin-top:7px}
+  #lista-escenas{display:flex; flex-direction:column; gap:6px; margin-top:8px}
+  .escena-item{
+    display:flex; align-items:center; gap:6px; padding:6px;
+    background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.16);
+    border-radius:14px;
+  }
+  .escena-info{flex:1 1 auto; min-width:0; padding-left:6px}
+  .escena-nombre{font-weight:800; font-size:.9rem; white-space:nowrap;
+    overflow:hidden; text-overflow:ellipsis}
+  .escena-meta{color:var(--suave); font-size:.74rem; white-space:nowrap;
+    overflow:hidden; text-overflow:ellipsis}
+  .escena-item .btn-escena{min-width:40px; padding:8px 7px}
+  .escena-cargar{background:linear-gradient(92deg,rgba(125,215,255,.4),rgba(168,255,201,.35))}
+  .sin-escenas{color:var(--suave); font-size:.84rem; padding:4px 2px}
   #aviso{
     position:absolute; top:calc(58px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%);
     padding:8px 16px; border-radius:999px; white-space:nowrap; max-width:94vw;
@@ -294,7 +325,7 @@
       <div class="paso"><span class="num">2</span><b>Mide con los pulgares y abre</b>
         <p>Junta las puntas de los pulgares y sepáralos: la nota cambia en vivo con el largo (larga grave, corta aguda, todas las cromáticas de Do3 a Si5). Cuando oigas la que quieres, abre las manos y la cuerda queda fija con esa nota. Manual: arrastra el dedo y suelta. Sin límite práctico (64).</p></div>
       <div class="paso"><span class="num">3</span><b>Atraviésalas</b>
-        <p>Toca las cuerdas fijas atravesándolas con cualquier dedo, como en el vídeo; en manual también con un toque. No se borran solas: usa Deshacer o Borrar.</p></div>
+        <p>Toca las cuerdas fijas atravesándolas con cualquier dedo, como en el vídeo; en manual también con un toque. No se borran solas: usa Deshacer o Borrar. Y puedes <b>guardar escenas</b> con nombre para recargarlas cuando quieras.</p></div>
     </div>
 
     <button id="btn-arranque" type="button">Activar cámara y tocar</button><br>
@@ -320,6 +351,7 @@
     <span class="acciones">
       <button id="btn-deshacer" class="icono-barra" type="button" disabled aria-label="Deshacer última cuerda" title="Deshacer">↩</button>
       <button id="btn-borrar" class="icono-barra" type="button" disabled aria-label="Borrar todas las cuerdas" title="Borrar cuerdas">🗑</button>
+      <button id="btn-guardar-escena-barra" class="icono-barra" type="button" disabled aria-label="Guardar escena" title="Guardar escena">💾</button>
       <button id="btn-detener" class="icono-barra" type="button" aria-label="Detener cámara" title="Detener cámara">⏻</button>
     </span>
   </div>
@@ -355,6 +387,20 @@
       <div class="seccion" id="fila-acordes" style="display:none">
         <span class="etiqueta-panel">Tipo de acorde</span>
         <span id="chips-acordes" class="rejilla"></span></div>
+      <div class="seccion" id="seccion-escenas">
+        <span class="etiqueta-panel">Escenas guardadas</span>
+        <div class="fila-guardar">
+          <input id="nombre-escena" type="text" maxlength="48"
+            placeholder="Nombre de la escena" aria-label="Nombre de la escena">
+          <button id="btn-guardar-escena" class="btn-escena" type="button" disabled>💾 Guardar</button>
+        </div>
+        <div id="lista-escenas" aria-live="polite"></div>
+        <p class="nota-escenas">Se guardan en este dispositivo. Para pasar
+          una escena al móvil o al PC, expórtala como archivo JSON (⬇) e
+          impórtala en el otro.</p>
+        <button id="btn-importar-escena" class="btn-escena" type="button">⬆ Importar escena (JSON)</button>
+        <input id="archivo-escena" type="file" accept=".json,application/json" hidden>
+      </div>
     </div>
   </div>
   <div id="terminal" title="Tocar para expandir la terminal"></div>
@@ -863,7 +909,143 @@ var CuerdasLogica = (function () {
     return salida;
   }
 
+  // ---- Escenas guardadas ----
+  // Una escena es la lista de cuerdas fijas con posiciones RELATIVAS
+  // al escenario (0..1), para que se adapte a móvil/PC y a la rotación.
+  // Formato JSON exportable: {app, version, id, nombre, creada,
+  // cuerdas:[{ax,ay,bx,by,nota,instrumento,grupo,acorde,
+  // esFundamental,origen}]}.
+  function redondearRel(v) { return Math.round(v * 10000) / 10000; }
+  function serializarEscena(cuerdas, ancho, alto, nombre, id, creadaISO) {
+    return {
+      app: 'cuerdas-en-el-aire', version: 1,
+      id: id || null,
+      nombre: String(nombre || 'Escena').trim() || 'Escena',
+      creada: creadaISO || null,
+      cuerdas: (cuerdas || []).map(function (c) {
+        return {
+          ax: redondearRel(c.a.x / ancho), ay: redondearRel(c.a.y / alto),
+          bx: redondearRel(c.b.x / ancho), by: redondearRel(c.b.y / alto),
+          nota: c.nota, instrumento: c.instrumento,
+          grupo: c.grupo || null, acorde: c.acorde || null,
+          esFundamental: !!c.esFundamental, origen: c.origen || 'manos'
+        };
+      })
+    };
+  }
+  function coordValida(v) {
+    return typeof v === 'number' && isFinite(v) && v >= -0.25 && v <= 1.25;
+  }
+  // Valida datos de escena (guardada o importada). Acepta el objeto
+  // directo o envuelto en {escena: {...}}. Devuelve la escena limpia
+  // o null si no es válida.
+  function validarEscena(datos) {
+    if (!datos || typeof datos !== 'object') return null;
+    var e = datos.escena && typeof datos.escena === 'object'
+      ? datos.escena : datos;
+    if (!Array.isArray(e.cuerdas) || e.cuerdas.length === 0
+        || e.cuerdas.length > MAX_CUERDAS) return null;
+    var cuerdas = [];
+    for (var i = 0; i < e.cuerdas.length; i++) {
+      var c = e.cuerdas[i];
+      if (!c || !coordValida(c.ax) || !coordValida(c.ay)
+          || !coordValida(c.bx) || !coordValida(c.by)) return null;
+      if (!Number.isInteger(c.nota) || c.nota < 0 || c.nota > 35)
+        return null;
+      cuerdas.push({
+        ax: c.ax, ay: c.ay, bx: c.bx, by: c.by, nota: c.nota,
+        instrumento: INSTRUMENTOS.indexOf(c.instrumento) >= 0
+          ? c.instrumento : 'guitarra',
+        grupo: typeof c.grupo === 'string' && c.grupo ? c.grupo : null,
+        acorde: typeof c.acorde === 'string' && c.acorde ? c.acorde : null,
+        esFundamental: !!c.esFundamental,
+        origen: c.origen === 'manual' ? 'manual' : 'manos'
+      });
+    }
+    return {
+      app: 'cuerdas-en-el-aire', version: 1,
+      id: typeof e.id === 'string' && e.id ? e.id : null,
+      nombre: (typeof e.nombre === 'string' && e.nombre.trim())
+        ? e.nombre.trim().slice(0, 48) : 'Escena importada',
+      creada: typeof e.creada === 'string' ? e.creada : null,
+      cuerdas: cuerdas
+    };
+  }
+  // Reconstruye las cuerdas fijas de una escena al tamaño actual.
+  // Los grupos de acorde se remapean con un prefijo nuevo para que
+  // Deshacer no mezcle el grupo cargado con uno creado después.
+  function deserializarEscena(escena, ancho, alto, ahora, prefijoGrupo) {
+    var diagonal = Math.hypot(ancho, alto) || 1;
+    var grupos = {};
+    return escena.cuerdas.map(function (c) {
+      var grupo = null;
+      if (c.grupo) {
+        if (!grupos[c.grupo])
+          grupos[c.grupo] = (prefijoGrupo || 'escena-') + c.grupo;
+        grupo = grupos[c.grupo];
+      }
+      return crearCuerda({
+        a: { x: c.ax * ancho, y: c.ay * alto },
+        b: { x: c.bx * ancho, y: c.by * alto },
+        diagonal: diagonal, notaSeleccionada: c.nota,
+        instrumento: c.instrumento, origen: c.origen,
+        ahora: ahora || 0, grupo: grupo, acorde: c.acorde,
+        esFundamental: c.esFundamental
+      });
+    });
+  }
+  function claveNombre(nombre) {
+    return String(nombre || '').trim().toLowerCase();
+  }
+  // «Escena N» libre más bajo (1, 2, 3…) entre las guardadas.
+  function nombreEscenaPorDefecto(escenas) {
+    var usados = {};
+    (escenas || []).forEach(function (e) { usados[claveNombre(e.nombre)] = true; });
+    var n = 1;
+    while (usados['escena ' + n]) n++;
+    return 'Escena ' + n;
+  }
+  function buscarEscena(escenas, id) {
+    for (var i = 0; i < (escenas || []).length; i++)
+      if (escenas[i].id === id) return escenas[i];
+    return null;
+  }
+  // Inserta o sustituye por id (o por nombre, si se sobrescribe) y
+  // devuelve lista nueva con la escena guardada primero. No muta.
+  function guardarEnLista(escenas, escena) {
+    var resto = (escenas || []).filter(function (e) {
+      return e.id !== escena.id
+        && claveNombre(e.nombre) !== claveNombre(escena.nombre);
+    });
+    return [escena].concat(resto);
+  }
+  function eliminarDeLista(escenas, id) {
+    return (escenas || []).filter(function (e) { return e.id !== id; });
+  }
+  // Renombra si el nombre nuevo no choca con otra escena. Devuelve
+  // lista nueva o null si no se puede.
+  function renombrarEnLista(escenas, id, nuevoNombre) {
+    var limpio = String(nuevoNombre || '').trim().slice(0, 48);
+    if (!limpio) return null;
+    var choca = (escenas || []).some(function (e) {
+      return e.id !== id && claveNombre(e.nombre) === claveNombre(limpio);
+    });
+    if (choca || !buscarEscena(escenas, id)) return null;
+    return escenas.map(function (e) {
+      return e.id === id
+        ? Object.assign({}, e, { nombre: limpio }) : e;
+    });
+  }
+
   return {
+    serializarEscena: serializarEscena,
+    validarEscena: validarEscena,
+    deserializarEscena: deserializarEscena,
+    nombreEscenaPorDefecto: nombreEscenaPorDefecto,
+    buscarEscena: buscarEscena,
+    guardarEnLista: guardarEnLista,
+    eliminarDeLista: eliminarDeLista,
+    renombrarEnLista: renombrarEnLista,
     distanciaNormalizada: distanciaNormalizada,
     proximidadContacto: proximidadContacto,
     extensionMano: extensionMano,
@@ -899,7 +1081,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = CuerdasLog
 </script>
 
 <script type="module">
-const { cruceConTolerancia, evaluarPasoYema, BANDA_PULSACION,
+const { serializarEscena, validarEscena, deserializarEscena,
+        nombreEscenaPorDefecto, buscarEscena, guardarEnLista,
+        eliminarDeLista, renombrarEnLista,
+        cruceConTolerancia, evaluarPasoYema, BANDA_PULSACION,
         distanciaPuntoSegmento,
         distanciaNormalizada, proximidadContacto, extensionMano,
         notaPorLongitud,
@@ -949,6 +1134,12 @@ const btnArranque = $('btn-arranque'), btnDetener = $('btn-detener'), btnBorrar 
 const pista = $('pista'), notaActual = $('nota-actual');
 const btnSonido = $('btn-sonido'), sonidoEstado = $('sonido-estado');
 const errorInicio = $('error-inicio'), errorTitulo = $('error-titulo'), errorTexto = $('error-texto');
+const btnGuardarEscenaBarra = $('btn-guardar-escena-barra');
+const btnGuardarEscena = $('btn-guardar-escena');
+const inputNombreEscena = $('nombre-escena');
+const listaEscenasEl = $('lista-escenas');
+const btnImportarEscena = $('btn-importar-escena');
+const archivoEscena = $('archivo-escena');
 
 // ---------- Estado ----------
 let stream = null, landmarker = null, corriendo = false;
@@ -994,6 +1185,10 @@ let visionMod = null, filesetVision = null, delegateActual = null;
 let recreando = false, fallosDeteccion = 0, ultimoTimestamp = 0;
 let inicioEscenario = 0, ultimaDeteccion = 0;
 let haTocado = false;      // primera pulsación: acorta la pista
+// Escenas guardadas en localStorage de este dispositivo.
+const CLAVE_ESCENAS = 'cuerdas-escenas-v1';
+let escenasGuardadas = cargarEscenasLocales();
+let contadorCargasEscena = 0;
 
 // ---------- Audio ----------
 function prepararAudio() {
@@ -1580,6 +1775,11 @@ function actualizarPista(numManos) {
 function actualizarBotonesCuerdas() {
   btnBorrar.disabled = cuerdasFijas.length === 0;
   btnDeshacer.disabled = cuerdasFijas.length === 0;
+  btnGuardarEscena.disabled = cuerdasFijas.length === 0;
+  btnGuardarEscenaBarra.disabled = cuerdasFijas.length === 0;
+  if (!inputNombreEscena.value)
+    inputNombreEscena.placeholder = nombreEscenaPorDefecto(escenasGuardadas);
+  escenario.dataset.escenas = String(escenasGuardadas.length);
   escenario.dataset.strings = String(cuerdasFijas.length);
   const ultima = cuerdasFijas[cuerdasFijas.length - 1];
   escenario.dataset.ultimaNota = ultima ? NOTAS[ultima.nota].nombre : '';
@@ -1613,6 +1813,226 @@ function deshacer() {
     : `undo (${NOTAS[r.quitada.nota].nombre} ${r.quitada.instrumento})`;
   actualizarBotonesCuerdas();
 }
+
+// ---------- Escenas guardadas (localStorage) ----------
+function cargarEscenasLocales() {
+  try {
+    const crudo = localStorage.getItem(CLAVE_ESCENAS);
+    const datos = crudo ? JSON.parse(crudo) : [];
+    if (!Array.isArray(datos)) return [];
+    return datos.map(validarEscena).filter((e) => e && e.id);
+  } catch (_) { return []; }
+}
+function persistirEscenas() {
+  try {
+    localStorage.setItem(CLAVE_ESCENAS, JSON.stringify(escenasGuardadas));
+    return true;
+  } catch (_) { return false; }
+}
+function fechaEscena(iso) {
+  const f = iso ? new Date(iso) : null;
+  if (!f || isNaN(f)) return 'sin fecha';
+  return f.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })
+    + ' ' + f.toLocaleTimeString('es-ES',
+      { hour: '2-digit', minute: '2-digit' });
+}
+function construirListaEscenas() {
+  listaEscenasEl.innerHTML = '';
+  if (!escenasGuardadas.length) {
+    const vacio = document.createElement('div');
+    vacio.className = 'sin-escenas';
+    vacio.textContent = 'Aún no hay escenas guardadas.';
+    listaEscenasEl.appendChild(vacio);
+  }
+  for (const escena of escenasGuardadas) {
+    const item = document.createElement('div');
+    item.className = 'escena-item';
+    item.dataset.escenaId = escena.id;
+    const info = document.createElement('div');
+    info.className = 'escena-info';
+    const nombre = document.createElement('div');
+    nombre.className = 'escena-nombre';
+    nombre.textContent = escena.nombre;
+    nombre.title = escena.nombre;
+    const meta = document.createElement('div');
+    meta.className = 'escena-meta';
+    meta.textContent = `${escena.cuerdas.length} cuerda${escena.cuerdas.length === 1 ? '' : 's'} · ${fechaEscena(escena.creada)}`;
+    info.append(nombre, meta);
+    const boton = (texto, clase, titulo, accion) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'btn-escena ' + clase;
+      b.textContent = texto; b.title = titulo;
+      b.setAttribute('aria-label', `${titulo}: ${escena.nombre}`);
+      b.addEventListener('click', accion);
+      return b;
+    };
+    item.append(info,
+      boton('Cargar', 'escena-cargar', 'Cargar escena',
+        () => cargarEscena(escena.id)),
+      boton('✎', 'escena-renombrar', 'Renombrar escena',
+        () => renombrarEscena(escena.id)),
+      boton('⬇', 'escena-exportar', 'Exportar escena como JSON',
+        () => exportarEscena(escena.id)),
+      boton('🗑', 'escena-borrar', 'Borrar escena',
+        () => borrarEscenaGuardada(escena.id)));
+    listaEscenasEl.appendChild(item);
+  }
+  actualizarBotonesCuerdas();
+  requestAnimationFrame(medirPanel);
+}
+function guardarEscenaActual() {
+  if (!cuerdasFijas.length) return;
+  const nombre = inputNombreEscena.value.trim()
+    || nombreEscenaPorDefecto(escenasGuardadas);
+  const existente = escenasGuardadas.find((e) =>
+    e.nombre.trim().toLowerCase() === nombre.toLowerCase());
+  if (existente && !confirm(
+      `Ya hay una escena llamada «${existente.nombre}». ¿Sobrescribirla?`))
+    return;
+  const escena = serializarEscena(cuerdasFijas, anchoEscenario(),
+    window.innerHeight, nombre,
+    existente ? existente.id
+      : 'e' + Date.now().toString(36)
+        + Math.random().toString(36).slice(2, 7),
+    new Date().toISOString());
+  escenasGuardadas = guardarEnLista(escenasGuardadas, escena);
+  if (!persistirEscenas()) {
+    avisoTemporal = 'No se pudo guardar en este dispositivo (almacenamiento lleno o bloqueado)';
+    avisoTemporalHasta = performance.now() + 4000;
+    ultimoEvento = 'scene save failed';
+    return;
+  }
+  inputNombreEscena.value = '';
+  escenario.dataset.ultimaEscena = escena.nombre;
+  ultimoEvento = `scene saved "${escena.nombre}" (${escena.cuerdas.length} strings)`;
+  avisoTemporal = `Escena «${escena.nombre}» guardada en este dispositivo`;
+  avisoTemporalHasta = performance.now() + 3000;
+  construirListaEscenas();
+}
+function aplicarEscena(escena) {
+  cuerdasFijas = deserializarEscena(escena, anchoEscenario(),
+    window.innerHeight, performance.now(),
+    'escena' + (++contadorCargasEscena) + '-');
+  creacion = estadoCreacionInicial();
+  provisional = null; provisionalManual = null; progresoAnclaje = 0;
+  pistasYemas = []; haTocado = false; ultimaPulsacion = null;
+  escenario.dataset.ultimaEscena = escena.nombre;
+  ultimoEvento = `scene loaded "${escena.nombre}" (${cuerdasFijas.length} strings)`;
+  avisoTemporal = `Escena «${escena.nombre}» cargada: atraviesa las cuerdas para tocarlas`;
+  avisoTemporalHasta = performance.now() + 3500;
+  // Arpegio suave de bienvenida: se oye que han vuelto.
+  try {
+    prepararAudio();
+    cuerdasFijas.slice(0, 16).forEach((cuerda, i) => {
+      setTimeout(() => tocarNota(cuerda.nota, 0.38, cuerda.instrumento),
+                 i * 70);
+    });
+  } catch (_) {}
+  actualizarBotonesCuerdas();
+}
+function cargarEscena(id) {
+  const escena = buscarEscena(escenasGuardadas, id);
+  if (!escena) return;
+  if (cuerdasFijas.length && !confirm(
+      `Cargar «${escena.nombre}» sustituye las ${cuerdasFijas.length} cuerdas actuales. ¿Seguir?`))
+    return;
+  aplicarEscena(escena);
+}
+function borrarEscenaGuardada(id) {
+  const escena = buscarEscena(escenasGuardadas, id);
+  if (!escena) return;
+  if (!confirm(`¿Borrar la escena guardada «${escena.nombre}»?`)) return;
+  escenasGuardadas = eliminarDeLista(escenasGuardadas, id);
+  persistirEscenas();
+  ultimoEvento = `scene deleted "${escena.nombre}"`;
+  construirListaEscenas();
+}
+function renombrarEscena(id) {
+  const escena = buscarEscena(escenasGuardadas, id);
+  if (!escena) return;
+  const nuevo = prompt('Nuevo nombre de la escena:', escena.nombre);
+  if (nuevo === null) return;
+  const lista = renombrarEnLista(escenasGuardadas, id, nuevo);
+  if (!lista) {
+    avisoTemporal = 'Ese nombre está vacío o ya lo usa otra escena';
+    avisoTemporalHasta = performance.now() + 3000;
+    return;
+  }
+  escenasGuardadas = lista;
+  persistirEscenas();
+  ultimoEvento = `scene renamed "${nuevo.trim()}"`;
+  construirListaEscenas();
+}
+function exportarEscena(id) {
+  const escena = buscarEscena(escenasGuardadas, id);
+  if (!escena) return;
+  const blob = new Blob([JSON.stringify(escena, null, 2)],
+    { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'cuerdas-escena-'
+    + escena.nombre.toLowerCase().normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+    + '.json';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  ultimoEvento = `scene exported "${escena.nombre}"`;
+}
+async function importarEscenaArchivo(archivo) {
+  let escena = null;
+  try {
+    escena = validarEscena(JSON.parse(await archivo.text()));
+  } catch (_) { escena = null; }
+  if (!escena) {
+    avisoTemporal = 'Ese archivo no es una escena válida de Cuerdas';
+    avisoTemporalHasta = performance.now() + 4000;
+    ultimoEvento = 'scene import failed';
+    return;
+  }
+  escena.id = 'e' + Date.now().toString(36)
+    + Math.random().toString(36).slice(2, 7);
+  if (!escena.creada) escena.creada = new Date().toISOString();
+  // Si el nombre choca, se importa como copia en vez de sobrescribir.
+  if (escenasGuardadas.some((e) =>
+      e.nombre.trim().toLowerCase() === escena.nombre.toLowerCase())) {
+    let base = escena.nombre + ' (importada)', n = 2, candidato = base;
+    while (escenasGuardadas.some((e) =>
+        e.nombre.trim().toLowerCase() === candidato.toLowerCase()))
+      candidato = base + ' ' + (n++);
+    escena.nombre = candidato;
+  }
+  escenasGuardadas = guardarEnLista(escenasGuardadas, escena);
+  persistirEscenas();
+  construirListaEscenas();
+  ultimoEvento = `scene imported "${escena.nombre}"`;
+  if (!cuerdasFijas.length || confirm(
+      `Escena «${escena.nombre}» importada. ¿Cargarla ahora? Sustituye las cuerdas actuales.`))
+    aplicarEscena(escena);
+}
+btnGuardarEscena.addEventListener('click', guardarEscenaActual);
+inputNombreEscena.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { e.preventDefault(); guardarEscenaActual(); }
+});
+btnGuardarEscenaBarra.addEventListener('click', () => {
+  const panel = $('panel');
+  panel.classList.remove('plegado');
+  $('btn-plegar').textContent = '▾';
+  $('btn-plegar').setAttribute('aria-expanded', 'true');
+  $('seccion-escenas').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  inputNombreEscena.focus();
+  requestAnimationFrame(medirPanel);
+});
+btnImportarEscena.addEventListener('click', () => archivoEscena.click());
+archivoEscena.addEventListener('change', () => {
+  const archivo = archivoEscena.files && archivoEscena.files[0];
+  archivoEscena.value = '';
+  if (archivo) importarEscenaArchivo(archivo);
+});
+construirListaEscenas();
 
 // Pulsar una cuerda concreta (manos o puntero manual).
 function pulsarCuerda(c, volumen, pos, velocidad, ahora) {

@@ -63,6 +63,19 @@ vídeo se procesa en tu dispositivo y no sale de él.
    salgan de cuadro.
 5. **«Deshacer»** retira la última creada (el grupo entero si era un
    acorde) y **«Borrar»** las retira todas.
+6. **Escenas guardadas**: con cuerdas creadas, botón 💾 de la barra
+   superior o sección «Escenas guardadas» del panel (hoja plegable en
+   móvil, lateral en PC). Escribe un nombre —o deja el «Escena 1»,
+   «Escena 2»… por defecto— y pulsa **Guardar**. La lista muestra
+   nombre, nº de cuerdas y fecha, y permite **Cargar** (sustituye las
+   cuerdas actuales, con confirmación), **renombrar** (✎), **exportar**
+   (⬇) y **borrar** (🗑). Las posiciones se guardan relativas a la
+   pantalla (0–1), así una escena creada en el móvil se adapta al PC y
+   a la rotación, conservando nota, instrumento y grupos de acorde.
+   Se guardan en el **localStorage de este dispositivo**, sin cuentas;
+   para pasar una escena entre móvil y PC, expórtala como archivo
+   **JSON** e impórtala en el otro con «Importar escena (JSON)»
+   (al importar se guarda en la lista y se ofrece cargarla).
 
 Si no oyes nada, usa el botón **«🔊 Probar sonido»** de la pantalla
 inicial: toca un arpegio sin cámara y te dice si el audio está activo
@@ -132,6 +145,11 @@ primera apertura sí necesita conexión para descargar MediaPipe.
   octava abajo y redondeado), piano aditivo con decaimiento y campana
   FM inarmónica; reverb por convolución con impulso generado. Sin
   archivos de sonido.
+- **Escenas**: serialización pura en la lógica (`serializarEscena` /
+  `validarEscena` / `deserializarEscena` con posiciones relativas y
+  remapeo de grupos de acorde al cargar), persistencia en
+  `localStorage` (`cuerdas-escenas-v1`) y exportar/importar JSON con
+  validación de notas, instrumentos y coordenadas.
 - **Interfaz**: móvil con barra superior mínima (título, pista en una
   línea, Deshacer/Borrar/Detener como iconos), hoja inferior plegable
   con rejillas sin scroll horizontal y objetivos táctiles ≥40 px, y
@@ -176,13 +194,19 @@ raíz de acorde medida, quietud de respaldo de 1,2 s, nota manual vs
 Auto, instrumento por cuerda, persistencia y deshacer, límite de 64,
 las 36 notas cromáticas con sus frecuencias, intervalos de los 15
 tipos de acorde, grupo paralelo y deshacer grupo, y síntesis de los
-cinco instrumentos; 38 pruebas) y los scripts de navegador con cámara
+cinco instrumentos, serializar/deserializar escenas con posiciones
+relativas y grupo de acorde conservado, validación de importadas,
+nombre por defecto y guardar/renombrar/borrar en lista; 48 pruebas) y los scripts de navegador con cámara
 falsa (`verificar-pulgares.js` es la verificación de la v10: stub de
 MediaPipe con manos sintéticas guionizadas —pulgares juntos, midiendo
 con la nota en vivo y anclaje al abrir— en móvil y PC, capturas
 `pulgares-midiendo-*.png`; `verificar-acordes.js` crea Fa#4 manual,
 crea el acorde La m7 de 4 cuerdas, lo rasguea y deshace el grupo;
-`verificar-ui.js` es la de la interfaz v9).
+`verificar-ui.js` es la de la interfaz v9; `verificar-escenas.js` es
+la de la v12: crea cuerdas manuales y un acorde en móvil, guarda la
+escena con nombre, borra las cuerdas, la carga y comprueba que
+vuelven y suenan al tocarlas, exporta el JSON, importa otra escena,
+la borra de la lista y repite guardar/cargar en PC).
 Crear y pulsar con manos reales no se pudo probar en el entorno de
 desarrollo (sin cámara física): queda pendiente probarlo con una
 cámara de verdad.
