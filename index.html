@@ -528,6 +528,22 @@
     .btn-estilo{min-height:84px}
     .btn-estilo b{font-size:.88rem}
   }
+  /* Aviso: hay texto pero la voz DiffSinger no está descargada */
+  #aviso-voz{position:fixed;inset:0;z-index:15;display:flex;
+    align-items:center;justify-content:center;padding:14px;
+    background:rgba(4,6,18,.62);backdrop-filter:blur(10px) saturate(1.3)}
+  #aviso-voz[hidden]{display:none}
+  .aviso-voz-acciones{display:grid;gap:9px;margin-top:14px}
+  .aviso-voz-acciones button{min-height:52px;border-radius:16px;
+    padding:11px 16px;font:inherit;font-weight:900;font-size:.98rem;
+    cursor:pointer}
+  #btn-aviso-descargar{border:0;color:#fff;
+    background:linear-gradient(92deg,#f472b6,#a78bfa 55%,#22d3ee);
+    box-shadow:0 14px 34px rgba(167,139,250,.42)}
+  #btn-aviso-sin-voz{border:1px solid rgba(255,255,255,.24);
+    background:rgba(255,255,255,.08);color:#fff}
+  #btn-aviso-cancelar{border:0;background:transparent;
+    color:var(--suave);font-weight:800}
   /* ===== v22: producto terminado — sistema visual ===== */
   :root{
     --fondo:#05060f; --tinta:#f5f7ff; --tinta-2:#c3cbec; --tinta-3:#8f9bc4;
@@ -804,7 +820,7 @@
     #panel{left:14px;right:14px}
   }
 
-  /* ---------- Texto cantado v24 ---------- */
+  /* ---------- Texto cantado con DiffSinger (v26) ---------- */
   #texto-canto{width:100%;box-sizing:border-box;resize:vertical;min-height:64px;
     border-radius:14px;border:1px solid var(--borde);
     background:rgba(255,255,255,.06);color:var(--texto);
@@ -815,23 +831,10 @@
     border-radius:12px;border:1px solid var(--borde);
     background:rgba(20,16,48,.92);color:var(--texto);
     padding:8px 10px;font:inherit;font-size:14px}
-  #btn-cantar-texto{width:100%;min-height:48px;margin-top:11px;border:0;
-    border-radius:16px;background:linear-gradient(135deg,#f472b6,#a78bfa);
-    color:#fff;font:inherit;font-weight:700;font-size:16px;cursor:pointer;
-    box-shadow:0 10px 26px rgba(244,114,182,.35)}
-  #btn-cantar-texto:disabled{opacity:.45;cursor:default}
-  #rep-karaoke{min-height:30px;display:flex;align-items:center;
-    justify-content:center;gap:6px;flex-wrap:wrap;padding:2px 6px;
-    font-size:17px;color:var(--tenue);text-align:center}
-  #rep-karaoke b{color:#fff;background:linear-gradient(135deg,#f472b6,#a78bfa);
-    border-radius:9px;padding:1px 8px;font-size:19px}
-  #btn-rep-voz[aria-pressed="true"]{background:rgba(244,114,182,.28);
-    border-color:rgba(244,114,182,.65);color:#fff}
-
   /* ---------- Modo estudio DiffSinger v25 ---------- */
   /* Opcional y perezoso: estudio-diffsinger.js no se carga hasta
-     abrir la sección, y la voz (~450 MB) solo se descarga si se
-     pulsa el botón. Sin descarga, la app es la v24 de siempre. */
+     abrir la sección o crear una melodía con texto, y la voz
+     (~450 MB) solo se descarga si se pulsa el botón. */
   .estudio-aviso{border:1px solid rgba(251,191,36,.45);
     background:rgba(251,191,36,.1);border-radius:14px;padding:10px 12px;
     font-size:.84rem;line-height:1.5;color:var(--tinta-2)}
@@ -924,7 +927,7 @@
       <li>49 instrumentos con coros y batería</li>
       <li>Escenas guardadas</li>
       <li>Melodía de 15 s en MP3</li>
-      <li>Texto cantado con voz real</li>
+      <li>Texto cantado con DiffSinger</li>
     </ul>
 
     <div class="pasos">
@@ -942,8 +945,9 @@
         <span class="paso-icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h18M3 13h18M3 18h18"/><path d="M15 3v7" stroke-dasharray="2.5 2.5"/></svg></span>
         <b>3 · Atraviésalas</b>
         <p>Un cruce, un sonido. Guarda tu escena, escribe un texto
-          para cantarlo con la voz real de tu dispositivo y compone
-          una melodía con su estilo para oírla o bajarla en MP3.</p></div>
+          y compone una melodía con su estilo: si has descargado la
+          voz DiffSinger, la cantará integrada, lista para oír o
+          bajar en MP3.</p></div>
     </div>
 
     <button id="btn-arranque" type="button">
@@ -1039,26 +1043,24 @@
           una melodía de unos 15 segundos solo con las notas e
           instrumentos de las cuerdas que haya en la escena (si hay
           batería, marca el ritmo del estilo; si hay coros, cantan
-          armonías sostenidas con respiraciones). Podrás oírla y
+          armonías sostenidas con respiraciones). Si hay texto en el
+          cuadro de abajo y la voz DiffSinger está descargada, la
+          melodía ya sale con la voz cantándolo. Podrás oírla y
           descargarla en MP3.</p>
       </div>
       <div class="seccion" id="seccion-texto">
-        <span class="etiqueta-panel">Texto cantado <em>voz real en directo</em></span>
+        <span class="etiqueta-panel">Texto cantado <em>solo DiffSinger</em></span>
         <textarea id="texto-canto" maxlength="240" rows="3"
-          aria-label="Texto para cantar"
+          aria-label="Texto para cantar con DiffSinger"
           placeholder="Escribe una frase para cantarla… p. ej. Cuerdas en el aire, suena mi canción"></textarea>
-        <label class="fila-voz">Voz real del dispositivo
-          <select id="voz-real" aria-label="Voz real del dispositivo"></select>
-        </label>
-        <label class="fila-voz">Voz del MP3 (sintetizada por formantes)
-          <select id="voz-formante" aria-label="Voz sintetizada para el MP3"></select>
-        </label>
-        <button id="btn-cantar-texto" type="button">Cantar texto</button>
-        <p class="nota-escenas" id="nota-texto">En directo canta la voz
-          real de tu dispositivo sobre la melodía, frase a frase. Es voz
-          hablada con ritmo, no canto afinado nota a nota, y el navegador
-          no deja grabarla: el MP3 lleva la versión cantada por formantes,
-          sílaba a sílaba sobre las notas.</p>
+        <p class="nota-escenas" id="nota-texto">La única voz que
+          canta el texto es <b>DiffSinger</b> (modo estudio, abajo).
+          Escribe la frase y pulsa <b>Crear melodía</b>: si la voz
+          está descargada en este dispositivo, la melodía ya sale con
+          la voz cantando tu texto, también en el MP3. Si no está
+          descargada, te avisará para descargarla (unos 450 MB) o
+          generar la melodía sin voz. Sin texto, melodía como
+          siempre.</p>
       </div>
       <div class="seccion" id="seccion-estudio">
         <span class="etiqueta-panel">Modo estudio · Voz cantante
@@ -1096,11 +1098,13 @@
                 Borrar voz</button>
             </div>
             <div id="estudio-cantar" hidden>
-              <p class="nota-escenas">Canta el texto del cuadro
+              <p class="nota-escenas">Atajo: canta el texto del cuadro
                 <b>Texto cantado</b> de arriba sobre la melodía de tu
                 escena (si aún no hay melodía, compone una con tus
-                cuerdas; sin cuerdas, una frase de unos 15 s). Generar
-                puede tardar: en el móvil, incluso varios minutos.</p>
+                cuerdas; sin cuerdas, una frase de unos 15 s). El flujo
+                principal es <b>Crear melodía</b>, que ya integra la
+                voz si está descargada. Generar puede tardar: en el
+                móvil, incluso varios minutos.</p>
               <label class="fila-voz">Calidad / velocidad
                 <select id="estudio-calidad"
                   aria-label="Calidad y velocidad de la voz DiffSinger">
@@ -1183,8 +1187,6 @@
     </div>
     <div class="rep-acciones">
       <button id="btn-rep-otra" class="rep-btn" type="button">Otra melodía</button>
-      <button id="btn-rep-voz" class="rep-btn" type="button"
-        aria-pressed="true" hidden>Voz real</button>
       <button id="btn-rep-descargar" class="rep-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10.5M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 19.5h15"/></svg>Descargar MP3</button>
     </div>
   </div>
@@ -1198,6 +1200,23 @@
       <button id="btn-estilo-aleatorio" type="button">Aleatorio
         <small>· sorpréndeme</small></button><br>
       <button id="btn-estilo-cancelar" type="button">Cancelar</button>
+    </div>
+  </div>
+  <div id="aviso-voz" role="dialog" aria-modal="true"
+      aria-labelledby="aviso-voz-titulo" hidden>
+    <div class="estilo-tarjeta">
+      <h2 id="aviso-voz-titulo" tabindex="-1">Falta descargar la voz</h2>
+      <p>Has escrito texto, pero la voz cantante DiffSinger aún no
+        está en este dispositivo. Es una descarga única de unos
+        450 MB (mejor con Wi-Fi). Puedes descargarla ahora o generar
+        esta melodía sin voz; el MP3 también iría sin voz.</p>
+      <div class="aviso-voz-acciones">
+        <button id="btn-aviso-descargar" type="button">
+          Descargar la voz DiffSinger · 450 MB</button>
+        <button id="btn-aviso-sin-voz" type="button">
+          Generar sin voz</button>
+        <button id="btn-aviso-cancelar" type="button">Cancelar</button>
+      </div>
     </div>
   </div>
   <div id="terminal" title="Diagnóstico técnico" aria-hidden="true"></div>
@@ -1682,17 +1701,15 @@ var CuerdasLogica = (function () {
   function esBateria(instrumento) {
     return PIEZAS_BATERIA.indexOf(instrumento) >= 0;
   }
-  // ---- Voz cantada por formantes de verdad (v24) ----
+  // ---- Coros-instrumento por formantes (v24) ----
   // David oyó «notas como si fuera un órgano»: la v23 moldeaba
-  // armónicos estáticos en una tabla, y eso suena a órgano. Ahora la
-  // voz es fuente glotal (pulso con cierre brusco e inclinación
+  // armónicos estáticos en una tabla, y eso suena a órgano. Ahora el
+  // coro es fuente glotal (pulso con cierre brusco e inclinación
   // espectral) excitando un banco de resonadores paso-banda en
-  // paralelo F1..F4 por vocal, con transiciones de formantes entre
-  // consonante y vocal, aspiración, vibrato tardío y desafinación
-  // por voz del conjunto. Es lo que hace que una vocal se reconozca
-  // como vocal y una sílaba como sílaba. Aun así es síntesis: la voz
-  // REAL en directo la pone speechSynthesis (ver la app); esto es
-  // para los coros-instrumento y para que el MP3 lleve la letra.
+  // paralelo F1..F4 por vocal, con aspiración, vibrato tardío y
+  // desafinación por voz del conjunto. Son instrumentos de cuerda
+  // (armonías sostenidas), no la voz que canta el texto: desde la
+  // v26 el texto solo lo canta DiffSinger (modo estudio).
   // Formantes vocálicos [frecuencia, ancho de banda, ganancia]
   // (valores clásicos tipo Peterson-Barney, escalados por voz).
   var FORMANTES_VOCAL = {
@@ -1714,46 +1731,35 @@ var CuerdasLogica = (function () {
     ll: [270, 2290, 3010, 3600], w: [300, 870, 2240, 3200]
   };
   var CONF_VOZ = {
-    'coro-mixto': { vocal: 'a', escala: 1.02, voces: 7, vocesTexto: 7,
+    'coro-mixto': { vocal: 'a', escala: 1.02, voces: 7,
       desafina: 17, vibF: 5.1, vibProf: .006, vibRetardo: .32,
       ataque: .16, caida: .22, respiracion: .1, sub: .16,
       brilloHz: 3200, scoop: 26 },
-    'coro-femenino': { vocal: 'a', escala: 1.17, voces: 6, vocesTexto: 1,
+    'coro-femenino': { vocal: 'a', escala: 1.17, voces: 6,
       desafina: 13, vibF: 5.5, vibProf: .007, vibRetardo: .28,
       ataque: .13, caida: .24, respiracion: .09, sub: 0,
       brilloHz: 3800, scoop: 20 },
-    'coro-masculino': { vocal: 'a', escala: .88, voces: 6, vocesTexto: 1,
+    'coro-masculino': { vocal: 'a', escala: .88, voces: 6,
       desafina: 15, vibF: 4.7, vibProf: .005, vibRetardo: .4,
       ataque: .18, caida: .2, respiracion: .11, sub: .3,
       brilloHz: 2700, scoop: 14 },
-    'coro-ooh': { vocal: 'u', escala: 1.05, voces: 7, vocesTexto: 5,
+    'coro-ooh': { vocal: 'u', escala: 1.05, voces: 7,
       desafina: 11, vibF: 4.6, vibProf: .0045, vibRetardo: .55,
       ataque: .05, caida: .26, respiracion: .22, sub: .1,
       brilloHz: 2400, scoop: 10 },
-    'voz-solista': { vocal: 'a', escala: 1.08, voces: 1, vocesTexto: 1,
+    'voz-solista': { vocal: 'a', escala: 1.08, voces: 1,
       desafina: 0, vibF: 5.8, vibProf: .01, vibRetardo: .2,
       ataque: .09, caida: .26, respiracion: .13, sub: 0,
       brilloHz: 4000, scoop: 46 },
-    'coro-gospel': { vocal: 'a', escala: 1.06, voces: 8, vocesTexto: 8,
+    'coro-gospel': { vocal: 'a', escala: 1.06, voces: 8,
       desafina: 23, vibF: 5.6, vibProf: .008, vibRetardo: .16,
       ataque: .08, caida: .28, respiracion: .15, sub: .14,
       brilloHz: 4200, scoop: 60 },
-    'voces-infantiles': { vocal: 'a', escala: 1.34, voces: 6, vocesTexto: 1,
+    'voces-infantiles': { vocal: 'a', escala: 1.34, voces: 6,
       desafina: 19, vibF: 6.1, vibProf: .0025, vibRetardo: .65,
       ataque: .11, caida: .32, respiracion: .12, sub: 0,
       brilloHz: 4200, scoop: 26 }
   };
-  // Voces elegibles para cantar el texto (versión formantes del MP3;
-  // en directo manda la voz real del dispositivo).
-  var VOCES_TEXTO = [
-    { id: 'coro-femenino', nombre: 'Femenina', icono: '👩' },
-    { id: 'coro-masculino', nombre: 'Masculina', icono: '🧔' },
-    { id: 'voz-solista', nombre: 'Solista', icono: '🎙️' },
-    { id: 'voces-infantiles', nombre: 'Infantil', icono: '🧒' },
-    { id: 'coro-mixto', nombre: 'Coro mixto', icono: '👥' },
-    { id: 'coro-gospel', nombre: 'Coro gospel', icono: '🙌' },
-    { id: 'coro-ooh', nombre: 'Coro ooh', icono: '☁️' }
-  ];
   // Tabla de pulso glotal (tipo LF simplificado): apertura suave,
   // cierre brusco y rebote negativo. El cierre brusco es lo que da
   // armónicos altos que los formantes puedan moldear.
@@ -1776,8 +1782,8 @@ var CuerdasLogica = (function () {
     p: .08, k: .08, b: .06, d: .06, g: .06, m: .1, n: .095,
     'ñ': .1, l: .075, r: .05, rr: .13, y: .07, ll: .07, h: .06, w: .06 };
   var SORDAS = { s: 1, f: 1, j: 1, ch: 1, t: 1, p: 1, k: 1 };
-  // Renderiza una sílaba cantada (o una vocal sostenida de coro si
-  // silaba es {vocal} y opciones.sostenida). Devuelve Float32Array
+  // Renderiza una vocal sostenida de coro-instrumento (silaba es
+  // {vocal} y opciones.sostenida). Devuelve Float32Array
   // mono normalizado a pico 0.92.
   function muestrasSilaba(vozId, frecuencia, sampleRate, duracionSeg,
                           silaba, opciones) {
@@ -1790,8 +1796,7 @@ var CuerdasLogica = (function () {
     var azar = mulberry32(Math.round(frecuencia * 89
       + String(vozId).length * 104729
       + (opciones.semilla || 0) * 7919));
-    var numVoces = opciones.voces
-      || (opciones.sostenida ? conf.voces : conf.vocesTexto);
+    var numVoces = opciones.voces || conf.voces;
     var conjunto = [], vi;
     for (vi = 0; vi < numVoces; vi++) {
       conjunto.push({
@@ -2036,7 +2041,7 @@ var CuerdasLogica = (function () {
     return salida;
   }
 
-  // ---- Silabeo español para cantar el texto ----
+  // ---- Silabeo español (adaptar notas DiffSinger al texto) ----
   // Devuelve sílabas {texto, ataque:[fonemas], glideAntes, vocal,
   // diptongo, coda:[fonemas], acentuada, frase, pausaDespues}.
   // Reglas razonables: diptongos e hiatos, ch/ll/rr, qu/gu mudas,
@@ -2246,88 +2251,6 @@ var CuerdasLogica = (function () {
     if (silabas.length) silabas[silabas.length - 1].final = true;
     return silabas;
   }
-  // Frases para la voz real: trozos por puntuación con su texto.
-  function frasesDeTexto(texto) {
-    var limpio = String(texto || '').trim();
-    if (!limpio) return [];
-    var frases = [], actual = '';
-    limpio.split(/\s+/).forEach(function (palabra) {
-      actual = actual ? actual + ' ' + palabra : palabra;
-      if (/[.!?…;:]$/.test(palabra)
-          || (/,\s*$/.test(palabra) && actual.length > 42)) {
-        frases.push(actual); actual = '';
-      }
-    });
-    if (actual) frases.push(actual);
-    return frases.map(function (f) { return f.trim(); }).filter(Boolean);
-  }
-
-  // ---- Voces reales del dispositivo (speechSynthesis) ----
-  // La API no dice el género: se adivina por nombres conocidos de
-  // Windows/macOS/Android/Chrome. Lo desconocido queda «neutra».
-  var NOMBRES_FEMENINOS = ['helena', 'laura', 'monica', 'mónica',
-    'paulina', 'sabina', 'elvira', 'lucia', 'lucía', 'carmen',
-    'conchita', 'penelope', 'penélope', 'zira', 'samantha', 'karen',
-    'moira', 'fiona', 'veena', 'kyoko', 'yuki', 'mei', 'ting',
-    'female', 'mujer', 'femenina', 'zira', 'aria', 'jenny', 'emma',
-    'isabela', 'camila', 'valentina', 'sofia', 'sofía', 'dalia',
-    'renata', 'marisol', 'esperanza', 'paloma', 'catalina', 'ines',
-    'inés', 'abril', 'vera', 'salome', 'salomé'];
-  var NOMBRES_MASCULINOS = ['pablo', 'jorge', 'diego', 'carlos',
-    'raul', 'raúl', 'enrique', 'miguel', 'alejandro', 'fernando',
-    'david', 'mark', 'alex', 'daniel', 'thomas', 'male', 'hombre',
-    'masculina', 'guy', 'christopher', 'eric', 'roger', 'alvaro',
-    'álvaro', 'gonzalo', 'arnau', 'jordi', 'iker', 'mateo', 'lucas',
-    'andres', 'andrés', 'tomas', 'tomás', 'gerardo', 'oscar', 'óscar'];
-  function clasificarVozReal(nombre, lang) {
-    var n = ' ' + String(nombre || '').toLowerCase() + ' ';
-    var i;
-    for (i = 0; i < NOMBRES_FEMENINOS.length; i++)
-      if (n.indexOf(NOMBRES_FEMENINOS[i]) >= 0) return 'femenina';
-    for (i = 0; i < NOMBRES_MASCULINOS.length; i++)
-      if (n.indexOf(NOMBRES_MASCULINOS[i]) >= 0) return 'masculina';
-    return 'neutra';
-  }
-  function puntosVozReal(voz) {
-    var lang = String(voz.lang || '').toLowerCase().replace('_', '-');
-    var puntos = 0;
-    if (lang === 'es-es') puntos += 100;
-    else if (lang.indexOf('es') === 0) puntos += 80;
-    if (voz.localService) puntos += 6;
-    if (voz.default) puntos += 4;
-    if (/google|microsoft|natural|neural|premium|enhanced/i
-        .test(voz.name || '')) puntos += 8;
-    return puntos;
-  }
-  function ordenarVocesReales(voces) {
-    return (voces || []).slice().sort(function (a, b) {
-      return puntosVozReal(b) - puntosVozReal(a)
-        || String(a.name).localeCompare(String(b.name));
-    });
-  }
-  // preferencia: 'femenina' | 'masculina' | voiceURI/nombre exacto.
-  function elegirVozReal(voces, preferencia) {
-    var ordenadas = ordenarVocesReales(voces);
-    if (!ordenadas.length) return null;
-    if (preferencia && preferencia !== 'femenina'
-        && preferencia !== 'masculina') {
-      var exacta = ordenadas.filter(function (v) {
-        return v.voiceURI === preferencia || v.name === preferencia;
-      })[0];
-      if (exacta) return exacta;
-    }
-    var genero = preferencia === 'masculina' ? 'masculina' : 'femenina';
-    var delGenero = ordenadas.filter(function (v) {
-      return clasificarVozReal(v.name, v.lang) === genero
-        && String(v.lang || '').toLowerCase().indexOf('es') === 0;
-    })[0];
-    if (delGenero) return delGenero;
-    var espanola = ordenadas.filter(function (v) {
-      return String(v.lang || '').toLowerCase().indexOf('es') === 0;
-    })[0];
-    return espanola || ordenadas[0];
-  }
-
   // Nota elegida (-1 = Auto por longitud) o la de la longitud.
   function resolverNota(notaSeleccionada, longitudRel) {
     return (notaSeleccionada >= 0 && notaSeleccionada <= 35)
@@ -2751,8 +2674,7 @@ var CuerdasLogica = (function () {
       id: id || null,
       nombre: String(nombre || 'Escena').trim() || 'Escena',
       creada: creadaISO || null,
-      texto: extra && extra.texto ? String(extra.texto).slice(0, 240) : '',
-      vozTexto: extra && esVoz(extra.vozTexto) ? extra.vozTexto : null,
+      texto: extra && extra.texto ? String(extra.texto).slice(0, 240) : '', 
       cuerdas: (cuerdas || []).map(function (c) {
         return {
           ax: redondearRel(c.a.x / ancho), ay: redondearRel(c.a.y / alto),
@@ -2799,8 +2721,9 @@ var CuerdasLogica = (function () {
       nombre: (typeof e.nombre === 'string' && e.nombre.trim())
         ? e.nombre.trim().slice(0, 48) : 'Escena importada',
       creada: typeof e.creada === 'string' ? e.creada : null,
-      texto: typeof e.texto === 'string' ? e.texto.slice(0, 240) : '',
-      vozTexto: esVoz(e.vozTexto) ? e.vozTexto : null,
+      // Escenas antiguas pueden traer vozTexto (voz del dispositivo
+      // o formantes): se ignora, el texto solo lo canta DiffSinger.
+      texto: typeof e.texto === 'string' ? e.texto.slice(0, 240) : '', 
       cuerdas: cuerdas
     };
   }
@@ -2870,163 +2793,6 @@ var CuerdasLogica = (function () {
     });
   }
 
-
-  // ---- Texto cantado sobre la melodía (v24) ----
-  // Reparte las sílabas del texto entre las notas de la línea
-  // melódica: si sobran sílabas se subdividen huecos, si faltan se
-  // repite la frase y la última nota sostiene la sílaba final. Los
-  // eventos llevan rol 'canto' y la sílaba para el karaoke; en
-  // directo los canta la voz real del dispositivo (la app los
-  // silencia y habla las frases) y en el MP3 suenan por formantes.
-  function asignarTextoAMelodia(melodia, texto, vozId) {
-    var silabas = silabearTexto(texto);
-    if (!melodia || !silabas.length) return melodia;
-    var voz = esVoz(vozId) ? vozId : 'coro-femenino';
-    var anclas = melodia.eventos.filter(function (e) {
-      return e.rol === 'melodia'; });
-    if (anclas.length < 4) {
-      anclas = melodia.eventos.filter(function (e) {
-        return e.rol === 'coro' || e.rol === 'bajo'; });
-    }
-    if (!anclas.length) {
-      // Solo batería o nada: línea sencilla en Do mayor.
-      anclas = [12, 16, 19, 24, 21, 19, 16, 12].map(function (nota, i) {
-        return { t: i * (melodia.duracion / 8), dur: melodia.duracion / 8,
-                 nota: nota, cuerda: -1 };
-      });
-    }
-    anclas = anclas.slice().sort(function (a, b) { return a.t - b.t; });
-    // Huecos: anclas y, si el texto es largo, puntos medios.
-    var huecos = anclas.map(function (a) {
-      return { t: a.t, nota: a.nota, cuerda: a.cuerda }; });
-    if (silabas.length > huecos.length) {
-      var medios = [];
-      for (var i = 0; i < anclas.length - 1; i++) {
-        var hueco = anclas[i + 1].t - anclas[i].t;
-        if (hueco >= .34)
-          medios.push({ t: anclas[i].t + hueco / 2,
-            nota: anclas[i + 1].nota, cuerda: anclas[i + 1].cuerda });
-      }
-      huecos = huecos.concat(medios).sort(function (a, b) {
-        return a.t - b.t; });
-    }
-    var eventos = melodia.eventos.map(function (e) {
-      var copia = Object.assign({}, e);
-      if (copia.rol === 'coro') copia.volumen *= .55;
-      else if (copia.rol !== 'bateria') copia.volumen *= .85;
-      return copia;
-    });
-    huecos.forEach(function (hueco, idx) {
-      var esUltimo = idx === huecos.length - 1;
-      var silaba = esUltimo
-        ? silabas[silabas.length - 1]
-        : silabas[idx % silabas.length];
-      var siguiente = esUltimo ? melodia.duracion : huecos[idx + 1].t;
-      var dur = Math.max(.22, Math.min(siguiente - hueco.t - .03,
-        esUltimo ? siguiente - hueco.t : 1.15));
-      eventos.push({
-        t: hueco.t, dur: dur,
-        nota: notaVocal(voz, hueco.nota),
-        instrumento: voz, cuerda: hueco.cuerda,
-        volumen: .82, rol: 'canto',
-        silaba: silaba.texto, frase: silaba.frase,
-        fonemas: { ataque: silaba.ataque, glideAntes: silaba.glideAntes,
-          vocal: silaba.vocal, diptongo: silaba.diptongo,
-          coda: silaba.coda, acentuada: silaba.acentuada,
-          final: esUltimo }
-      });
-    });
-    eventos.sort(function (a, b) { return a.t - b.t; });
-    return Object.assign({}, melodia, {
-      eventos: eventos, texto: String(texto).trim(), vozTexto: voz,
-      silabas: silabas.length,
-      frases: frasesDeTexto(texto)
-    });
-  }
-  // Canta el texto solo: línea sencilla derivada de las cuerdas de
-  // la escena (o escala por defecto si no hay), con acompañamiento
-  // suave de los instrumentos si los hay.
-  function generarCantoTexto(texto, vozId, cuerdas, semilla) {
-    var silabas = silabearTexto(texto);
-    if (!silabas.length) return null;
-    var voz = esVoz(vozId) ? vozId : 'coro-femenino';
-    var rnd = mulberry32((semilla >>> 0) || 7);
-    var melodicas = (cuerdas || []).filter(function (c) {
-      return !esBateria(c.instrumento) && !esVoz(c.instrumento); });
-    var notasPool = [];
-    melodicas.forEach(function (c) {
-      if (notasPool.indexOf(c.nota) < 0) notasPool.push(c.nota); });
-    notasPool.sort(function (a, b) { return a - b; });
-    var fundamental = (cuerdas || []).filter(function (c) {
-      return c.esFundamental; })[0];
-    if (notasPool.length < 3) notasPool = [12, 14, 16, 19, 21, 24];
-    var notaFinal = fundamental ? fundamental.nota : notasPool[0];
-    var eventos = [], t = .15;
-    var pos = Math.floor(notasPool.length / 2);
-    var pasoBase = .46;
-    silabas.forEach(function (silaba, idx) {
-      var esUltima = idx === silabas.length - 1;
-      var durSilaba = esUltima ? 1.25
-        : pasoBase * (silaba.acentuada ? 1.22 : 1)
-          * (silaba.pausaDespues ? 1.25 : 1);
-      if (!esUltima) {
-        var paso = [-2, -1, -1, 0, 1, 1, 2][Math.floor(rnd() * 7)];
-        if (silaba.pausaDespues) paso = -1;
-        pos = Math.max(0, Math.min(notasPool.length - 1, pos + paso));
-      }
-      var nota = esUltima ? notaFinal : notasPool[pos];
-      eventos.push({
-        t: t, dur: durSilaba, nota: notaVocal(voz, nota),
-        instrumento: voz, cuerda: -1, volumen: .82, rol: 'canto',
-        silaba: silaba.texto, frase: silaba.frase,
-        fonemas: { ataque: silaba.ataque, glideAntes: silaba.glideAntes,
-          vocal: silaba.vocal, diptongo: silaba.diptongo,
-          coda: silaba.coda, acentuada: silaba.acentuada,
-          final: esUltima }
-      });
-      t += durSilaba + (silaba.pausaDespues || 0);
-    });
-    var duracion = t + .35;
-    // Acompañamiento suave con los instrumentos de la escena:
-    // bajo al empezar cada frase y arpegio discreto entre sílabas.
-    if (melodicas.length) {
-      var ordenadas = melodicas.slice().sort(function (a, b) {
-        return a.nota - b.nota; });
-      var bajo = ordenadas[0];
-      var frasesVistas = {};
-      eventos.slice().forEach(function (e) {
-        if (!frasesVistas[e.frase]) {
-          frasesVistas[e.frase] = true;
-          eventos.push({ t: e.t, dur: 1.6, nota: bajo.nota,
-            instrumento: bajo.instrumento,
-            cuerda: (cuerdas || []).indexOf(bajo),
-            volumen: .5, rol: 'bajo' });
-        }
-      });
-      var medias = ordenadas.slice(1);
-      if (medias.length) {
-        var pasoArp = .46;
-        for (var ta = .15, ia = 0; ta < duracion - .8; ta += pasoArp, ia++) {
-          var cArp = medias[ia % medias.length];
-          eventos.push({ t: ta, dur: .5, nota: cArp.nota,
-            instrumento: cArp.instrumento,
-            cuerda: (cuerdas || []).indexOf(cArp),
-            volumen: .22, rol: 'arpegio' });
-        }
-      }
-      eventos.sort(function (a, b) { return a.t - b.t; });
-    }
-    return {
-      semilla: semilla >>> 0, tempo: 92,
-      compases: Math.max(1, Math.round(duracion / 2.6)),
-      duracion: duracion, eventos: eventos,
-      bateria: 0, voces: 1, estilo: 'canto',
-      estiloNombre: 'Texto cantado', estiloIcono: '🎤',
-      aleatorio: false, texto: String(texto).trim(), vozTexto: voz,
-      silabas: silabas.length, frases: frasesDeTexto(texto),
-      cantoSolo: true
-    };
-  }
 
   // Estilos/sentimientos de la melodía generada. Cada uno cambia de
   // verdad la composición (tempo, ritmo, registro, dinámica, bajo,
@@ -3603,9 +3369,8 @@ var CuerdasLogica = (function () {
              estiloNombre: estilo ? estilo.nombre : 'Libre',
              estiloIcono: estilo ? estilo.icono : '🎵',
              aleatorio: fueAleatorio };
-    if (opciones && opciones.texto && String(opciones.texto).trim())
-      resultado = asignarTextoAMelodia(resultado, opciones.texto,
-        opciones.vozTexto);
+    // El texto ya no crea eventos en la lógica pura: lo canta
+    // DiffSinger en la app y se mezcla como buffer (v26).
     return resultado;
   }
 
@@ -3652,15 +3417,8 @@ var CuerdasLogica = (function () {
     esVoz: esVoz,
     notaVocal: notaVocal,
     FORMANTES_VOCAL: FORMANTES_VOCAL,
-    VOCES_TEXTO: VOCES_TEXTO,
     muestrasSilaba: muestrasSilaba,
     silabearTexto: silabearTexto,
-    frasesDeTexto: frasesDeTexto,
-    asignarTextoAMelodia: asignarTextoAMelodia,
-    generarCantoTexto: generarCantoTexto,
-    clasificarVozReal: clasificarVozReal,
-    ordenarVocesReales: ordenarVocesReales,
-    elegirVozReal: elegirVozReal,
     GRACIA_MANOS_MS: GRACIA_MANOS_MS,
     interseccionSegmentos: interseccionSegmentos,
     distanciaPuntoSegmento: distanciaPuntoSegmento,
@@ -3698,10 +3456,8 @@ const { serializarEscena, validarEscena, deserializarEscena,
         NOTAS_CROMATICAS, NOMBRES_CROMATICOS, TIPOS_ACORDE,
         notasDeAcorde, nombreAcorde, crearGrupoAcorde,
         MAX_CUERDAS, generarMelodia, ESTILOS_MELODIA,
-        esVoz, notaVocal, muestrasSilaba, VOCES_TEXTO,
-        generarCantoTexto, frasesDeTexto, silabearTexto,
-        clasificarVozReal, ordenarVocesReales,
-        elegirVozReal } = window.CuerdasLogica;
+        esVoz, notaVocal, muestrasSilaba,
+        silabearTexto } = window.CuerdasLogica;
 
 // ---------- Constantes ----------
 const VERSION_MEDIAPIPE = '0.10.14';
@@ -3874,13 +3630,10 @@ let escenasGuardadas = cargarEscenasLocales();
 let contadorCargasEscena = 0;
 // Melodía generada con la escena: eventos programados en el
 // AudioContext; pausar = suspender el contexto (congela el reloj).
-let melodiaActual = null;      // {tempo, compases, duracion, eventos}
-let vozFormanteSeleccionada = 'coro-femenino';
-let preferenciaVozReal = 'femenina'; // 'femenina' | 'masculina' | nombre
-let vocesReales = [];
-let usarVozReal = true;        // en directo manda la voz real si hay texto
-let temporizadoresVoz = [];
-let intervaloVozViva = null;
+let melodiaActual = null;      // {tempo, compases, duracion, eventos,
+                               //  texto, vozDiffSinger, bufferMezcla}
+let melodiaGenerando = false;  // componiendo / cantando DiffSinger
+let melodiaToken = 0;          // invalida una generación en curso
 let melodiaFuentes = [];       // BufferSources programadas
 let melodiaInicioCtx = 0;      // audioCtx.currentTime al arrancar
 let melodiaPausadaEn = null;   // segundos transcurridos al pausar
@@ -4042,21 +3795,11 @@ function formatoTiempo(seg) {
 // mismos instrumentos sintetizados. La envolvente acorta las notas
 // breves para que el ritmo se entienda; la final respira.
 function programarEvento(ctxAudio, destino, evento, cuando, cache) {
-  const esCanto = evento.rol === 'canto';
-  const clave = esCanto
-    ? 'canto:' + evento.instrumento + ':' + evento.nota + ':'
-      + evento.silaba + ':' + evento.dur.toFixed(2)
-    : evento.instrumento + ':' + evento.nota;
+  const clave = evento.instrumento + ':' + evento.nota;
   if (!cache.has(clave)) {
-    const muestras = esCanto
-      ? muestrasSilaba(evento.instrumento,
-          NOTAS[evento.nota].frecuencia, ctxAudio.sampleRate,
-          Math.max(0.35, evento.dur + 0.3), evento.fonemas,
-          { semilla: 7 + evento.nota * 13
-              + (evento.silaba || '').length })
-      : muestrasInstrumento(evento.instrumento,
-          NOTAS[evento.nota].frecuencia, ctxAudio.sampleRate,
-          esVoz(evento.instrumento) ? 6 : 3.5);
+    const muestras = muestrasInstrumento(evento.instrumento,
+      NOTAS[evento.nota].frecuencia, ctxAudio.sampleRate,
+      esVoz(evento.instrumento) ? 6 : 3.5);
     const buffer = ctxAudio.createBuffer(1, muestras.length,
       ctxAudio.sampleRate);
     buffer.copyToChannel(muestras, 0);
@@ -4069,7 +3812,7 @@ function programarEvento(ctxAudio, destino, evento, cuando, cache) {
   ganancia.gain.setValueAtTime(vol, cuando);
   // La batería decae sola: sin fundido que le corte la cola al crash.
   // Las voces sostienen hasta casi el final y respiran al soltar.
-  const esEventoVoz = evento.rol === 'coro' || esCanto
+  const esEventoVoz = evento.rol === 'coro'
     || esVoz(evento.instrumento);
   if (esEventoVoz) {
     const inicioSuelta = cuando + (evento.dur < 1
@@ -4098,7 +3841,7 @@ function progresoMelodia() {
 function pintarProgresoMelodia() {
   if (!melodiaActual) return;
   const t = Math.min(melodiaActual.duracion, progresoMelodia());
-  pintarKaraoke(t);
+  pintarTextoMelodia();
   $('rep-tiempo').textContent = formatoTiempo(t);
   $('rep-duracion').textContent = formatoTiempo(melodiaActual.duracion);
   $('rep-relleno').style.width =
@@ -4116,7 +3859,6 @@ function detenerFuentesMelodia() {
   melodiaSonando = false;
 }
 function pararMelodia(ocultar) {
-  cancelarVozReal();
   if (master && audioCtx) {
     master.gain.cancelScheduledValues(audioCtx.currentTime);
     master.gain.setTargetAtTime(0.9, audioCtx.currentTime, 0.2);
@@ -4138,6 +3880,7 @@ function pararMelodia(ocultar) {
 function cerrarMelodia() {
   if (!melodiaActual && !reproductor.classList.contains('visible'))
     return;
+  melodiaToken++;
   pararMelodia(true);
   $('rep-relleno').style.width = '0%';
   $('rep-tiempo').textContent = '0:00';
@@ -4156,20 +3899,24 @@ function reproducirMelodia(desde) {
   melodiaEventosEncendidos = new Set(
     melodiaActual.eventos.filter((e) => e.t < desde - 0.01));
   melodiaInicioCtx = audioCtx.currentTime + 0.08 - desde;
-  cancelarVozReal();
-  const conVozReal = usarVozReal && !!melodiaActual.texto
-    && 'speechSynthesis' in window;
-  escenario.dataset.vozReal = conVozReal ? 'si' : 'no';
-  // Ducking: la música baja para que la voz real se entienda.
+  // Con voz DiffSinger integrada suena la mezcla ya renderizada
+  // (voz + acompañamiento); sin ella, los eventos de la escena.
   master.gain.cancelScheduledValues(audioCtx.currentTime);
-  master.gain.setTargetAtTime(conVozReal ? 0.42 : 0.9,
-    audioCtx.currentTime, 0.25);
-  melodiaFuentes = melodiaActual.eventos
-    .filter((e) => e.t >= desde - 0.01
-      && !(conVozReal && e.rol === 'canto'))
-    .map((e) => programarEvento(audioCtx, master, e,
-      melodiaInicioCtx + e.t, buffersCache));
-  if (conVozReal) programarVozReal(desde);
+  master.gain.setTargetAtTime(0.9, audioCtx.currentTime, 0.25);
+  if (melodiaActual.bufferMezcla) {
+    const fuente = audioCtx.createBufferSource();
+    fuente.buffer = melodiaActual.bufferMezcla;
+    const ganancia = audioCtx.createGain();
+    ganancia.gain.value = melodiaActual.gananciaMezcla || 1;
+    fuente.connect(ganancia); ganancia.connect(master);
+    fuente.start(audioCtx.currentTime + 0.08, Math.max(0, desde));
+    melodiaFuentes = [fuente];
+  } else {
+    melodiaFuentes = melodiaActual.eventos
+      .filter((e) => e.t >= desde - 0.01)
+      .map((e) => programarEvento(audioCtx, master, e,
+        melodiaInicioCtx + e.t, buffersCache));
+  }
   melodiaSonando = true;
   const btn = $('btn-rep-play');
   btn.innerHTML = ICONO_PAUSA; btn.title = 'Pausar';
@@ -4205,186 +3952,27 @@ function reproducirMelodia(desde) {
   pintarProgresoMelodia();
 }
 
-// ---------- Texto cantado: voz real en directo + formantes ----------
-// En directo manda la voz REAL del dispositivo (speechSynthesis):
-// habla el texto frase a frase sincronizado con los compases, con
-// pitch/rate según estilo y altura media, y la música atenuada
-// (ducking). Honestidad: es voz hablada con ritmo, no canto afinado
-// nota a nota, y la API no entrega el audio, así que no puede ir en
-// el MP3: la descarga lleva la versión por formantes, sílaba a
-// sílaba sobre las notas (eventos rol 'canto').
-function poblarVocesFormantes() {
-  const sel = $('voz-formante');
-  sel.innerHTML = '';
-  VOCES_TEXTO.forEach((v) => {
-    const op = document.createElement('option');
-    op.value = v.id; op.textContent = v.nombre;
-    sel.appendChild(op);
-  });
-  sel.value = vozFormanteSeleccionada;
-}
-function poblarVocesReales() {
-  const sel = $('voz-real');
-  const previa = sel.value || preferenciaVozReal;
-  vocesReales = ('speechSynthesis' in window)
-    ? speechSynthesis.getVoices() : [];
-  sel.innerHTML = '';
-  const auto = (valor, texto) => {
-    const op = document.createElement('option');
-    op.value = valor; op.textContent = texto; sel.appendChild(op);
-  };
-  auto('femenina', 'Automática femenina (español si hay)');
-  auto('masculina', 'Automática masculina (español si hay)');
-  ordenarVocesReales(vocesReales).forEach((voz) => {
-    const genero = clasificarVozReal(voz.name, voz.lang);
-    const op = document.createElement('option');
-    op.value = voz.name;
-    op.textContent = voz.name + ' (' + voz.lang + ')'
-      + (genero === 'femenina' ? ' · femenina'
-         : genero === 'masculina' ? ' · masculina' : '')
-      + (voz.localService === false ? ' · en línea' : '');
-    sel.appendChild(op);
-  });
-  sel.value = [...sel.options].some((o) => o.value === previa)
-    ? previa : 'femenina';
-  preferenciaVozReal = sel.value;
-  escenario.dataset.vocesReales = String(vocesReales.length);
-  actualizarNotaVozReal();
-}
-function actualizarNotaVozReal() {
-  const voz = elegirVozReal(vocesReales, preferenciaVozReal);
-  const nota = $('nota-texto');
-  escenario.dataset.vozRealNombre = voz ? voz.name : '';
-  escenario.dataset.vozRealRemota =
-    voz && voz.localService === false ? 'si' : 'no';
-  nota.textContent = !('speechSynthesis' in window)
-    ? 'Este navegador no ofrece voces reales: el texto se cantará '
-      + 'con la voz sintetizada por formantes, también en el MP3.'
-    : 'En directo canta la voz real de tu dispositivo'
-      + (voz ? ' («' + voz.name + '», ' + voz.lang + ')' : '')
-      + ' sobre la melodía, frase a frase. Es voz hablada con ritmo, '
-      + 'no canto afinado nota a nota, y el navegador no deja '
-      + 'grabarla: el MP3 lleva la versión cantada por formantes, '
-      + 'sílaba a sílaba sobre las notas.'
-      + (voz && voz.localService === false
-         ? ' Ojo: esa voz es en línea, el texto sale de tu '
-           + 'dispositivo para sintetizarse.'
-         : '');
-}
-function cancelarVozReal() {
-  temporizadoresVoz.forEach((t) => clearTimeout(t));
-  temporizadoresVoz = [];
-  if (intervaloVozViva) { clearInterval(intervaloVozViva);
-    intervaloVozViva = null; }
-  if ('speechSynthesis' in window) speechSynthesis.cancel();
-}
-function hablarFrase(texto, grupo) {
-  if (!('speechSynthesis' in window)) return;
-  const u = new SpeechSynthesisUtterance(texto);
-  const voz = elegirVozReal(vocesReales, preferenciaVozReal);
-  if (voz) { u.voice = voz; u.lang = voz.lang; } else u.lang = 'es-ES';
-  const ventana = Math.max(0.8, grupo.fin - grupo.t);
-  const estimado = texto.length / 14; // s a rate 1, aprox.
-  u.rate = Math.max(0.55, Math.min(1.35, estimado / ventana));
-  let pitch = 0.95 + (grupo.notaMedia - 18) * 0.01;
-  if (melodiaActual && melodiaActual.estilo === 'triste') pitch -= 0.08;
-  if (melodiaActual && melodiaActual.estilo === 'energetico') pitch += 0.08;
-  if (vozFormanteSeleccionada === 'infantil') pitch *= 1.3;
-  u.pitch = Math.max(0.6, Math.min(1.8, pitch));
-  u.volume = 1;
-  escenario.dataset.vozRealFrase = texto;
-  escenario.dataset.vozRealPitch = u.pitch.toFixed(2);
-  escenario.dataset.vozRealRate = u.rate.toFixed(2);
-  speechSynthesis.speak(u);
-}
-function programarVozReal(desde) {
-  cancelarVozReal();
-  if (!melodiaActual || !melodiaActual.texto) return;
-  const frases = melodiaActual.frases && melodiaActual.frases.length
-    ? melodiaActual.frases : frasesDeTexto(melodiaActual.texto);
-  const canto = melodiaActual.eventos
-    .filter((e) => e.rol === 'canto')
-    .sort((a, b) => a.t - b.t);
-  // Agrupar sílabas en frases cantadas (cada repetición, su frase).
-  const grupos = [];
-  for (const e of canto) {
-    const g = grupos[grupos.length - 1];
-    if (!g || e.frase !== g.frase || e.t - g.fin > 1.2) {
-      grupos.push({ frase: e.frase, t: e.t, fin: e.t + e.dur,
-                    notas: [e.nota] });
-    } else { g.fin = e.t + e.dur; g.notas.push(e.nota); }
-  }
-  grupos.forEach((g) => {
-    g.notaMedia = g.notas.reduce((a, b) => a + b, 0) / g.notas.length;
-    if (g.fin <= desde + 0.05) return;
-    const texto = frases[g.frase % frases.length] || melodiaActual.texto;
-    const retraso = Math.max(0,
-      (melodiaInicioCtx + g.t) - audioCtx.currentTime);
-    temporizadoresVoz.push(setTimeout(
-      () => hablarFrase(texto, g), retraso * 1000));
-  });
-  // Chrome pausa utterances largos: resume periódico mientras suena.
-  intervaloVozViva = setInterval(() => {
-    if ('speechSynthesis' in window && speechSynthesis.speaking)
-      speechSynthesis.resume();
-  }, 4000);
-}
-function pintarKaraoke(t) {
+function pintarTextoMelodia() {
   const caja = $('rep-karaoke');
-  if (!melodiaActual || !melodiaActual.texto) { caja.hidden = true; return; }
-  caja.hidden = false;
-  const canto = melodiaActual.eventos
-    .filter((e) => e.rol === 'canto').sort((a, b) => a.t - b.t);
-  let idx = -1;
-  canto.forEach((e, i) => { if (e.t <= t) idx = i; });
-  if (idx < 0) {
-    caja.textContent = melodiaActual.texto;
+  if (!melodiaActual || !melodiaActual.texto) {
+    caja.hidden = true;
     escenario.dataset.karaoke = '';
     return;
   }
-  const desde = Math.max(0, idx - 3), hasta = Math.min(canto.length, idx + 5);
-  caja.innerHTML = canto.slice(desde, hasta).map((e, i) =>
-    desde + i === idx ? '<b>' + e.silaba + '</b>' : e.silaba).join(' ');
-  escenario.dataset.karaoke = canto[idx].silaba;
+  caja.hidden = false;
+  caja.textContent = melodiaActual.texto;
+  escenario.dataset.karaoke = melodiaActual.texto;
 }
-function cantarTextoSolo() {
-  const texto = ($('texto-canto').value || '').trim();
-  if (!texto) {
-    avisoTemporal = 'Escribe primero una frase en el cuadro de texto';
-    avisoTemporalHasta = performance.now() + 3200;
-    $('texto-canto').focus();
-    return;
-  }
-  try { prepararAudio(); } catch (_) {}
-  pararMelodia(false);
-  const canto = generarCantoTexto(texto, vozFormanteSeleccionada,
-    cuerdasFijas, (Math.random() * 4294967296) >>> 0);
-  if (!canto) return;
-  melodiaActual = Object.assign(canto, {
-    estilo: 'canto', estiloNombre: 'Texto cantado',
-    estiloIcono: '🎙️', tempo: 84, compases: 4, aleatorio: false,
-    bateria: 0, voces: 0 });
-  melodiaPausadaEn = 0;
-  $('rep-detalle').textContent =
-    '🎙️ Texto cantado · ' + melodiaActual.eventos.length + ' notas'
-    + (cuerdasFijas.length
-       ? ' · línea de tus cuerdas' : ' · escala de Do mayor');
-  reproductor.classList.add('visible');
-  escenario.dataset.melodiaEventos = String(melodiaActual.eventos.length);
-  escenario.dataset.melodiaDuracion = melodiaActual.duracion.toFixed(2);
-  escenario.dataset.melodiaTexto = 'si';
-  escenario.dataset.melodiaEstilo = 'canto';
-  $('btn-rep-voz').hidden = false;
-  $('rep-karaoke').hidden = false;
-  ultimoEvento = 'text sung (' + texto.length + ' chars)';
-  reproducirMelodia(0);
-}
-
 // Selector de estilo/sentimiento: al pulsar 🎵 (o «Otra melodía»)
 // se pregunta primero. Si había una melodía sonando, se pausa
 // mientras se elige y cancelar la reanuda donde iba.
 let selectorReanudarEn = null;
 function abrirSelectorEstilo() {
+  if (melodiaGenerando) {
+    avisoTemporal = 'Espera a que DiffSinger termine de cantar';
+    avisoTemporalHasta = performance.now() + 3200;
+    return;
+  }
   if (!cuerdasFijas.length) {
     avisoTemporal = 'Crea primero alguna cuerda y luego pulsa 🎵 para componer con ella';
     avisoTemporalHasta = performance.now() + 3600;
@@ -4394,7 +3982,6 @@ function abrirSelectorEstilo() {
   selectorReanudarEn = null;
   if (melodiaActual && melodiaSonando) {
     selectorReanudarEn = progresoMelodia();
-    cancelarVozReal();
     detenerFuentesMelodia();
     melodiaPausadaEn = selectorReanudarEn;
     const btn = $('btn-rep-play');
@@ -4419,7 +4006,57 @@ function elegirEstiloMelodia(estiloId) {
   cerrarSelectorEstilo(false);
   crearMelodia(estiloId);
 }
-function crearMelodia(estiloId) {
+// Flujo principal v26: Crear melodía compone con las cuerdas y, si
+// hay texto y la voz DiffSinger está descargada, la añade cantando
+// ese texto ya integrada en el reproductor y en el MP3. Si hay
+// texto pero la voz no está descargada, avisa y ofrece descargarla
+// o generar sin voz. Sin texto, melodía como siempre.
+function detalleMelodia() {
+  const m = melodiaActual;
+  return (m.aleatorio
+      ? `🎲 Aleatorio → ${m.estiloIcono} ${m.estiloNombre}`
+      : `${m.estiloIcono} ${m.estiloNombre}`) +
+    ` · ${m.tempo} bpm · ${m.compases} compases · ` +
+    `${cuerdasFijas.length} cuerda${cuerdasFijas.length === 1 ? '' : 's'} · ` +
+    `${m.eventos.length} notas` +
+    (m.bateria
+      ? ` · 🥁 batería (${m.bateria} pieza${m.bateria === 1 ? '' : 's'})`
+      : '') +
+    (m.voces
+      ? ` · 🎤 coro (${m.voces} ${m.voces === 1 ? 'voz' : 'voces'})`
+      : '') +
+    (m.texto
+      ? (m.vozDiffSinger
+         ? ' · 🎙️ DiffSinger cantando tu texto'
+         : ' · texto sin voz')
+      : '');
+}
+function pintarMelodiaActual(fase) {
+  if (!melodiaActual) return;
+  const m = melodiaActual;
+  $('rep-detalle').textContent = fase
+    ? fase + ' · ' + detalleMelodia() : detalleMelodia();
+  reproductor.classList.add('visible');
+  escenario.dataset.melodiaEventos = String(m.eventos.length);
+  escenario.dataset.melodiaDuracion = m.duracion.toFixed(2);
+  escenario.dataset.melodiaTempo = String(m.tempo);
+  escenario.dataset.melodiaBateria = String(m.bateria || 0);
+  escenario.dataset.melodiaVoces = String(m.voces || 0);
+  escenario.dataset.melodiaEstilo = m.estilo;
+  escenario.dataset.melodiaTexto = m.texto ? 'si' : 'no';
+  escenario.dataset.melodiaVozDiffSinger =
+    m.vozDiffSinger ? 'si' : 'no';
+  escenario.dataset.melodiaGenerando = melodiaGenerando ? 'si' : 'no';
+  escenario.dataset.melodiaFase = fase || 'lista';
+  escenario.dataset.melodiaEstiloAleatorio = m.aleatorio ? 'si' : 'no';
+  $('btn-rep-play').disabled = melodiaGenerando;
+  $('btn-rep-otra').disabled = melodiaGenerando;
+  $('btn-rep-descargar').disabled = melodiaGenerando;
+  pintarTextoMelodia();
+  pintarProgresoMelodia();
+}
+async function crearMelodia(estiloId) {
+  if (melodiaGenerando) return;
   if (!cuerdasFijas.length) {
     avisoTemporal = 'Crea primero alguna cuerda y luego pulsa 🎵 para componer con ella';
     avisoTemporalHasta = performance.now() + 3600;
@@ -4428,43 +4065,150 @@ function crearMelodia(estiloId) {
   }
   try { prepararAudio(); } catch (_) {}
   pararMelodia(false);
+  pararEstudio();
+  const token = ++melodiaToken;
   const semilla = (Math.random() * 4294967296) >>> 0;
   const textoCanto = ($('texto-canto').value || '').trim();
+  melodiaGenerando = true;
   melodiaActual = generarMelodia(cuerdasFijas, semilla,
-    estiloId || 'aleatorio',
-    textoCanto ? { texto: textoCanto,
-                   vozTexto: vozFormanteSeleccionada } : undefined);
+    estiloId || 'aleatorio');
+  melodiaActual.texto = textoCanto;
+  melodiaActual.vozDiffSinger = false;
+  melodiaActual.bufferMezcla = null;
+  melodiaActual.gananciaMezcla = 1;
   melodiaPausadaEn = 0;
-  $('rep-detalle').textContent =
-    (melodiaActual.aleatorio
-      ? `🎲 Aleatorio → ${melodiaActual.estiloIcono} ${melodiaActual.estiloNombre}`
-      : `${melodiaActual.estiloIcono} ${melodiaActual.estiloNombre}`) +
-    ` · ${melodiaActual.tempo} bpm · ${melodiaActual.compases} compases · ` +
-    `${cuerdasFijas.length} cuerda${cuerdasFijas.length === 1 ? '' : 's'} · ` +
-    `${melodiaActual.eventos.length} notas` +
-    (melodiaActual.bateria
-      ? ` · 🥁 batería (${melodiaActual.bateria} pieza${melodiaActual.bateria === 1 ? '' : 's'})`
-      : '') +
-    (melodiaActual.voces
-      ? ` · 🎤 coro (${melodiaActual.voces} ${melodiaActual.voces === 1 ? 'voz' : 'voces'})`
-      : '') +
-    (melodiaActual.texto ? ' · 🎙️ texto cantado' : '');
-  reproductor.classList.add('visible');
-  escenario.dataset.melodiaEventos = String(melodiaActual.eventos.length);
-  escenario.dataset.melodiaDuracion = melodiaActual.duracion.toFixed(2);
-  escenario.dataset.melodiaTempo = String(melodiaActual.tempo);
-  escenario.dataset.melodiaBateria = String(melodiaActual.bateria || 0);
-  escenario.dataset.melodiaVoces = String(melodiaActual.voces || 0);
-  escenario.dataset.melodiaEstilo = melodiaActual.estilo;
-  escenario.dataset.melodiaTexto = melodiaActual.texto ? 'si' : 'no';
-  $('btn-rep-voz').hidden = !melodiaActual.texto;
-  $('rep-karaoke').hidden = !melodiaActual.texto;
-  escenario.dataset.melodiaEstiloAleatorio =
-    melodiaActual.aleatorio ? 'si' : 'no';
+  pintarMelodiaActual('Componiendo…');
   ultimoEvento = `melody created (${melodiaActual.estilo}` +
     `${melodiaActual.aleatorio ? ' via random' : ''}, ` +
     `${melodiaActual.eventos.length} notes, ${melodiaActual.tempo} bpm)`;
+  if (!textoCanto) {
+    melodiaGenerando = false;
+    escenario.dataset.melodiaVoz = 'sin-texto';
+    pintarMelodiaActual();
+    reproducirMelodia(0);
+    return;
+  }
+  // Hay texto: la única voz que puede cantarlo es DiffSinger.
+  let api = null, descargada = false;
+  try {
+    api = await cargarEstudio();
+    const info = await api.estado();
+    pintarEstadoEstudio(info);
+    descargada = !!(info && info.descargada);
+  } catch (_) { descargada = false; }
+  if (token !== melodiaToken) { melodiaGenerando = false; return; }
+  if (!descargada) {
+    melodiaGenerando = false;
+    escenario.dataset.melodiaVoz = 'sin-descargar';
+    pintarMelodiaActual('Texto sin voz: falta descargar DiffSinger');
+    ultimoEvento = 'melody text needs diffsinger download';
+    abrirAvisoVoz();
+    return;
+  }
+  escenario.dataset.melodiaVoz = 'diffsinger';
+  await cantarMelodiaConDiffSinger(api, token);
+}
+async function cantarMelodiaConDiffSinger(api, token) {
+  const texto = melodiaActual.texto;
+  const pasos = ESTUDIO_CALIDADES.includes($('estudio-calidad').value)
+    ? $('estudio-calidad').value : 'equilibrado';
+  escenario.dataset.estudioPasos = pasos;
+  escenario.dataset.estudioEstado = 'generando';
+  estudioOcupado = true;
+  pintarMelodiaActual('Cantando con DiffSinger…');
+  try {
+    const linea = lineaVocalEstudio(texto, melodiaActual);
+    const voz = await api.generar({ texto, notas: linea.notas, pasos,
+      onProgreso: (prog) => {
+        pintarProgresoEstudio(prog, true);
+        if (token === melodiaToken && melodiaActual)
+          pintarMelodiaActual('Cantando con DiffSinger · '
+            + faseLegibleEstudio(prog && prog.fase) + '…');
+      } });
+    if (token !== melodiaToken || !melodiaActual) return;
+    if (!voz || !voz.audio || !voz.audio.length)
+      throw new Error('generar devolvió audio vacío');
+    pintarMelodiaActual('Mezclando la voz con tu melodía…');
+    const mezcla = await mezclarEstudio(voz, linea);
+    if (token !== melodiaToken || !melodiaActual) return;
+    melodiaActual.bufferMezcla = mezcla.buffer;
+    melodiaActual.gananciaMezcla = mezcla.ganancia;
+    melodiaActual.duracion = mezcla.duracion;
+    melodiaActual.vozDiffSinger = true;
+    // La mezcla también queda en el modo estudio (atajo y su MP3).
+    estudioResultado = Object.assign({}, mezcla,
+      { proveedor: voz.proveedor || '' });
+    escenario.dataset.estudioProveedor = estudioResultado.proveedor;
+    escenario.dataset.estudioDuracion = mezcla.duracion.toFixed(2);
+    escenario.dataset.estudioEstado = 'lista';
+    $('estudio-resultado-info').textContent = 'Mezcla lista · '
+      + ($('estudio-credito-texto').textContent || 'Vocal: CHiAKi')
+      + ' · ' + formatoTiempo(mezcla.duracion)
+      + (estudioResultado.proveedor
+         ? ' · ' + estudioResultado.proveedor : '')
+      + '. Voz y acompañamiento suave de tu escena.';
+    $('estudio-resultado').hidden = false;
+    estudioPausadoEn = 0;
+    pintarTiempoEstudio();
+    ultimoEvento = 'melody with diffsinger ready ('
+      + linea.notas.length + ' notes, ' + pasos + ')';
+    avisoTemporal = 'CHiAKi canta tu texto en la melodía';
+    avisoTemporalHasta = performance.now() + 3600;
+  } catch (e) {
+    if (token !== melodiaToken || !melodiaActual) return;
+    melodiaActual.vozDiffSinger = false;
+    melodiaActual.bufferMezcla = null;
+    escenario.dataset.melodiaVoz = 'error';
+    escenario.dataset.estudioEstado = estudioDescargada
+      ? 'descargada' : 'error';
+    avisoTemporal = 'DiffSinger no pudo cantar esta vez: '
+      + 'la melodía suena sin voz';
+    avisoTemporalHasta = performance.now() + 4200;
+    ultimoEvento = 'melody diffsinger failed';
+  } finally {
+    estudioOcupado = false;
+    $('estudio-generando').hidden = true;
+    if (token === melodiaToken && melodiaActual) {
+      melodiaGenerando = false;
+      pintarMelodiaActual();
+      reproducirMelodia(0);
+    } else {
+      melodiaGenerando = false;
+    }
+  }
+}
+function abrirAvisoVoz() {
+  $('aviso-voz').hidden = false;
+  escenario.dataset.avisoVoz = 'abierto';
+  $('aviso-voz-titulo').focus({ preventScroll: true });
+}
+function cerrarAvisoVoz() {
+  $('aviso-voz').hidden = true;
+  escenario.dataset.avisoVoz = 'cerrado';
+}
+function generarSinVoz() {
+  cerrarAvisoVoz();
+  if (!melodiaActual) return;
+  escenario.dataset.melodiaVoz = 'sin-voz';
+  pintarMelodiaActual();
+  ultimoEvento = 'melody generated without voice';
   reproducirMelodia(0);
+}
+async function irADescargarVoz() {
+  cerrarAvisoVoz();
+  // La melodía compuesta se descarta: tras descargar, Crear melodía
+  // la compone ya con la voz integrada.
+  pararMelodia(true);
+  const detalle = $('estudio-detalle');
+  if (!detalle.open) detalle.open = true;
+  $('seccion-estudio').scrollIntoView(
+    { behavior: 'smooth', block: 'nearest' });
+  await refrescarEstadoEstudio();
+  const btn = $('btn-estudio-descargar');
+  if (!btn.hidden) btn.focus({ preventScroll: true });
+  avisoTemporal = 'Descarga la voz y luego pulsa Crear melodía';
+  avisoTemporalHasta = performance.now() + 4200;
+  ultimoEvento = 'melody text to download diffsinger';
 }
 // Codificador MP3 libre (lamejs, LGPL-3.0) como archivo aparte
 // enlazado, cargado solo al descargar y cacheado por el service
@@ -4481,71 +4225,96 @@ function cargarLame() {
   });
   return promesaLame;
 }
+function codificarMp3(buffer, ganancia) {
+  const sr = buffer.sampleRate;
+  const izq = buffer.getChannelData(0);
+  const der = buffer.numberOfChannels > 1
+    ? buffer.getChannelData(1) : izq;
+  const codificador = new window.lamejs.Mp3Encoder(2, sr, 160);
+  const partes = [];
+  const g = ganancia || 1;
+  const aEntero = (v) => Math.max(-32768,
+    Math.min(32767, Math.round(v * g * 32767)));
+  for (let i = 0; i < izq.length; i += 1152) {
+    const fin = Math.min(izq.length, i + 1152);
+    const L = new Int16Array(fin - i), R = new Int16Array(fin - i);
+    for (let j = i; j < fin; j++) {
+      L[j - i] = aEntero(izq[j]); R[j - i] = aEntero(der[j]);
+    }
+    const datos = codificador.encodeBuffer(L, R);
+    if (datos.length) partes.push(new Uint8Array(datos));
+  }
+  const resto = codificador.flush();
+  if (resto.length) partes.push(new Uint8Array(resto));
+  return new Blob(partes, { type: 'audio/mpeg' });
+}
+function descargarBlobMp3(blob, nombre) {
+  const enlace = document.createElement('a');
+  enlace.href = URL.createObjectURL(blob);
+  enlace.download = nombre;
+  document.body.appendChild(enlace);
+  enlace.click();
+  enlace.remove();
+  setTimeout(() => URL.revokeObjectURL(enlace.href), 4000);
+}
+function nombreMp3(prefijo) {
+  const ahora = new Date();
+  const pad = (n) => String(n).padStart(2, '0');
+  return prefijo + '-' + ahora.getFullYear()
+    + pad(ahora.getMonth() + 1) + pad(ahora.getDate()) + '-'
+    + pad(ahora.getHours()) + pad(ahora.getMinutes())
+    + pad(ahora.getSeconds()) + '.mp3';
+}
 async function descargarMelodiaMp3() {
-  if (!melodiaActual) return;
+  if (!melodiaActual || melodiaGenerando) return;
   const btn = $('btn-rep-descargar');
   btn.disabled = true; btn.textContent = 'Generando MP3…';
   try {
     await cargarLame();
-    const sr = 44100, cola = 0.8;
-    const offline = new OfflineAudioContext(2,
-      Math.ceil(sr * (melodiaActual.duracion + cola)), sr);
-    const compresor = offline.createDynamicsCompressor();
-    compresor.threshold.value = -18; compresor.ratio.value = 6;
-    compresor.connect(offline.destination);
-    const maestro = offline.createGain(); maestro.gain.value = 0.9;
-    maestro.connect(compresor);
-    const impulso = offline.createBuffer(2, Math.round(sr * 1.8), sr);
-    let semillaImpulso = 1234567;
-    const aleatorio = () => { semillaImpulso =
-      (semillaImpulso * 1103515245 + 12345) % 2147483648;
-      return semillaImpulso / 1073741824 - 1; };
-    for (let canal = 0; canal < 2; canal++) {
-      const datos = impulso.getChannelData(canal);
-      for (let i = 0; i < datos.length; i++)
-        datos[i] = aleatorio() * Math.pow(1 - i / datos.length, 2.6);
-    }
-    const convolver = offline.createConvolver();
-    convolver.buffer = impulso;
-    const wet = offline.createGain(); wet.gain.value = 0.38;
-    maestro.connect(convolver); convolver.connect(wet);
-    wet.connect(compresor);
-    const cache = new Map();
-    melodiaActual.eventos.forEach((e) =>
-      programarEvento(offline, maestro, e, e.t, cache));
-    const renderizado = await offline.startRendering();
-    const izq = renderizado.getChannelData(0);
-    const der = renderizado.numberOfChannels > 1
-      ? renderizado.getChannelData(1) : izq;
-    const codificador = new window.lamejs.Mp3Encoder(2, sr, 160);
-    const partes = [];
-    const aEntero = (v) => Math.max(-32768,
-      Math.min(32767, Math.round(v * 32767)));
-    for (let i = 0; i < izq.length; i += 1152) {
-      const fin = Math.min(izq.length, i + 1152);
-      const L = new Int16Array(fin - i), R = new Int16Array(fin - i);
-      for (let j = i; j < fin; j++) {
-        L[j - i] = aEntero(izq[j]); R[j - i] = aEntero(der[j]);
+    let renderizado, ganancia = 1;
+    if (melodiaActual.bufferMezcla) {
+      // Con DiffSinger: el MP3 es la mezcla ya cantada.
+      renderizado = melodiaActual.bufferMezcla;
+      ganancia = melodiaActual.gananciaMezcla || 1;
+    } else {
+      const sr = 44100, cola = 0.8;
+      const offline = new OfflineAudioContext(2,
+        Math.ceil(sr * (melodiaActual.duracion + cola)), sr);
+      const compresor = offline.createDynamicsCompressor();
+      compresor.threshold.value = -18; compresor.ratio.value = 6;
+      compresor.connect(offline.destination);
+      const maestro = offline.createGain(); maestro.gain.value = 0.9;
+      maestro.connect(compresor);
+      const impulso = offline.createBuffer(2, Math.round(sr * 1.8), sr);
+      let semillaImpulso = 1234567;
+      const aleatorio = () => { semillaImpulso =
+        (semillaImpulso * 1103515245 + 12345) % 2147483648;
+        return semillaImpulso / 1073741824 - 1; };
+      for (let canal = 0; canal < 2; canal++) {
+        const datos = impulso.getChannelData(canal);
+        for (let k = 0; k < datos.length; k++)
+          datos[k] = aleatorio() * Math.pow(1 - k / datos.length, 2.6);
       }
-      const datos = codificador.encodeBuffer(L, R);
-      if (datos.length) partes.push(new Uint8Array(datos));
+      const convolver = offline.createConvolver();
+      convolver.buffer = impulso;
+      const wet = offline.createGain(); wet.gain.value = 0.38;
+      maestro.connect(convolver); convolver.connect(wet);
+      wet.connect(compresor);
+      const cache = new Map();
+      melodiaActual.eventos.forEach((e) =>
+        programarEvento(offline, maestro, e, e.t, cache));
+      renderizado = await offline.startRendering();
     }
-    const resto = codificador.flush();
-    if (resto.length) partes.push(new Uint8Array(resto));
-    const blob = new Blob(partes, { type: 'audio/mpeg' });
-    const ahora = new Date();
-    const pad = (n) => String(n).padStart(2, '0');
-    const nombre = `cuerdas-melodia-${ahora.getFullYear()}${pad(ahora.getMonth() + 1)}${pad(ahora.getDate())}-${pad(ahora.getHours())}${pad(ahora.getMinutes())}${pad(ahora.getSeconds())}.mp3`;
-    const enlace = document.createElement('a');
-    enlace.href = URL.createObjectURL(blob);
-    enlace.download = nombre;
-    document.body.appendChild(enlace);
-    enlace.click();
-    enlace.remove();
-    setTimeout(() => URL.revokeObjectURL(enlace.href), 4000);
+    const blob = codificarMp3(renderizado, ganancia);
+    const nombre = nombreMp3(melodiaActual.vozDiffSinger
+      ? 'cuerdas-diffsinger-chiaki' : 'cuerdas-melodia');
+    descargarBlobMp3(blob, nombre);
     escenario.dataset.melodiaMp3Bytes = String(blob.size);
-    ultimoEvento = `melody mp3 downloaded (${blob.size} bytes)`;
-    avisoTemporal = 'MP3 descargado';
+    escenario.dataset.melodiaMp3Nombre = nombre;
+    ultimoEvento = `melody mp3 downloaded (${blob.size} bytes` +
+      `${melodiaActual.vozDiffSinger ? ', diffsinger' : ''})`;
+    avisoTemporal = melodiaActual.vozDiffSinger
+      ? 'MP3 con voz DiffSinger descargado' : 'MP3 descargado';
     avisoTemporalHasta = performance.now() + 3000;
   } catch (error) {
     avisoTemporal = 'No se pudo generar el MP3 en este navegador';
@@ -4558,12 +4327,12 @@ async function descargarMelodiaMp3() {
 }
 
 // ---------- Modo estudio DiffSinger (v25, opcional) ----------
-// Voz cantante real (CHiAKi) generada en el dispositivo. Todo es
-// perezoso: estudio-diffsinger.js solo se carga al abrir la sección
-// y la voz (~450 MB, en OPFS vía esa API, nunca en la caché del
-// service worker) solo se descarga si se pulsa el botón. Sin abrir
-// la sección, la app es la v24 intacta: ni ese script ni
-// onnxruntime se cargan.
+// Voz cantante real (CHiAKi) generada en el dispositivo, la única
+// que canta el texto desde la v26. Todo es perezoso:
+// estudio-diffsinger.js solo se carga al abrir la sección o al
+// crear una melodía con texto, y la voz (~450 MB, en OPFS vía esa
+// API, nunca en la caché del service worker) solo se descarga si
+// se pulsa el botón.
 // Presets de pasos de difusión de la API: rapido/equilibrado/calidad.
 const ESTUDIO_CALIDADES = ['rapido', 'equilibrado', 'calidad'];
 let estudioApi = null, promesaEstudio = null;
@@ -4920,8 +4689,11 @@ function adaptarNotasEstudio(notas, texto) {
         + notas[i + 1].fin - notas[i + 1].inicio;
       if (suma < menor) { menor = suma; indice = i; }
     }
+    const larga = (notas[indice].fin - notas[indice].inicio
+      >= notas[indice + 1].fin - notas[indice + 1].inicio)
+      ? notas[indice] : notas[indice + 1];
     notas.splice(indice, 2, { inicio: notas[indice].inicio,
-      fin: notas[indice + 1].fin, midi: notas[indice].midi });
+      fin: notas[indice + 1].fin, midi: larga.midi });
   }
   return notas;
 }
@@ -4949,27 +4721,27 @@ function acompanamientoDefectoEstudio() {
   });
   return eventos;
 }
-function lineaVocalEstudio(texto) {
-  let melodia = melodiaActual, origen = 'melodia-actual';
+function lineaVocalEstudio(texto, melodiaDada) {
+  let melodia = melodiaDada || melodiaActual, origen = 'melodia-actual';
   if (!melodia && cuerdasFijas.length) {
     melodia = generarMelodia(cuerdasFijas,
-      (Math.random() * 4294967296) >>> 0, 'tranquilo',
-      { texto, vozTexto: 'coro-femenino' });
+      (Math.random() * 4294967296) >>> 0, 'tranquilo');
     origen = 'escena';
   }
   let eventosAcomp = [], duracionAcomp = 0, notas = null;
   if (melodia && melodia.eventos && melodia.eventos.length) {
-    // Acompañamiento suave: la melodía sin la voz de formantes ni
-    // coros (la voz la pone DiffSinger), atenuada al mezclar.
+    // Acompañamiento suave: la melodía sin coros-instrumento
+    // (la voz que canta el texto la pone DiffSinger), atenuada.
     eventosAcomp = melodia.eventos.filter((e) =>
-      e.rol !== 'canto' && !esVoz(e.instrumento));
+      !esVoz(e.instrumento));
     duracionAcomp = melodia.duracion || 0;
-    let anclas = melodia.eventos.filter((e) => e.rol === 'canto');
+    // Anclas con contorno: la línea melódica sola puede repetir la
+    // nota alta; arpegios y bajo de la misma escena dan el fraseo
+    // que la voz necesita sin inventar notas ajenas.
+    let anclas = melodia.eventos.filter((e) =>
+      e.rol === 'melodia' || e.rol === 'arpegio' || e.rol === 'bajo');
     if (anclas.length < 4)
-      anclas = melodia.eventos.filter((e) => e.rol === 'melodia');
-    if (anclas.length < 4)
-      anclas = melodia.eventos.filter((e) =>
-        e.rol === 'coro' || e.rol === 'bajo');
+      anclas = melodia.eventos.filter((e) => e.rol === 'coro');
     if (anclas.length >= 4) {
       notas = [];
       anclas.slice().sort((a, b) => a.t - b.t).forEach((e) => {
@@ -5119,7 +4891,7 @@ function reproducirEstudio(desde) {
   pintarTiempoEstudio();
 }
 async function cantarEstudio() {
-  if (estudioOcupado) return;
+  if (estudioOcupado || melodiaGenerando) return;
   const texto = ($('texto-canto').value || '').trim();
   if (!texto) {
     errorEstudio('Escribe primero una frase en el cuadro '
@@ -5144,7 +4916,7 @@ async function cantarEstudio() {
     const api = await cargarEstudio();
     if (melodiaActual) pararMelodia(false);
     pararEstudio();
-    const linea = lineaVocalEstudio(texto);
+    const linea = lineaVocalEstudio(texto, melodiaActual);
     pintarProgresoEstudio({ fase: 'preparando la línea vocal' },
       true);
     $('estudio-generando-texto').textContent = 'Preparando '
@@ -6058,8 +5830,7 @@ function guardarEscenaActual() {
       : 'e' + Date.now().toString(36)
         + Math.random().toString(36).slice(2, 7),
     new Date().toISOString(),
-    { texto: ($('texto-canto').value || '').trim(),
-      vozTexto: vozFormanteSeleccionada });
+    { texto: ($('texto-canto').value || '').trim() });
   escenasGuardadas = guardarEnLista(escenasGuardadas, escena);
   if (!persistirEscenas()) {
     avisoTemporal = 'No se pudo guardar en este dispositivo (almacenamiento lleno o bloqueado)';
@@ -6079,11 +5850,9 @@ function aplicarEscena(escena) {
     window.innerHeight, performance.now(),
     'escena' + (++contadorCargasEscena) + '-');
   cuerdasFijas.forEach(asegurarIdCuerda);
-  if (escena.texto) $('texto-canto').value = escena.texto;
-  if (escena.vozTexto) {
-    vozFormanteSeleccionada = escena.vozTexto;
-    $('voz-formante').value = escena.vozTexto;
-  }
+  // El texto se restaura; una voz guardada antigua se ignora
+  // (desde la v26 el texto solo lo canta DiffSinger).
+  $('texto-canto').value = escena.texto || '';
   historial = []; seleccion = null; arrastreSeleccion = null;
   moverArmado = false;
   creacion = estadoCreacionInicial();
@@ -6887,26 +6656,6 @@ window.addEventListener('resize', () => requestAnimationFrame(medirPanel));
         || Math.abs(dy) <= 24) $('btn-plegar').click();
   });
 })();
-poblarVocesFormantes();
-poblarVocesReales();
-if ('speechSynthesis' in window)
-  speechSynthesis.addEventListener('voiceschanged', poblarVocesReales);
-$('voz-real').addEventListener('change', (e) => {
-  preferenciaVozReal = e.target.value;
-  actualizarNotaVozReal();
-});
-$('voz-formante').addEventListener('change', (e) => {
-  vozFormanteSeleccionada = e.target.value;
-});
-$('btn-cantar-texto').addEventListener('click', cantarTextoSolo);
-$('btn-rep-voz').addEventListener('click', () => {
-  usarVozReal = !usarVozReal;
-  const btn = $('btn-rep-voz');
-  btn.setAttribute('aria-pressed', String(usarVozReal));
-  btn.textContent = usarVozReal ? 'Voz real' : 'Voz formantes';
-  if (melodiaActual && melodiaSonando)
-    reproducirMelodia(progresoMelodia());
-});
 btnCrearMelodia.addEventListener('click', abrirSelectorEstilo);
 btnMelodiaBarra.addEventListener('click', abrirSelectorEstilo);
 $('btn-rep-otra').addEventListener('click', abrirSelectorEstilo);
@@ -6930,6 +6679,18 @@ $('btn-estilo-cancelar').addEventListener('click',
 $('selector-estilo').addEventListener('click', (e) => {
   if (e.target === e.currentTarget) cerrarSelectorEstilo(true);
 });
+$('btn-aviso-descargar').addEventListener('click', irADescargarVoz);
+$('btn-aviso-sin-voz').addEventListener('click', generarSinVoz);
+$('btn-aviso-cancelar').addEventListener('click', () => {
+  cerrarAvisoVoz();
+  cerrarMelodia();
+});
+$('aviso-voz').addEventListener('click', (e) => {
+  if (e.target === e.currentTarget) {
+    cerrarAvisoVoz();
+    cerrarMelodia();
+  }
+});
 $('btn-rep-descargar').addEventListener('click', descargarMelodiaMp3);
 $('btn-rep-parar').addEventListener('click', () => pararMelodia(false));
 $('btn-rep-cerrar').addEventListener('click', cerrarMelodia);
@@ -6950,16 +6711,16 @@ document.addEventListener('keydown', (e) => {
   if (seleccion && (e.key === 'Delete' || e.key === 'Backspace')) {
     e.preventDefault(); eliminarSeleccionada();
   } else if (e.key === 'Escape') {
-    if (!$('selector-estilo').hidden) cerrarSelectorEstilo(true);
+    if (!$('aviso-voz').hidden) { cerrarAvisoVoz(); cerrarMelodia(); }
+    else if (!$('selector-estilo').hidden) cerrarSelectorEstilo(true);
     else if (seleccion) cerrarSeleccion();
     else if (melodiaActual) cerrarMelodia();
   }
 });
 $('btn-rep-play').addEventListener('click', () => {
-  if (!melodiaActual) return;
+  if (!melodiaActual || melodiaGenerando) return;
   if (melodiaSonando) {
     const t = progresoMelodia();
-    cancelarVozReal();
     detenerFuentesMelodia();
     melodiaPausadaEn = t;
     const btn = $('btn-rep-play');

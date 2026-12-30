@@ -155,60 +155,54 @@ vídeo se procesa en tu dispositivo y no sale de él.
    instrumentos y codifica un **MP3 real a 160 kbps** en el propio
    navegador (archivo `cuerdas-melodia-AAAAMMDD-HHMMSS.mp3`).
 
-8. **Texto cantado** 🎙️: en la sección **Texto cantado** del panel
-   escribes una frase (hasta 240 caracteres), eliges la **voz real de
-   tu dispositivo** (automática femenina o masculina —prioriza
-   español— o una voz concreta por nombre e idioma) y la voz para el
-   MP3, y pulsas **Cantar texto**: canta sobre una línea derivada de
-   tus cuerdas (o una escala de Do mayor si no hay) con
-   acompañamiento suave. Si generas una melodía con texto en el
-   cuadro, la voz lo canta sobre la melodía frase a frase,
-   sincronizada con los compases, con la música atenuada para que se
-   entienda y **karaoke** de la sílaba que suena en el reproductor;
-   el botón **Voz real / Voz formantes** cambia entre ambas en
-   directo. Honestidad: en directo es la voz real del dispositivo
-   (`speechSynthesis`), hablada con ritmo y altura ajustadas, no
-   canto afinado nota a nota; y el navegador no entrega ese audio,
-   así que **no puede ir en el MP3**. La descarga lleva la versión
-   cantada por **formantes**, sílaba a sílaba sobre las notas
-   (silabeo español con diptongos, h muda, ll/ch/rr, qu/gu), con la
-   voz elegida (femenina, masculina, solista, infantil, coro mixto,
-   gospel u ooh). Si eliges una voz «en línea», el texto sale de tu
-   dispositivo para sintetizarse; la app lo avisa. El texto y la voz
-   se guardan con la escena.
+8. **Texto cantado solo con DiffSinger** 🎙️: en la sección
+   **Texto cantado** del panel escribes una frase (hasta 240
+   caracteres) y pulsas **Crear melodía** eligiendo estilo. La única
+   voz que canta el texto es **DiffSinger** (CHiAKi, modo estudio):
+   no hay voces del dispositivo ni voz sintetizada para la letra.
+   Si la voz está **descargada en este dispositivo**, la melodía se
+   genera ya con la voz cantando tu texto integrada —progreso
+   «Componiendo → Cantando con DiffSinger → listo» en el
+   reproductor, mezcla en el play y **MP3 con la voz**
+   (`cuerdas-diffsinger-chiaki-AAAAMMDD-HHMMSS.mp3`). Si hay texto
+   pero la voz **no está descargada**, avisa y ofrece ir a
+   descargarla (unos 450 MB, mejor con Wi-Fi) o generar la melodía
+   **sin voz** (el MP3 también iría sin voz, etiquetado en claro).
+   Sin texto, melodía como siempre. El texto se guarda con la
+   escena; escenas antiguas con una voz guardada cargan igual y esa
+   voz se ignora. Los coros de la familia Voces siguen como
+   instrumentos de armonías sostenidas, no cantan la letra.
 
 9. **Modo estudio · Voz cantante DiffSinger** (opcional): en su
-   sección del panel puedes descargar una voz cantante real,
-   **CHiAKi (DiffSinger) v1.8.3**, y que cante tu texto afinado
-   nota a nota sobre la melodía de tu escena, en este dispositivo
-   y sin enviar el texto a ningún servidor. Ojo al peso: es una
-   **descarga única de unos 450 MB** (mejor con Wi-Fi y espacio
-   libre), que queda guardada **en este dispositivo** (OPFS, no en
-   la caché del service worker) hasta que pulses **«Borrar voz»**.
-   Si no abres la sección o no descargas la voz, la app funciona
-   como siempre y no carga nada de esto. Con la voz descargada:
-   escribe la frase en el cuadro **Texto cantado**, elige calidad
+   sección del panel puedes descargar la voz cantante real
+   **CHiAKi (DiffSinger) v1.8.3**, que canta tu texto afinado nota a
+   nota en este dispositivo y sin enviar el texto a ningún servidor.
+   Ojo al peso: es una **descarga única de unos 450 MB** (mejor con
+   Wi-Fi y espacio libre), que queda guardada **en este
+   dispositivo** (OPFS, no en la caché del service worker) hasta que
+   pulses **«Borrar voz»**. Si no la descargas, la app funciona como
+   siempre y las melodías con texto te ofrecerán descargarla o ir
+   sin voz. Con la voz descargada, el flujo principal es **Crear
+   melodía** con texto en el cuadro (arriba); el botón **«Cantar con
+   DiffSinger»** de la sección queda como atajo sobre la melodía
+   actual o una compuesta con tus cuerdas. Elige calidad
    (**Rápido / Equilibrado / Calidad**: 5, 10 o 20 pasos de
-   difusión por etapa; más calidad, más espera) y pulsa **«Cantar con DiffSinger»**. La
-   línea vocal sale de la melodía actual (o se compone con tus
-   cuerdas; sin cuerdas, una frase de unos 15 s), transpuesta a un
-   rango cómodo (Do4–Do5). Generar puede tardar —en el móvil,
-   incluso varios minutos, y más sin WebGPU—; al terminar oyes la
-   **mezcla** de la voz con el acompañamiento suave de la escena
-   (sin la voz de formantes) y puedes bajarla como
-   **«Descargar MP3 con voz DiffSinger»**
-   (`cuerdas-diffsinger-chiaki-AAAAMMDD-HHMMSS.mp3`, 160 kbps).
-   Crédito: **Vocal: CHiAKi (DiffSinger) · v1.8.3**; términos en
-   https://chiaki.ch/en/character/chiaki#chiaki-terms (uso
-   comercial permitido con crédito y versión; no se puede
+   difusión por etapa; más calidad, más espera). La línea vocal sale
+   de la melodía, transpuesta a un rango cómodo (Do4–Do5) y adaptada
+   a las sílabas. Generar puede tardar —en el móvil, incluso varios
+   minutos, y más sin WebGPU—; al terminar oyes la **mezcla** de la
+   voz con el acompañamiento suave de la escena y puedes bajarla en
+   MP3 a 160 kbps. Crédito: **Vocal: CHiAKi (DiffSinger) · v1.8.3**;
+   términos en https://chiaki.ch/en/character/chiaki#chiaki-terms
+   (uso comercial permitido con crédito y versión; no se puede
    redistribuir el voicebank suelto ni cobrar solo por él). Límites
-   honestos: necesita un navegador con OPFS (o la caché del
-   propio módulo como respaldo, nunca la del service worker) y
-   descompresión en el navegador (Chrome/Edge actualizados; si
-   falta algo, la sección lo dice y no descarga nada), la voz
-   extraída ocupa unos 515 MB por dispositivo
-   y la generación en el móvil puede ser lenta o quedarse sin
-   memoria con textos largos en Calidad (prueba Rápido o el PC).
+   honestos: necesita un navegador con OPFS (o la caché del propio
+   módulo como respaldo, nunca la del service worker) y
+   descompresión en el navegador (Chrome/Edge actualizados; si falta
+   algo, la sección lo dice y no descarga nada), la voz extraída
+   ocupa unos 515 MB por dispositivo y la generación en el móvil
+   puede ser lenta o quedarse sin memoria con textos largos en
+   Calidad (prueba Rápido o el PC).
 
 Si no oyes nada, usa el botón **«🔊 Probar sonido»** de la pantalla
 inicial: toca un arpegio sin cámara y te dice si el audio está activo
@@ -317,18 +311,25 @@ así que también canta sin red.
   en LAME, lame.sourceforge.net) enlazado como archivo aparte
   `lame.min.js`, cargado solo al descargar y cacheado por el service
   worker para que la PWA también descargue sin red.
+- **Texto solo DiffSinger** (v26): fuera las voces del dispositivo
+  y la voz de letra por formantes; Crear melodía con texto comprueba
+  si la voz DiffSinger está descargada y, si lo está, genera la
+  mezcla cantada en el reproductor principal y en su MP3; si no,
+  avisa y ofrece descargar el modo estudio o generar sin voz. Los
+  coros quedan como instrumentos.
 - **Modo estudio DiffSinger** (v25): sección plegada en el panel;
-  `estudio-diffsinger.js` solo se carga al abrirla (sin abrirla no
-  se carga ni ese módulo ni onnxruntime) y expone
+  `estudio-diffsinger.js` solo se carga al abrirla o al crear una
+  melodía con texto (sin texto ni abrirla no se carga ni ese módulo
+  ni onnxruntime) y expone
   `window.EstudioDiffSinger` (`estado` / `descargar` / `borrar` /
   `generar`). La descarga de la voz (~450 MB) es explícita, con
   progreso en MB y fase, cancelable si la API acepta señal, y vive
-  en OPFS; el service worker (v25) solo cachea el módulo en el
+  en OPFS; el service worker (v26) solo cachea el módulo en el
   shell y nunca el zip ni los modelos `.onnx`. La línea vocal se
-  extrae monofónica de la melodía actual (canto o línea melódica),
+  extrae monofónica de la melodía actual (línea melódica),
   de una melodía compuesta con las cuerdas o de una frase por
   defecto de ~15 s, transpuesta a Do4–Do5 y adaptada al nº de
-  sílabas; la mezcla (voz + acompañamiento atenuado sin formantes)
+  sílabas; la mezcla (voz + acompañamiento atenuado)
   se renderiza con `OfflineAudioContext` reutilizando
   `programarEvento` y se descarga en MP3 con lamejs, con el nombre
   `cuerdas-diffsinger-chiaki-…`. Crédito visible en la sección:
@@ -382,9 +383,10 @@ con batería en ritmo típico y solo batería, los 8 estilos
 de melodía con diferencias medibles y los coros con voz
 (formantes medibles, rango vocal con transposición por octavas,
 armonías sostenidas con respiraciones y solo coros, silabeo
-español, formantes por vocal diferenciados, asignación
-sílabas-notas, clasificación de voces reales y escena con texto);
-79 pruebas) y los scripts de navegador con cámara
+español, formantes de coro diferenciados, melodía con texto sin
+eventos de voz formantes/dispositivo y escena con texto que ignora
+la voz antigua);
+78 pruebas) y los scripts de navegador con cámara
 falsa (`verificar-pulgares.js` es la verificación de la v10: stub de
 MediaPipe con manos sintéticas guionizadas —pulgares juntos, midiendo
 con la nota en vivo y anclaje al abrir— en móvil y PC, capturas
@@ -437,7 +439,11 @@ pista a ancho completo en móvil, hoja con asa arrastrable, guía de
 estado vacío, miniaturas de escena, manos en blanco/cian y respeto a
 `prefers-reduced-motion`; la lógica de tocar no cambia.
 
-`verificar-estudio.js` es la del modo estudio (v25): con la API
+`verificar-v26.js` es la de texto solo DiffSinger (v26): sin
+selector de voz del dispositivo, crear melodía con texto y voz
+descargada la integra (mezcla y MP3 chiaki), con texto sin descargar
+avisa y ofrece descargar o sin voz, y sin texto melodía normal, en
+móvil y PC. `verificar-estudio.js` es la del modo estudio (v25): con la API
 DiffSinger simulada por un stub servido en lugar de
 `estudio-diffsinger.js` (sin descargar los 450 MB reales), comprueba
 que el módulo no se pide hasta abrir la sección, los estados sin
@@ -445,6 +451,6 @@ descargar / descargando con progreso y cancelación / descargada /
 sin soporte / error, la generación simulada con mezcla y MP3
 válido con nombre `chiaki`, y borrar la voz, en móvil 390 y PC
 1440 sin desborde ni errores de consola (capturas
-`estudio-ui-movil.png` y `estudio-ui-pc.png`). La voz real de
+`estudio-ui-movil.png` y `estudio-ui-pc.png`). La voz de
 450 MB y su tiempo de generación en un móvil de verdad quedan
 pendientes de probar en el dispositivo.
