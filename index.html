@@ -898,6 +898,10 @@
     background:rgba(255,255,255,.08);color:var(--texto);font:inherit;
     font-weight:800;cursor:pointer;padding:10px 12px}
   #btn-estudio-mp3:disabled{opacity:.45;cursor:default}
+  .fila-slider{display:grid;grid-template-columns:74px 1fr;gap:10px;
+    align-items:center;margin:7px 0;font-size:.86rem;color:#e2e8f0}
+  .fila-slider input[type=range]{width:100%;accent-color:#fb7185;
+    min-height:32px}
   #estudio-error{margin-top:11px;border:1px solid rgba(255,93,115,.5);
     background:rgba(255,93,115,.12);border-radius:14px;padding:10px 12px;
     font-size:.86rem;line-height:1.5;color:#ffe4e6;overflow-wrap:anywhere}
@@ -926,7 +930,7 @@
     <ul class="destacados" aria-label="Lo que incluye">
       <li>49 instrumentos con coros y batería</li>
       <li>Escenas guardadas</li>
-      <li>Melodía de 15 s en MP3</li>
+      <li>Canción de 60 s en MP3</li>
       <li>Texto cantado con DiffSinger</li>
     </ul>
 
@@ -1035,18 +1039,48 @@
         <span class="etiqueta-panel">Tipo de acorde <em>suena al elegirlo</em></span>
         <span id="chips-acordes" class="rejilla"></span></div>
       <div class="seccion" id="seccion-melodia">
-        <span class="etiqueta-panel">Melodía de la escena <em>15 s · MP3</em></span>
-        <button id="btn-crear-melodia" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9.5 18V6.2L19 4.4V16"/><circle cx="6.7" cy="18" r="2.9"/><circle cx="16.2" cy="16" r="2.9"/></svg>Crear melodía · 15 s</button>
+        <span class="etiqueta-panel">Melodía de la escena <em>15 s o canción 60 s · MP3</em></span>
+        <span class="segmentado" role="group" aria-label="Duración de la composición" style="margin-bottom:8px">
+          <button id="dur-melodia" class="chip activo" type="button">Melodía · 15 s</button>
+          <button id="dur-cancion" class="chip" type="button">Canción · 60 s</button>
+        </span>
+        <button id="btn-crear-melodia" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9.5 18V6.2L19 4.4V16"/><circle cx="6.7" cy="18" r="2.9"/><circle cx="16.2" cy="16" r="2.9"/></svg>Crear melodía</button>
         <p class="nota-escenas" id="nota-melodia">Al pulsar, elige
           estilo o sentimiento (alegre, triste, épico, tranquilo,
           misterioso, romántico, enérgico, jazz o aleatorio) y compone
-          una melodía de unos 15 segundos solo con las notas e
+          una melodía de 15 s o una canción de 60 s (intro, verso,
+          estribillo y final) solo con las notas e
           instrumentos de las cuerdas que haya en la escena (si hay
           batería, marca el ritmo del estilo; si hay coros, cantan
           armonías sostenidas con respiraciones). Si hay texto en el
           cuadro de abajo y la voz DiffSinger está descargada, la
           melodía ya sale con la voz cantándolo. Podrás oírla y
           descargarla en MP3.</p>
+      </div>
+      <div class="seccion" id="seccion-grabadora">
+        <span class="etiqueta-panel">Grabadora en bucle <em>toca y se repite</em></span>
+        <div class="fila-estudio">
+          <button id="btn-grabar" type="button">⏺ Grabar</button>
+          <button id="btn-grabar-play" type="button" disabled>▶ Bucle</button>
+          <button id="btn-grabar-usar" type="button" disabled>Usar como melodía</button>
+          <button id="btn-grabar-borrar" type="button" disabled>Borrar</button>
+        </div>
+        <label class="fila-voz"><input id="grabar-cuantizar"
+          type="checkbox" checked> Cuantizar al ritmo (112 bpm)</label>
+        <p class="nota-escenas" id="grabar-estado">Pulsa Grabar y
+          atraviesa las cuerdas: lo que toques se repetirá en bucle.
+          Graba encima para añadir capas, y conviértelo en melodía
+          para oírlo y descargarlo en MP3, WAV o MIDI.</p>
+      </div>
+      <div class="seccion" id="seccion-mezclador">
+        <span class="etiqueta-panel">Mezclador y efectos <em>directo y MP3</em></span>
+        <span id="chips-efectos" class="segmentado" role="group"
+          aria-label="Preset de efectos"></span>
+        <div id="sliders-mezcla"></div>
+        <p class="nota-escenas">Volumen por familia, reverb, eco y
+          ecualizador. Se aplica a lo que tocas, a la melodía o
+          canción y a la descarga en MP3. Queda guardado en este
+          dispositivo.</p>
       </div>
       <div class="seccion" id="seccion-texto">
         <span class="etiqueta-panel">Texto cantado <em>solo DiffSinger</em></span>
@@ -1158,6 +1192,9 @@
         <p class="nota-escenas">Se guardan en este dispositivo. Para pasar
           una escena al móvil o al PC, expórtala como archivo JSON e
           impórtala en el otro.</p>
+        <span class="etiqueta-panel">Escenas de fábrica <em>listas para tocar</em></span>
+        <div id="lista-fabrica" class="fila-estudio"></div>
+        <button id="btn-compartir-escena" class="btn-escena" type="button" disabled>Compartir escena por enlace</button>
         <button id="btn-importar-escena" class="btn-escena" type="button">Importar escena (JSON)</button>
         <div class="fila-diagnostico"><button id="btn-diagnostico" type="button" aria-pressed="false">Diagnóstico</button></div>
         <input id="archivo-escena" type="file" accept=".json,application/json" hidden>
@@ -1187,6 +1224,8 @@
     </div>
     <div class="rep-acciones">
       <button id="btn-rep-otra" class="rep-btn" type="button">Otra melodía</button>
+      <button id="btn-rep-wav" class="rep-btn" type="button">WAV</button>
+      <button id="btn-rep-midi" class="rep-btn" type="button">MIDI</button>
       <button id="btn-rep-descargar" class="rep-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10.5M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 19.5h15"/></svg>Descargar MP3</button>
     </div>
   </div>
@@ -1194,7 +1233,7 @@
       aria-labelledby="estilo-titulo" hidden>
     <div class="estilo-tarjeta">
       <h2 id="estilo-titulo" tabindex="-1">¿Qué estilo o sentimiento?</h2>
-      <p>La melodía de 15 s se compondrá solo con las cuerdas de tu
+      <p>Se compondrá solo con las cuerdas de tu
         escena (si hay batería, marcará el ritmo del estilo).</p>
       <div id="rejilla-estilos"></div>
       <button id="btn-estilo-aleatorio" type="button">Aleatorio
@@ -2943,6 +2982,10 @@ var CuerdasLogica = (function () {
       Object.assign(P, porEstilo[estilo.id]);
     }
     var par = elige(P.tempos), tempo = par[0], compases = par[1];
+    if (opciones && opciones.tempo) {
+      tempo = opciones.tempo;
+      compases = Math.max(4, Math.round(15 / (240 / tempo)));
+    }
     var beat = 60 / tempo, duracion = compases * 4 * beat;
     var pool = cuerdas.map(function (c, i) {
       return { idx: i, nota: c.nota, instrumento: c.instrumento,
@@ -3374,8 +3417,201 @@ var CuerdasLogica = (function () {
     return resultado;
   }
 
+
+  // Canción completa (~60 s): intro, verso, estribillo y final,
+  // cada sección una melodía de la escena con el mismo tempo y
+  // estilo, con progresión de acordes I-V-vi-IV en el bajo y
+  // dinámica por sección (intro suave sin batería plena,
+  // estribillo con doblaje de octava, final que resuelve).
+  function generarCancion(cuerdas, semilla, estiloId) {
+    if (!cuerdas || !cuerdas.length) return null;
+    var base = generarMelodia(cuerdas, semilla, estiloId);
+    if (!base) return null;
+    var seccionesDef = [
+      { id: 'intro', nombre: 'Intro', acorde: 'I', semi: 0, vol: 0.72 },
+      { id: 'verso', nombre: 'Verso', acorde: 'V', semi: 7, vol: 0.92 },
+      { id: 'estribillo', nombre: 'Estribillo', acorde: 'vi',
+        semi: 9, vol: 1.08 },
+      { id: 'final', nombre: 'Final', acorde: 'IV', semi: 5, vol: 0.9 }
+    ];
+    var eventos = [], secciones = [], inicio = 0, compasesTotal = 0;
+    seccionesDef.forEach(function (def, idx) {
+      var parte = idx === 0 ? base : generarMelodia(cuerdas,
+        (semilla + idx * 1013904223) >>> 0, base.estilo,
+        { tempo: base.tempo });
+      secciones.push({ id: def.id, nombre: def.nombre,
+        acorde: def.acorde, inicio: inicio, duracion: parte.duracion });
+      parte.eventos.forEach(function (e) {
+        var ev = Object.assign({}, e, { t: e.t + inicio,
+          seccion: def.id, volumen: Math.min(1, e.volumen * def.vol) });
+        if (def.id === 'intro' && e.rol === 'bateria')
+          ev.volumen *= 0.35;
+        if ((e.rol === 'bajo' || e.rol === 'acorde') && def.semi) {
+          var nota = e.nota + def.semi;
+          while (nota > 35) nota -= 12;
+          ev.nota = nota;
+        }
+        eventos.push(ev);
+        if (def.id === 'estribillo' && e.rol === 'melodia'
+            && e.nota + 12 <= 35) {
+          eventos.push(Object.assign({}, ev, { nota: e.nota + 12,
+            volumen: Math.min(1, ev.volumen * 0.38), rol: 'melodia' }));
+        }
+      });
+      inicio += parte.duracion;
+      compasesTotal += parte.compases;
+    });
+    eventos.sort(function (a, b) { return a.t - b.t; });
+    return { semilla: semilla >>> 0, tempo: base.tempo,
+      compases: compasesTotal, duracion: inicio, eventos: eventos,
+      bateria: base.bateria, voces: base.voces, estilo: base.estilo,
+      estiloNombre: base.estiloNombre, estiloIcono: base.estiloIcono,
+      aleatorio: base.aleatorio, esCancion: true,
+      secciones: secciones,
+      progresion: seccionesDef.map(function (d) {
+        return d.acorde; }).join('–') };
+  }
+
+  var EFECTOS_PRESETS = {
+    natural: { nombre: 'Natural', reverb: 0.38, delay: 0,
+      graves: 0, agudos: 0 },
+    sala: { nombre: 'Sala', reverb: 0.55, delay: 0.08,
+      graves: 1, agudos: 1 },
+    catedral: { nombre: 'Catedral', reverb: 0.95, delay: 0.22,
+      graves: -1, agudos: -2 },
+    estadio: { nombre: 'Estadio', reverb: 0.7, delay: 0.38,
+      graves: 3, agudos: 2 },
+    lofi: { nombre: 'Lo-fi', reverb: 0.25, delay: 0.12,
+      graves: 4, agudos: -7 }
+  };
+  function volumenFamilia(volumenes, rol) {
+    if (!volumenes) return 1;
+    var clave = rol === 'acorde' ? 'arpegio' : rol;
+    var v = volumenes[clave];
+    return typeof v === 'number' ? Math.max(0, Math.min(1.5, v)) : 1;
+  }
+
+
+  // Grabadora: cuantizar eventos a la rejilla y convertir una
+  // interpretación grabada en melodía reproducible/descargable.
+  function cuantizarEventos(eventos, bpm, subdivision) {
+    var paso = 60 / (bpm || 112) / (subdivision || 2);
+    return (eventos || []).map(function (e) {
+      return Object.assign({}, e,
+        { t: Math.round(e.t / paso) * paso });
+    }).sort(function (a, b) { return a.t - b.t; });
+  }
+  function grabacionAMelodia(eventos, duracion) {
+    var evs = (eventos || []).slice()
+      .sort(function (a, b) { return a.t - b.t; });
+    var dur = Math.max(2, duracion
+      || (evs.length ? evs[evs.length - 1].t + 1.5 : 2));
+    return { semilla: 0, tempo: 112,
+      compases: Math.max(1, Math.round(dur / (240 / 112))),
+      duracion: dur, eventos: evs, bateria: 0, voces: 0,
+      estilo: 'grabacion', estiloNombre: 'Tu grabación',
+      estiloIcono: '⏺️', aleatorio: false, esGrabacion: true };
+  }
+  // Escenas de fábrica: conjuntos listos para tocar/componer.
+  function escenaFabrica(nombre, defs) {
+    return { app: 'cuerdas-en-el-aire', version: 1,
+      id: 'fabrica-' + nombre.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+      nombre: nombre, creada: '2026-12-30T00:00:00.000Z', texto: '',
+      cuerdas: defs.map(function (d, i) {
+        var y = 0.86 - i * (0.68 / Math.max(1, defs.length - 1 || 1));
+        return { ax: 0.08, ay: Math.round(y * 1000) / 1000,
+          bx: 0.92, by: Math.round(y * 1000) / 1000,
+          nota: d[0], instrumento: d[1], grupo: d[2] || null,
+          acorde: null, esFundamental: i === 0, origen: 'fabrica' };
+      }) };
+  }
+  var ESCENAS_FABRICA = [
+    escenaFabrica('Arpa de cristal', [[12,'arpa'],[16,'arpa'],
+      [19,'caja-musica'],[24,'arpa'],[28,'kalimba'],[31,'campana']]),
+    escenaFabrica('Banda rock', [[7,'bajo'],[12,'electrica'],
+      [16,'electrica'],[19,'organo'],[24,'guitarra'],
+      [12,'bombo'],[12,'caja'],[12,'hihat-cerrado']]),
+    escenaFabrica('Orquesta', [[5,'contrabajo'],[12,'chelo'],
+      [16,'viola'],[19,'violin'],[24,'flauta'],[26,'trompa'],
+      [28,'campana']]),
+    escenaFabrica('Coro épico', [[12,'coro-masculino'],
+      [16,'coro-femenino'],[19,'coro-mixto'],[24,'coro-ooh'],
+      [7,'bajo'],[12,'bombo'],[12,'tom-grave']]),
+    escenaFabrica('Jazz club', [[9,'contrabajo'],[14,'piano'],
+      [17,'piano'],[21,'saxofon'],[24,'clarinete'],
+      [12,'ride'],[12,'hihat-cerrado'],[12,'caja']])
+  ];
+  // Compartir escena por enlace: JSON compacto en base64url.
+  function codificarEscenaURL(escena) {
+    var json = JSON.stringify(escena);
+    var bytes = new TextEncoder().encode(json);
+    var bin = '';
+    bytes.forEach(function (b) { bin += String.fromCharCode(b); });
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_')
+      .replace(/=+$/, '');
+  }
+  function decodificarEscenaURL(texto) {
+    try {
+      var b64 = String(texto || '').replace(/-/g, '+')
+        .replace(/_/g, '/');
+      while (b64.length % 4) b64 += '=';
+      var bin = atob(b64);
+      var bytes = Uint8Array.from(bin, function (c) {
+        return c.charCodeAt(0); });
+      return validarEscena(JSON.parse(
+        new TextDecoder().decode(bytes)));
+    } catch (_) { return null; }
+  }
+  // MIDI estándar (formato 0) de los eventos de la melodía.
+  function eventosAMidi(eventos, tempo) {
+    var ppq = 480, usPorNegra = Math.round(60000000 / (tempo || 112));
+    var notas = [];
+    (eventos || []).forEach(function (e) {
+      var tick = Math.round(e.t * (tempo || 112) / 60 * ppq);
+      var durTicks = Math.max(60,
+        Math.round((e.dur || 0.5) * (tempo || 112) / 60 * ppq));
+      var midi = Math.max(0, Math.min(127, 48 + e.nota));
+      var vel = Math.max(1, Math.min(127,
+        Math.round((e.volumen || 0.8) * 110)));
+      notas.push({ tick: tick, tipo: 0x90, midi: midi, vel: vel });
+      notas.push({ tick: tick + durTicks, tipo: 0x80, midi: midi,
+        vel: 0 });
+    });
+    notas.sort(function (a, b) {
+      return a.tick - b.tick || a.tipo - b.tipo; });
+    var datos = [];
+    function vlq(v) {
+      var partes = [v & 0x7f]; v >>= 7;
+      while (v) { partes.unshift((v & 0x7f) | 0x80); v >>= 7; }
+      partes.forEach(function (x) { datos.push(x); });
+    }
+    datos.push(0, 0xff, 0x51, 3,
+      (usPorNegra >> 16) & 255, (usPorNegra >> 8) & 255,
+      usPorNegra & 255);
+    var ultimo = 0;
+    notas.forEach(function (n) {
+      vlq(Math.max(0, n.tick - ultimo)); ultimo = n.tick;
+      datos.push(n.tipo, n.midi, n.vel);
+    });
+    datos.push(0, 0xff, 0x2f, 0);
+    var cab = [0x4d,0x54,0x68,0x64,0,0,0,6,0,0,0,1,
+      (ppq >> 8) & 255, ppq & 255, 0x4d,0x54,0x72,0x6b,
+      (datos.length >>> 24) & 255, (datos.length >>> 16) & 255,
+      (datos.length >>> 8) & 255, datos.length & 255];
+    return new Uint8Array(cab.concat(datos));
+  }
+
   return {
+    cuantizarEventos: cuantizarEventos,
+    grabacionAMelodia: grabacionAMelodia,
+    ESCENAS_FABRICA: ESCENAS_FABRICA,
+    codificarEscenaURL: codificarEscenaURL,
+    decodificarEscenaURL: decodificarEscenaURL,
+    eventosAMidi: eventosAMidi,
+    EFECTOS_PRESETS: EFECTOS_PRESETS,
+    volumenFamilia: volumenFamilia,
     generarMelodia: generarMelodia,
+    generarCancion: generarCancion,
     ESTILOS_MELODIA: ESTILOS_MELODIA,
     estiloMelodia: estiloMelodia,
     serializarEscena: serializarEscena,
@@ -3455,7 +3691,10 @@ const { serializarEscena, validarEscena, deserializarEscena,
         conservarProvisional, muestrasInstrumento,
         NOTAS_CROMATICAS, NOMBRES_CROMATICOS, TIPOS_ACORDE,
         notasDeAcorde, nombreAcorde, crearGrupoAcorde,
-        MAX_CUERDAS, generarMelodia, ESTILOS_MELODIA,
+        MAX_CUERDAS, generarMelodia, generarCancion, ESTILOS_MELODIA,
+        EFECTOS_PRESETS, volumenFamilia, cuantizarEventos,
+        grabacionAMelodia, ESCENAS_FABRICA, codificarEscenaURL,
+        decodificarEscenaURL, eventosAMidi,
         esVoz, notaVocal, muestrasSilaba,
         silabearTexto } = window.CuerdasLogica;
 
@@ -3632,7 +3871,27 @@ let contadorCargasEscena = 0;
 // AudioContext; pausar = suspender el contexto (congela el reloj).
 let melodiaActual = null;      // {tempo, compases, duracion, eventos,
                                //  texto, vozDiffSinger, bufferMezcla}
-let melodiaGenerando = false;  // componiendo / cantando DiffSinger
+let melodiaGenerando = false;
+let duracionComposicion = 'melodia';
+let mezcla = (() => {
+  const defecto = { preset: 'natural', reverb: 0.38, delay: 0,
+    graves: 0, agudos: 0,
+    volumenes: { melodia: 1, bajo: 1, arpegio: 0.9, bateria: 1,
+      coro: 1 } };
+  try {
+    const guardada = JSON.parse(
+      localStorage.getItem('cuerdas-mezcla-v1') || 'null');
+    if (guardada && guardada.volumenes)
+      return Object.assign(defecto, guardada,
+        { volumenes: Object.assign(defecto.volumenes,
+            guardada.volumenes) });
+  } catch (_) {}
+  return defecto;
+})();
+let nodosEfectos = null;
+let grabadora = { grabando: false, inicio: 0, eventos: [],
+  duracion: 0, reproduciendo: false, fuentes: [], intervalo: null,
+  inicioCtx: 0 }; // 'melodia' 15 s | 'cancion' 60 s  // componiendo / cantando DiffSinger
 let melodiaToken = 0;          // invalida una generación en curso
 let melodiaFuentes = [];       // BufferSources programadas
 let melodiaInicioCtx = 0;      // audioCtx.currentTime al arrancar
@@ -3653,31 +3912,74 @@ let moverArmado = false;      // botón Mover: el próximo arrastre mueve
 let historial = [];
 let contadorIdsCuerda = 0;
 
+
+// Cadena master con ecualizador, compresor, reverb y eco según el
+// mezclador. La usan el directo, el MP3 y la mezcla DiffSinger,
+// para que lo que oyes sea lo que descargas.
+function construirCadenaEfectos(ctxAudio, destino) {
+  const compresor = ctxAudio.createDynamicsCompressor();
+  compresor.threshold.value = -18; compresor.ratio.value = 6;
+  compresor.connect(destino);
+  const eqGraves = ctxAudio.createBiquadFilter();
+  eqGraves.type = 'lowshelf'; eqGraves.frequency.value = 200;
+  eqGraves.gain.value = mezcla.graves;
+  const eqAgudos = ctxAudio.createBiquadFilter();
+  eqAgudos.type = 'highshelf'; eqAgudos.frequency.value = 4200;
+  eqAgudos.gain.value = mezcla.agudos;
+  eqGraves.connect(eqAgudos); eqAgudos.connect(compresor);
+  const entrada = ctxAudio.createGain(); entrada.gain.value = 0.9;
+  entrada.connect(eqGraves);
+  const sr = ctxAudio.sampleRate, durImpulso = 2.4;
+  const impulso = ctxAudio.createBuffer(2,
+    Math.round(sr * durImpulso), sr);
+  let semilla = 246813579;
+  const aleatorio = () => { semilla =
+    (semilla * 1103515245 + 12345) % 2147483648;
+    return semilla / 1073741824 - 1; };
+  for (let canal = 0; canal < 2; canal++) {
+    const datos = impulso.getChannelData(canal);
+    for (let i = 0; i < datos.length; i++)
+      datos[i] = aleatorio()
+        * Math.pow(1 - i / datos.length, 2.2);
+  }
+  const convolver = ctxAudio.createConvolver();
+  convolver.buffer = impulso;
+  const wetReverb = ctxAudio.createGain();
+  wetReverb.gain.value = mezcla.reverb;
+  entrada.connect(convolver); convolver.connect(wetReverb);
+  wetReverb.connect(compresor);
+  const delay = ctxAudio.createDelay(1); delay.delayTime.value = 0.29;
+  const feedback = ctxAudio.createGain(); feedback.gain.value = 0.34;
+  const filtroDelay = ctxAudio.createBiquadFilter();
+  filtroDelay.type = 'lowpass'; filtroDelay.frequency.value = 2600;
+  const wetDelay = ctxAudio.createGain();
+  wetDelay.gain.value = mezcla.delay;
+  entrada.connect(delay); delay.connect(filtroDelay);
+  filtroDelay.connect(feedback); feedback.connect(delay);
+  filtroDelay.connect(wetDelay); wetDelay.connect(compresor);
+  return { entrada, eqGraves, eqAgudos, wetReverb, wetDelay,
+    compresor };
+}
+function aplicarEfectos() {
+  try { localStorage.setItem('cuerdas-mezcla-v1',
+    JSON.stringify(mezcla)); } catch (_) {}
+  escenario.dataset.efectosPreset = mezcla.preset;
+  if (!nodosEfectos || !audioCtx) return;
+  const t = audioCtx.currentTime;
+  nodosEfectos.eqGraves.gain.setTargetAtTime(mezcla.graves, t, 0.05);
+  nodosEfectos.eqAgudos.gain.setTargetAtTime(mezcla.agudos, t, 0.05);
+  nodosEfectos.wetReverb.gain.setTargetAtTime(mezcla.reverb, t, 0.05);
+  nodosEfectos.wetDelay.gain.setTargetAtTime(mezcla.delay, t, 0.05);
+}
+
 // ---------- Audio ----------
 function prepararAudio() {
   if (audioCtx) { audioCtx.resume(); return; }
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) throw new Error('sin-audio');
   audioCtx = new AC();
-  const compresor = audioCtx.createDynamicsCompressor();
-  compresor.threshold.value = -18; compresor.ratio.value = 6;
-  compresor.connect(audioCtx.destination);
-  master = audioCtx.createGain(); master.gain.value = 0.9;
-  master.connect(compresor);
-
-  // Reverb sencilla: convolución con impulso de ruido decreciente estéreo.
-  const durImpulso = 1.8, sr = audioCtx.sampleRate;
-  const impulso = audioCtx.createBuffer(2, Math.round(sr * durImpulso), sr);
-  for (let canal = 0; canal < 2; canal++) {
-    const datos = impulso.getChannelData(canal);
-    for (let i = 0; i < datos.length; i++) {
-      datos[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / datos.length, 2.6);
-    }
-  }
-  const convolver = audioCtx.createConvolver(); convolver.buffer = impulso;
-  const wet = audioCtx.createGain(); wet.gain.value = 0.38;
-  master.connect(convolver); convolver.connect(wet); wet.connect(compresor);
-
+  nodosEfectos = construirCadenaEfectos(audioCtx, audioCtx.destination);
+  master = nodosEfectos.entrada;
   buffersCache.clear(); // buffers por instrumento+nota, bajo demanda
 }
 
@@ -3695,7 +3997,7 @@ function bufferInstrumento(instrumento, indiceNota) {
   return buffersCache.get(clave);
 }
 
-function tocarNota(indice, volumen, instrumento = instrumentoSeleccionado) {
+function tocarNota(indice, volumen, instrumento = instrumentoSeleccionado, pan = 0) {
   if (!audioCtx || !NOTAS[indice]) return;
   // Si el contexto quedó suspendido (política de autoplay, cambio de
   // app…), reanudarlo aquí: sin esto la cuerda destella pero no suena.
@@ -3704,7 +4006,12 @@ function tocarNota(indice, volumen, instrumento = instrumentoSeleccionado) {
   fuente.buffer = bufferInstrumento(instrumento, indice);
   const ganancia = audioCtx.createGain();
   ganancia.gain.value = Math.min(1, Math.max(0.08, volumen));
-  fuente.connect(ganancia); ganancia.connect(master);
+  fuente.connect(ganancia);
+  if (audioCtx.createStereoPanner && pan) {
+    const paneo = audioCtx.createStereoPanner();
+    paneo.pan.value = Math.max(-0.8, Math.min(0.8, pan));
+    ganancia.connect(paneo); paneo.connect(master);
+  } else ganancia.connect(master);
   fuente.start();
 }
 
@@ -3808,7 +4115,8 @@ function programarEvento(ctxAudio, destino, evento, cuando, cache) {
   const fuente = ctxAudio.createBufferSource();
   fuente.buffer = cache.get(clave);
   const ganancia = ctxAudio.createGain();
-  const vol = Math.min(1, Math.max(0.05, evento.volumen));
+  const vol = Math.min(1.2, Math.max(0.03, evento.volumen
+    * volumenFamilia(mezcla.volumenes, evento.rol)));
   ganancia.gain.setValueAtTime(vol, cuando);
   // La batería decae sola: sin fundido que le corte la cola al crash.
   // Las voces sostienen hasta casi el final y respiran al soltar.
@@ -3825,7 +4133,15 @@ function programarEvento(ctxAudio, destino, evento, cuando, cache) {
     ganancia.gain.exponentialRampToValueAtTime(0.001,
       cuando + evento.dur + 0.3);
   }
-  fuente.connect(ganancia); ganancia.connect(destino);
+  fuente.connect(ganancia);
+  const panRol = { bajo: 0, bateria: 0.08, arpegio: -0.25,
+    acorde: -0.15, melodia: 0.15,
+    coro: ((evento.nota % 12) / 11 - 0.5) * 0.7 }[evento.rol] || 0;
+  if (ctxAudio.createStereoPanner && panRol) {
+    const paneo = ctxAudio.createStereoPanner();
+    paneo.pan.value = panRol;
+    ganancia.connect(paneo); paneo.connect(destino);
+  } else ganancia.connect(destino);
   fuente.start(cuando);
   if (esEventoVoz) fuente.stop(cuando + evento.dur + 0.45);
   else if (evento.dur < 2) fuente.stop(cuando + evento.dur
@@ -4017,6 +4333,7 @@ function detalleMelodia() {
       ? `🎲 Aleatorio → ${m.estiloIcono} ${m.estiloNombre}`
       : `${m.estiloIcono} ${m.estiloNombre}`) +
     ` · ${m.tempo} bpm · ${m.compases} compases · ` +
+    (m.esCancion ? `canción ${m.progresion} · ` : '') +
     `${cuerdasFijas.length} cuerda${cuerdasFijas.length === 1 ? '' : 's'} · ` +
     `${m.eventos.length} notas` +
     (m.bateria
@@ -4034,6 +4351,8 @@ function detalleMelodia() {
 function pintarMelodiaActual(fase) {
   if (!melodiaActual) return;
   const m = melodiaActual;
+  document.querySelector('.rep-titulo').firstChild.textContent =
+    m.esCancion ? 'Tu canción' : 'Tu melodía';
   $('rep-detalle').textContent = fase
     ? fase + ' · ' + detalleMelodia() : detalleMelodia();
   reproductor.classList.add('visible');
@@ -4043,6 +4362,9 @@ function pintarMelodiaActual(fase) {
   escenario.dataset.melodiaBateria = String(m.bateria || 0);
   escenario.dataset.melodiaVoces = String(m.voces || 0);
   escenario.dataset.melodiaEstilo = m.estilo;
+  escenario.dataset.melodiaCancion = m.esCancion ? 'si' : 'no';
+  escenario.dataset.melodiaSecciones = m.secciones
+    ? m.secciones.map((x) => x.id).join(',') : '';
   escenario.dataset.melodiaTexto = m.texto ? 'si' : 'no';
   escenario.dataset.melodiaVozDiffSinger =
     m.vozDiffSinger ? 'si' : 'no';
@@ -4070,8 +4392,9 @@ async function crearMelodia(estiloId) {
   const semilla = (Math.random() * 4294967296) >>> 0;
   const textoCanto = ($('texto-canto').value || '').trim();
   melodiaGenerando = true;
-  melodiaActual = generarMelodia(cuerdasFijas, semilla,
-    estiloId || 'aleatorio');
+  melodiaActual = duracionComposicion === 'cancion'
+    ? generarCancion(cuerdasFijas, semilla, estiloId || 'aleatorio')
+    : generarMelodia(cuerdasFijas, semilla, estiloId || 'aleatorio');
   melodiaActual.texto = textoCanto;
   melodiaActual.vozDiffSinger = false;
   melodiaActual.bufferMezcla = null;
@@ -4109,7 +4432,11 @@ async function crearMelodia(estiloId) {
   await cantarMelodiaConDiffSinger(api, token);
 }
 async function cantarMelodiaConDiffSinger(api, token) {
-  const texto = melodiaActual.texto;
+  let texto = melodiaActual.texto;
+  if (melodiaActual.esCancion) {
+    // La letra se repite por secciones hasta llenar la canción.
+    while (texto.length < 170) texto += '. ' + melodiaActual.texto;
+  }
   const pasos = ESTUDIO_CALIDADES.includes($('estudio-calidad').value)
     ? $('estudio-calidad').value : 'equilibrado';
   escenario.dataset.estudioPasos = pasos;
@@ -4280,26 +4607,8 @@ async function descargarMelodiaMp3() {
       const sr = 44100, cola = 0.8;
       const offline = new OfflineAudioContext(2,
         Math.ceil(sr * (melodiaActual.duracion + cola)), sr);
-      const compresor = offline.createDynamicsCompressor();
-      compresor.threshold.value = -18; compresor.ratio.value = 6;
-      compresor.connect(offline.destination);
-      const maestro = offline.createGain(); maestro.gain.value = 0.9;
-      maestro.connect(compresor);
-      const impulso = offline.createBuffer(2, Math.round(sr * 1.8), sr);
-      let semillaImpulso = 1234567;
-      const aleatorio = () => { semillaImpulso =
-        (semillaImpulso * 1103515245 + 12345) % 2147483648;
-        return semillaImpulso / 1073741824 - 1; };
-      for (let canal = 0; canal < 2; canal++) {
-        const datos = impulso.getChannelData(canal);
-        for (let k = 0; k < datos.length; k++)
-          datos[k] = aleatorio() * Math.pow(1 - k / datos.length, 2.6);
-      }
-      const convolver = offline.createConvolver();
-      convolver.buffer = impulso;
-      const wet = offline.createGain(); wet.gain.value = 0.38;
-      maestro.connect(convolver); convolver.connect(wet);
-      wet.connect(compresor);
+      const maestro = construirCadenaEfectos(offline,
+        offline.destination).entrada;
       const cache = new Map();
       melodiaActual.eventos.forEach((e) =>
         programarEvento(offline, maestro, e, e.t, cache));
@@ -4784,26 +5093,8 @@ async function mezclarEstudio(voz, linea) {
     Math.max(durVoz, linea.duracionAcomp || 0) + 0.8);
   const offline = new OfflineAudioContext(2,
     Math.ceil(sr * duracion), sr);
-  const compresor = offline.createDynamicsCompressor();
-  compresor.threshold.value = -18; compresor.ratio.value = 6;
-  compresor.connect(offline.destination);
-  const maestro = offline.createGain(); maestro.gain.value = 0.9;
-  maestro.connect(compresor);
-  const impulso = offline.createBuffer(2, Math.round(sr * 1.8), sr);
-  let semilla = 987654321;
-  const aleatorio = () => { semilla =
-    (semilla * 1103515245 + 12345) % 2147483648;
-    return semilla / 1073741824 - 1; };
-  for (let canal = 0; canal < 2; canal++) {
-    const datos = impulso.getChannelData(canal);
-    for (let i = 0; i < datos.length; i++)
-      datos[i] = aleatorio() * Math.pow(1 - i / datos.length, 2.6);
-  }
-  const convolver = offline.createConvolver();
-  convolver.buffer = impulso;
-  const wet = offline.createGain(); wet.gain.value = 0.22;
-  maestro.connect(convolver); convolver.connect(wet);
-  wet.connect(compresor);
+  const maestro = construirCadenaEfectos(offline,
+    offline.destination).entrada;
   const cache = new Map();
   linea.eventosAcomp.forEach((e) => {
     const atenuado = Object.assign({}, e, {
@@ -5075,6 +5366,7 @@ async function probarSonido() {
 
 // ---------- Cámara y modelo ----------
 function entrarSinCamara() {
+  setTimeout(() => cargarEscenaDeURL(), 350);
   // Producto completo sin permiso de cámara: escenario manual sobre
   // fondo aurora. Todo lo demás (escenas, melodía, MP3) funciona igual.
   errorInicio.classList.remove('visible');
@@ -5552,6 +5844,8 @@ function actualizarPista(numManos) {
 }
 
 function actualizarBotonesCuerdas() {
+  const compartir = $('btn-compartir-escena');
+  if (compartir) compartir.disabled = !cuerdasFijas.length;
   if (seleccion && !cuerdasFijas.includes(seleccion.cuerda)) {
     seleccion = null; moverArmado = false;
   }
@@ -5981,10 +6275,18 @@ construirListaEscenas();
 function pulsarCuerda(c, volumen, pos, velocidad, ahora) {
   const cuerda = cuerdasFijas[c];
   if (!cuerda) return;
-  tocarNota(cuerda.nota, volumen, cuerda.instrumento);
+  tocarNota(cuerda.nota, volumen * volumenFamilia(mezcla.volumenes, 'melodia'), cuerda.instrumento, ((cuerda.a.x + cuerda.b.x) / 2 / Math.max(1, anchoEscenario())) * 1.2 - 0.6);
   cuerda.vibracion = { inicio: ahora, amplitud: 10 + volumen * 22 };
   cuerda.ultimoDisparo = ahora;
   ultimaPulsacion = { cuerda: c, nota: cuerda.nota, velocidad, pos };
+  if (grabadora.grabando) {
+    grabadora.eventos.push({ t: Math.max(0,
+      (ahora - grabadora.inicio) / 1000), dur: 0.9,
+      nota: cuerda.nota, instrumento: cuerda.instrumento,
+      cuerda: c, volumen: Math.min(1, Math.max(0.1, volumen)),
+      rol: 'melodia' });
+    pintarGrabadora();
+  }
   contadorPulsaciones++;
   ultimoEvento = `pluck (${NOTAS[cuerda.nota].nombre} ${cuerda.instrumento})`;
   haTocado = true;
@@ -6591,6 +6893,269 @@ function construirSelectores() {
   escenario.classList.toggle('modo-manual', modoCreacion === 'manual');
   requestAnimationFrame(medirPanel);
 }
+
+
+// ---------- Grabadora en bucle, fábrica, compartir, WAV/MIDI (v27) ----------
+function pintarGrabadora() {
+  const n = grabadora.eventos.length;
+  $('btn-grabar').textContent = grabadora.grabando
+    ? '⏹ Parar grabación' : (n ? '⏺ Grabar capa encima' : '⏺ Grabar');
+  $('btn-grabar-play').disabled = !n || grabadora.grabando;
+  $('btn-grabar-play').textContent = grabadora.reproduciendo
+    ? '⏹ Parar bucle' : '▶ Bucle';
+  $('btn-grabar-usar').disabled = !n;
+  $('btn-grabar-borrar').disabled = !n && !grabadora.grabando;
+  $('grabar-estado').textContent = grabadora.grabando
+    ? `Grabando… ${n} nota${n === 1 ? '' : 's'}. Atraviesa las cuerdas.`
+    : n ? `${n} notas grabadas · ${formatoTiempo(grabadora.duracion)}`
+      + ' de bucle. Reprodúcelo, añade capas o úsalo como melodía.'
+    : 'Pulsa Grabar y atraviesa las cuerdas: lo que toques se '
+      + 'repetirá en bucle.';
+  escenario.dataset.grabadoraEventos = String(n);
+  escenario.dataset.grabadoraGrabando = grabadora.grabando ? 'si' : 'no';
+  escenario.dataset.grabadoraBucle = grabadora.reproduciendo ? 'si' : 'no';
+}
+function pararBucleGrabadora() {
+  grabadora.fuentes.forEach((f) => { try { f.stop(); } catch (_) {} });
+  grabadora.fuentes = [];
+  if (grabadora.intervalo) clearInterval(grabadora.intervalo);
+  grabadora.intervalo = null; grabadora.reproduciendo = false;
+}
+function reproducirBucleGrabadora() {
+  if (!grabadora.eventos.length) return;
+  prepararAudio(); audioCtx.resume();
+  pararBucleGrabadora();
+  grabadora.reproduciendo = true;
+  const dur = Math.max(2, grabadora.duracion);
+  const programarVuelta = (cuando) => {
+    grabadora.eventos.forEach((e) => {
+      grabadora.fuentes.push(programarEvento(audioCtx, master, e,
+        cuando + e.t, buffersCache));
+    });
+  };
+  grabadora.inicioCtx = audioCtx.currentTime + 0.08;
+  programarVuelta(grabadora.inicioCtx);
+  let vueltas = 1;
+  grabadora.intervalo = setInterval(() => {
+    if (!grabadora.reproduciendo) return;
+    const siguiente = grabadora.inicioCtx + vueltas * dur;
+    if (siguiente - audioCtx.currentTime < 0.35) {
+      programarVuelta(siguiente); vueltas++;
+      grabadora.fuentes = grabadora.fuentes.slice(-400);
+    }
+  }, 120);
+  pintarGrabadora();
+}
+function alternarGrabacion() {
+  try { prepararAudio(); } catch (_) {}
+  if (!grabadora.grabando) {
+    if (!cuerdasFijas.length) {
+      avisoTemporal = 'Crea primero alguna cuerda para grabarla';
+      avisoTemporalHasta = performance.now() + 3200; return;
+    }
+    grabadora.grabando = true;
+    grabadora.inicio = performance.now()
+      - (grabadora.eventos.length && grabadora.reproduciendo
+         ? ((audioCtx.currentTime - grabadora.inicioCtx)
+            % Math.max(2, grabadora.duracion)) * 1000 : 0);
+    if (!grabadora.eventos.length) grabadora.duracion = 0;
+    ultimoEvento = 'recording started';
+  } else {
+    grabadora.grabando = false;
+    const dur = (performance.now() - grabadora.inicio) / 1000;
+    grabadora.duracion = Math.max(grabadora.duracion,
+      Math.min(120, Math.max(2, dur)));
+    if ($('grabar-cuantizar').checked)
+      grabadora.eventos = cuantizarEventos(grabadora.eventos, 112, 2);
+    ultimoEvento = `recording stopped (${grabadora.eventos.length} notes)`;
+    if (grabadora.eventos.length) reproducirBucleGrabadora();
+  }
+  pintarGrabadora();
+}
+function usarGrabacionComoMelodia() {
+  if (!grabadora.eventos.length) return;
+  pararBucleGrabadora();
+  melodiaActual = grabacionAMelodia(grabadora.eventos,
+    grabadora.duracion);
+  melodiaActual.texto = ''; melodiaActual.vozDiffSinger = false;
+  melodiaActual.bufferMezcla = null; melodiaActual.gananciaMezcla = 1;
+  melodiaGenerando = false; melodiaPausadaEn = 0;
+  pintarMelodiaActual(); reproducirMelodia(0); pintarGrabadora();
+  ultimoEvento = 'recording as melody';
+}
+function descargarBlob(blob, nombre) {
+  const enlace = document.createElement('a');
+  enlace.href = URL.createObjectURL(blob); enlace.download = nombre;
+  document.body.appendChild(enlace); enlace.click(); enlace.remove();
+  setTimeout(() => URL.revokeObjectURL(enlace.href), 4000);
+}
+async function renderizarMelodiaOffline() {
+  if (melodiaActual.bufferMezcla)
+    return { buffer: melodiaActual.bufferMezcla,
+      ganancia: melodiaActual.gananciaMezcla || 1 };
+  const sr = 44100, cola = 0.8;
+  const offline = new OfflineAudioContext(2,
+    Math.ceil(sr * (melodiaActual.duracion + cola)), sr);
+  const maestro = construirCadenaEfectos(offline,
+    offline.destination).entrada;
+  const cache = new Map();
+  melodiaActual.eventos.forEach((e) =>
+    programarEvento(offline, maestro, e, e.t, cache));
+  return { buffer: await offline.startRendering(), ganancia: 1 };
+}
+function bufferAWav(buffer, ganancia) {
+  const canales = Math.min(2, buffer.numberOfChannels);
+  const sr = buffer.sampleRate, n = buffer.length;
+  const bytes = 44 + n * canales * 2;
+  const vista = new DataView(new ArrayBuffer(bytes));
+  const texto = (o, t) => { for (let i = 0; i < t.length; i++)
+    vista.setUint8(o + i, t.charCodeAt(i)); };
+  texto(0, 'RIFF'); vista.setUint32(4, bytes - 8, true);
+  texto(8, 'WAVEfmt '); vista.setUint32(16, 16, true);
+  vista.setUint16(20, 1, true); vista.setUint16(22, canales, true);
+  vista.setUint32(24, sr, true);
+  vista.setUint32(28, sr * canales * 2, true);
+  vista.setUint16(32, canales * 2, true);
+  vista.setUint16(34, 16, true); texto(36, 'data');
+  vista.setUint32(40, n * canales * 2, true);
+  const datos = [buffer.getChannelData(0),
+    canales > 1 ? buffer.getChannelData(1) : buffer.getChannelData(0)];
+  let o = 44;
+  for (let i = 0; i < n; i++) for (let c = 0; c < canales; c++) {
+    const v = Math.max(-1, Math.min(1, datos[c][i] * (ganancia || 1)));
+    vista.setInt16(o, Math.round(v * 32767), true); o += 2;
+  }
+  return new Blob([vista.buffer], { type: 'audio/wav' });
+}
+async function descargarMelodiaWav() {
+  if (!melodiaActual || melodiaGenerando) return;
+  const { buffer, ganancia } = await renderizarMelodiaOffline();
+  const blob = bufferAWav(buffer, ganancia);
+  const nombre = nombreMp3('cuerdas-melodia').replace(/\.mp3$/, '.wav');
+  descargarBlob(blob, nombre);
+  escenario.dataset.melodiaWavBytes = String(blob.size);
+  ultimoEvento = `melody wav downloaded (${blob.size} bytes)`;
+}
+function descargarMelodiaMidi() {
+  if (!melodiaActual || melodiaGenerando) return;
+  const datos = eventosAMidi(melodiaActual.eventos, melodiaActual.tempo);
+  const blob = new Blob([datos], { type: 'audio/midi' });
+  const nombre = nombreMp3('cuerdas-melodia').replace(/\.mp3$/, '.mid');
+  descargarBlob(blob, nombre);
+  escenario.dataset.melodiaMidiBytes = String(blob.size);
+  ultimoEvento = `melody midi downloaded (${blob.size} bytes)`;
+}
+function construirFabrica() {
+  const cont = $('lista-fabrica'); cont.innerHTML = '';
+  ESCENAS_FABRICA.forEach((escena) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'btn-escena';
+    b.textContent = escena.nombre;
+    b.dataset.fabrica = escena.nombre;
+    b.addEventListener('click', () => {
+      if (cuerdasFijas.length && !confirm(
+        `Cargar «${escena.nombre}» sustituye tus cuerdas. ¿Seguir?`))
+        return;
+      aplicarEscena(validarEscena(JSON.parse(JSON.stringify(escena))));
+      escenario.dataset.fabricaCargada = escena.nombre;
+    });
+    cont.appendChild(b);
+  });
+}
+async function compartirEscena() {
+  if (!cuerdasFijas.length) return;
+  const escena = serializarEscena(cuerdasFijas, anchoEscenario(),
+    window.innerHeight, inputNombreEscena.value.trim() || 'Mi escena',
+    'compartida-' + Date.now(), new Date().toISOString(),
+    { texto: ($('texto-canto').value || '').trim() });
+  const url = location.origin + location.pathname
+    + '#escena=' + codificarEscenaURL(escena);
+  escenario.dataset.enlaceEscena = url;
+  try {
+    if (navigator.share) await navigator.share(
+      { title: 'Cuerdas en el aire', text: escena.nombre, url });
+    else {
+      await navigator.clipboard.writeText(url);
+      avisoTemporal = 'Enlace de la escena copiado';
+      avisoTemporalHasta = performance.now() + 3200;
+    }
+  } catch (_) {}
+  ultimoEvento = 'scene link shared';
+}
+function cargarEscenaDeURL() {
+  const m = location.hash.match(/#escena=([A-Za-z0-9_-]+)/);
+  if (!m) return false;
+  const escena = decodificarEscenaURL(m[1]);
+  if (!escena) return false;
+  aplicarEscena(escena);
+  escenario.dataset.escenaURL = escena.nombre;
+  return true;
+}
+
+// ---------- Mezclador y efectos (v27) ----------
+function construirMezclador() {
+  const chips = $('chips-efectos');
+  chips.innerHTML = '';
+  Object.entries(EFECTOS_PRESETS).forEach(([id, preset]) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip'
+      + (mezcla.preset === id ? ' activo' : '');
+    b.textContent = preset.nombre; b.dataset.preset = id;
+    b.addEventListener('click', () => {
+      Object.assign(mezcla, { preset: id, reverb: preset.reverb,
+        delay: preset.delay, graves: preset.graves,
+        agudos: preset.agudos });
+      aplicarEfectos(); construirMezclador();
+      try { prepararAudio(); tocarNota(19, 0.55, 'piano'); } catch (_) {}
+    });
+    chips.appendChild(b);
+  });
+  const cont = $('sliders-mezcla');
+  cont.innerHTML = '';
+  const filas = [
+    ['Melodía', () => mezcla.volumenes.melodia,
+      (v) => { mezcla.volumenes.melodia = v; }, 0, 1.5, 0.01],
+    ['Bajo', () => mezcla.volumenes.bajo,
+      (v) => { mezcla.volumenes.bajo = v; }, 0, 1.5, 0.01],
+    ['Batería', () => mezcla.volumenes.bateria,
+      (v) => { mezcla.volumenes.bateria = v; }, 0, 1.5, 0.01],
+    ['Coro', () => mezcla.volumenes.coro,
+      (v) => { mezcla.volumenes.coro = v; }, 0, 1.5, 0.01],
+    ['Reverb', () => mezcla.reverb,
+      (v) => { mezcla.reverb = v; mezcla.preset = 'custom'; },
+      0, 1, 0.01],
+    ['Eco', () => mezcla.delay,
+      (v) => { mezcla.delay = v; mezcla.preset = 'custom'; },
+      0, 0.8, 0.01],
+    ['Graves', () => mezcla.graves,
+      (v) => { mezcla.graves = v; mezcla.preset = 'custom'; },
+      -12, 12, 0.5],
+    ['Agudos', () => mezcla.agudos,
+      (v) => { mezcla.agudos = v; mezcla.preset = 'custom'; },
+      -12, 12, 0.5]
+  ];
+  filas.forEach(([nombre, leer, escribir, min, max, paso]) => {
+    const fila = document.createElement('label');
+    fila.className = 'fila-slider';
+    const texto = document.createElement('span');
+    texto.textContent = nombre;
+    const input = document.createElement('input');
+    input.type = 'range'; input.min = min; input.max = max;
+    input.step = paso; input.value = leer();
+    input.setAttribute('aria-label', nombre);
+    input.dataset.slider = nombre;
+    input.addEventListener('input', () => {
+      escribir(parseFloat(input.value)); aplicarEfectos();
+      chips.querySelectorAll('.chip').forEach((c) =>
+        c.classList.toggle('activo',
+          c.dataset.preset === mezcla.preset));
+    });
+    fila.append(texto, input);
+    cont.appendChild(fila);
+  });
+  escenario.dataset.efectosPreset = mezcla.preset;
+}
+
 function fijarModo(modo) {
   modoCreacion = modo;
   // En Manos la nota se mide con los pulgares por defecto: nada de
@@ -6633,6 +7198,20 @@ $('btn-plegar').addEventListener('click', () => {
     ? 'Desplegar controles de nota e instrumento' : 'Plegar controles');
   requestAnimationFrame(medirPanel);
 });
+['dur-melodia', 'dur-cancion'].forEach((id) => {
+  $(id).addEventListener('click', () => {
+    duracionComposicion = id === 'dur-cancion' ? 'cancion' : 'melodia';
+    $('dur-melodia').classList.toggle('activo',
+      duracionComposicion === 'melodia');
+    $('dur-cancion').classList.toggle('activo',
+      duracionComposicion === 'cancion');
+    escenario.dataset.duracionComposicion = duracionComposicion;
+    $('btn-crear-melodia').lastChild.textContent =
+      duracionComposicion === 'cancion'
+        ? 'Crear canción · 60 s' : 'Crear melodía · 15 s';
+  });
+});
+escenario.dataset.duracionComposicion = 'melodia';
 $('btn-diagnostico').addEventListener('click', () => {
   const activo = document.body.classList.toggle('con-diagnostico');
   $('btn-diagnostico').setAttribute('aria-pressed', String(activo));
@@ -6752,7 +7331,23 @@ $('buscar-instrumento').addEventListener('input', (e) => {
   buscar.focus();
   buscar.setSelectionRange(buscar.value.length, buscar.value.length);
 });
-construirSelectores();
+construirSelectores(); construirMezclador(); construirFabrica();
+pintarGrabadora();
+$('btn-grabar').addEventListener('click', alternarGrabacion);
+$('btn-grabar-play').addEventListener('click', () => {
+  if (grabadora.reproduciendo) { pararBucleGrabadora(); pintarGrabadora(); }
+  else reproducirBucleGrabadora();
+});
+$('btn-grabar-usar').addEventListener('click', usarGrabacionComoMelodia);
+$('btn-grabar-borrar').addEventListener('click', () => {
+  pararBucleGrabadora();
+  grabadora = { grabando: false, inicio: 0, eventos: [], duracion: 0,
+    reproduciendo: false, fuentes: [], intervalo: null, inicioCtx: 0 };
+  pintarGrabadora();
+});
+$('btn-rep-wav').addEventListener('click', descargarMelodiaWav);
+$('btn-rep-midi').addEventListener('click', descargarMelodiaMidi);
+$('btn-compartir-escena').addEventListener('click', compartirEscena);
 
 // ---------- Creación y toque manuales (dedo o ratón) ----------
 // Arrastrar desde un punto libre dibuja la cuerda; soltar la fija.

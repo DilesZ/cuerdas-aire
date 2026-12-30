@@ -454,3 +454,30 @@ válido con nombre `chiaki`, y borrar la voz, en móvil 390 y PC
 `estudio-ui-movil.png` y `estudio-ui-pc.png`). La voz de
 450 MB y su tiempo de generación en un móvil de verdad quedan
 pendientes de probar en el dispositivo.
+
+## Novedades v27: grandes saltos en bucle
+
+- **Canción completa de ~60 s**: selector Melodía 15 s / Canción
+  60 s en la sección de melodía. La canción tiene **intro, verso,
+  estribillo y final** con el mismo tempo y estilo, progresión de
+  acordes **I–V–vi–IV** en el bajo, dinámica por sección (intro
+  suave, estribillo con doblaje de octava) y resolución final. Con
+  texto y la voz DiffSinger descargada, la letra se repite por
+  secciones y la canción sale cantada, también en MP3.
+- **Mezclador y efectos**: presets Natural, Sala, Catedral, Estadio
+  y Lo-fi, más sliders de volumen por familia (melodía, bajo,
+  batería, coro), reverb, eco, graves y agudos, con paneo por rol.
+  Se aplica a lo que tocas en directo, a la melodía/canción y a la
+  descarga (la misma cadena master en directo y offline), y queda
+  guardado en el dispositivo.
+- **Grabadora en bucle**: graba lo que tocas cruzando cuerdas,
+  se repite en bucle, permite grabar capas encima, cuantiza al
+  ritmo (112 bpm) y convierte la grabación en melodía para oírla y
+  descargarla.
+- **Escenas de fábrica** (Arpa de cristal, Banda rock, Orquesta,
+  Coro épico, Jazz club) listas para tocar, y **compartir escena
+  por enlace**: la escena viaja codificada en la URL (`#escena=…`)
+  y se carga sola al abrirla, sin cuentas ni servidor.
+- **Exportaciones pro**: además del MP3, **WAV** sin pérdida y
+  **MIDI** estándar de la melodía/canción/grabación desde el
+  reproductor.
