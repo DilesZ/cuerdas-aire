@@ -108,20 +108,30 @@ vídeo se procesa en tu dispositivo y no sale de él.
    **JSON** e impórtala en el otro con «Importar escena (JSON)»
    (al importar se guarda en la lista y se ofrece cargarla).
 7. **Melodía de la escena** 🎵: con cuerdas creadas, botón 🎵 de la
-   barra superior o «Crear melodía (15 s)» en el panel. Compone una
-   melodía de unos **15 segundos solo con las notas e instrumentos
-   de las cuerdas de la escena** (frases pregunta/respuesta, bajo en
-   tiempos fuertes, arpegios si hay acorde, resolución final; con
-   1–2 cuerdas, ritmo y octavas de la misma nota). Si hay cuerdas
-   de **batería**, no tocan la melodía: hacen de **sección rítmica**
-   con el patrón típico (bombo en 1 y 3, caja en 2 y 4, hi-hat en
-   corcheas, abierto en contratiempos, ride de patrón, crash al
-   empezar y al resolver y relleno de toms antes del final; solo
-   suenan las piezas que haya). Si **solo hay batería**, sale un
-   ritmo de 15 segundos con estructura y rellenos. Suena al crearla
-   iluminando la cuerda de cada nota; el reproductor tiene
-   **play/pausa**, **parar**, barra de progreso con tiempos (tocable
-   para saltar), **🎲 Otra melodía** para componer otra distinta,
+   barra superior o «Crear melodía (15 s)» en el panel. Primero
+   pregunta **estilo o sentimiento**: 😊 Alegre (saltarina, registro
+   agudo), 😢 Triste (lenta, notas largas y descendentes, balada),
+   ⚔️ Épico (acordes en bloque, crescendo, toms y crash),
+   🌙 Tranquilo (muy suave y espaciosa), 🕵️ Misterioso (huecos,
+   registro grave y golpes sueltos), 💖 Romántico (tresillos y
+   arpegios dulces), ⚡ Enérgico (rápida, sincopada, hi-hat en
+   semicorcheas), 🎷 Jazz (swing, bajo caminando y ride) o
+   **🎲 Aleatorio** (elige uno y el reproductor dice cuál tocó);
+   también se puede **cancelar** sin componer nada. Cada estilo
+   cambia de verdad tempo, ritmo, registro, dinámica, bajo,
+   arpegios y patrón de batería, componiendo unos **15 segundos
+   solo con las notas e instrumentos de las cuerdas de la escena**
+   (frases pregunta/respuesta y resolución final; con 1–2 cuerdas,
+   ritmo y octavas de la misma nota). Si hay cuerdas de
+   **batería**, no tocan la melodía: hacen de **sección rítmica**
+   con el patrón del estilo (rock en alegre, balada suave en
+   triste/tranquilo, swing con ride en jazz, toms y crash en
+   épico…; solo suenan las piezas que haya). Si **solo hay
+   batería**, sale un ritmo de 15 segundos con la estructura del
+   estilo. Suena al crearla iluminando la cuerda de cada nota y el
+   reproductor muestra el estilo elegido; tiene **play/pausa**,
+   **parar**, barra de progreso con tiempos (tocable para saltar),
+   **🎲 Otra melodía** para volver a elegir estilo y componer otra,
    **✕** para cerrar la ventana y descartar la melodía (para el
    audio; no es pausa) y **⬇ Descargar MP3**: renderiza offline con los mismos
    instrumentos y codifica un **MP3 real a 160 kbps** en el propio
@@ -309,7 +319,10 @@ cerrar la melodía; captura `seleccion-cuerda-movil.png`);
 piezas en móvil 390/360 sin desborde, crear bombo y caja en manual,
 cruzarlas barriendo, guardar/cargar la escena, melodía solo
 batería con descarga MP3 validada y melodía con sección rítmica en
-PC, capturas `v20-bateria-*.png`).
+PC, capturas `v20-bateria-*.png`); `verificar-estilos.js` es la de
+la v21 (🎵 abre el selector, cancelar no compone, Triste genera con
+su estilo mostrado, Otra → Aleatorio muestra cuál tocó, descarga
+MP3 válida y selector en PC, captura `v21-selector-estilo-movil.png`).
 Crear y pulsar con manos reales no se pudo probar en el entorno de
 desarrollo (sin cámara física): queda pendiente probarlo con una
 cámara de verdad.

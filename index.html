@@ -483,6 +483,51 @@
     #sel-info{display:none}
     .sel-btn{font-size:.82rem;padding:7px 10px}
   }
+  /* ===== v21: selector de estilo/sentimiento de la melodía ===== */
+  #selector-estilo{position:fixed;inset:0;z-index:14;display:flex;
+    align-items:center;justify-content:center;padding:14px;
+    background:rgba(4,6,18,.62);backdrop-filter:blur(10px) saturate(1.3)}
+  #selector-estilo[hidden]{display:none}
+  .estilo-tarjeta{width:min(580px,100%);max-height:calc(100dvh - 28px);
+    overflow-y:auto;border-radius:28px;padding:22px 20px 18px;
+    background:linear-gradient(160deg,rgba(38,30,82,.92),rgba(8,10,26,.94));
+    border:1px solid rgba(255,255,255,.24);
+    box-shadow:0 34px 90px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.2);
+    animation:rep-entra .3s ease;text-align:center}
+  .estilo-tarjeta h2{margin:0;font-size:1.35rem;font-weight:950;
+    letter-spacing:-.02em}
+  .estilo-tarjeta p{margin:7px 4px 16px;color:var(--suave);
+    font-size:.88rem;line-height:1.45}
+  #rejilla-estilos{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+  .btn-estilo{min-height:92px;border-radius:19px;padding:11px 6px 9px;
+    border:1px solid rgba(255,255,255,.18);
+    border-top:4px solid var(--estilo-color,#fff);
+    background:linear-gradient(165deg,rgba(255,255,255,.1),rgba(255,255,255,.03));
+    color:#fff;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:3px;transition:transform .14s,background .14s}
+  .btn-estilo:hover,.btn-estilo:focus-visible{transform:translateY(-2px);
+    background:linear-gradient(165deg,rgba(255,255,255,.19),rgba(255,255,255,.06));
+    outline:2px solid var(--estilo-color,#fff);outline-offset:1px}
+  .btn-estilo .estilo-icono{font-size:1.75rem;line-height:1.1;
+    filter:drop-shadow(0 4px 10px rgba(0,0,0,.45))}
+  .btn-estilo b{font-size:.95rem}
+  .btn-estilo small{color:var(--suave);font-size:.7rem;line-height:1.25}
+  #btn-estilo-aleatorio{width:100%;min-height:54px;margin-top:10px;border:0;
+    border-radius:17px;color:#fff;font-weight:950;font-size:1.02rem;
+    background:linear-gradient(92deg,#f472b6,#a78bfa 55%,#22d3ee);
+    box-shadow:0 14px 34px rgba(167,139,250,.42);
+    transition:transform .15s}
+  #btn-estilo-aleatorio:hover{transform:translateY(-1px)}
+  #btn-estilo-aleatorio small{font-weight:700;opacity:.88}
+  #btn-estilo-cancelar{min-height:46px;margin-top:8px;border:0;
+    background:transparent;color:var(--suave);font-weight:800;
+    font-size:.92rem;padding:9px 22px;border-radius:999px}
+  #btn-estilo-cancelar:hover{background:rgba(255,255,255,.08);color:#fff}
+  @media (max-width:560px){
+    .estilo-tarjeta{padding:18px 14px 14px;border-radius:24px}
+    .btn-estilo{min-height:84px}
+    .btn-estilo b{font-size:.88rem}
+  }
 </style>
 </head>
 <body>
@@ -502,7 +547,7 @@
       <div class="paso"><span class="num">2</span><b>Mide con los pulgares y abre</b>
         <p>Junta las puntas de los pulgares y sepáralos: la nota cambia en vivo con el largo (larga grave, corta aguda, todas las cromáticas de Do3 a Si5). Cuando oigas la que quieres, abre las manos y la cuerda queda fija con esa nota. Manual: arrastra el dedo y suelta. Sin límite práctico (64).</p></div>
       <div class="paso"><span class="num">3</span><b>Atraviésalas</b>
-        <p>Toca las cuerdas fijas atravesándolas con cualquier dedo, como en el vídeo; en manual también con un toque. No se borran solas. <b>Toca un extremo</b> de una cuerda en pantalla para seleccionarla: arrástralo para moverla o elimínala solo a ella, sin borrar la escena. Y puedes <b>guardar escenas</b> con nombre y componer una <b>melodía de 15 s</b> con 🎵 para oírla o descargarla en MP3 (su ventana se cierra y se descarta con ✕).</p></div>
+        <p>Toca las cuerdas fijas atravesándolas con cualquier dedo, como en el vídeo; en manual también con un toque. No se borran solas. <b>Toca un extremo</b> de una cuerda en pantalla para seleccionarla: arrástralo para moverla o elimínala solo a ella, sin borrar la escena. Y puedes <b>guardar escenas</b> con nombre y componer una <b>melodía de 15 s</b> con 🎵 eligiendo estilo o sentimiento (alegre, triste, épico, jazz… o aleatorio) para oírla o descargarla en MP3 (su ventana se cierra y se descarta con ✕).</p></div>
     </div>
 
     <button id="btn-arranque" type="button">Activar cámara y tocar</button><br>
@@ -576,10 +621,13 @@
       <div class="seccion" id="seccion-melodia">
         <span class="etiqueta-panel">Melodía de la escena</span>
         <button id="btn-crear-melodia" type="button">🎵 Crear melodía (15 s)</button>
-        <p class="nota-escenas" id="nota-melodia">Compone una melodía de
-          unos 15 segundos solo con las notas e instrumentos de las
-          cuerdas que haya en la escena (si hay batería, marca el
-          ritmo). Podrás oírla y descargarla en MP3.</p>
+        <p class="nota-escenas" id="nota-melodia">Al pulsar, elige
+          estilo o sentimiento (alegre, triste, épico, tranquilo,
+          misterioso, romántico, enérgico, jazz o aleatorio) y compone
+          una melodía de unos 15 segundos solo con las notas e
+          instrumentos de las cuerdas que haya en la escena (si hay
+          batería, marca el ritmo del estilo). Podrás oírla y
+          descargarla en MP3.</p>
       </div>
       <div class="seccion" id="seccion-escenas">
         <span class="etiqueta-panel">Escenas guardadas</span>
@@ -621,6 +669,18 @@
     <div class="rep-acciones">
       <button id="btn-rep-otra" class="rep-btn" type="button">🎲 Otra melodía</button>
       <button id="btn-rep-descargar" class="rep-btn" type="button">⬇ Descargar MP3</button>
+    </div>
+  </div>
+  <div id="selector-estilo" role="dialog" aria-modal="true"
+      aria-labelledby="estilo-titulo" hidden>
+    <div class="estilo-tarjeta">
+      <h2 id="estilo-titulo" tabindex="-1">¿Qué estilo o sentimiento?</h2>
+      <p>La melodía de 15 s se compondrá solo con las cuerdas de tu
+        escena (si hay batería, marcará el ritmo del estilo).</p>
+      <div id="rejilla-estilos"></div>
+      <button id="btn-estilo-aleatorio" type="button">🎲 Aleatorio
+        <small>· sorpréndeme</small></button><br>
+      <button id="btn-estilo-cancelar" type="button">Cancelar</button>
     </div>
   </div>
   <div id="terminal" title="Diagnóstico técnico" aria-hidden="true"></div>
@@ -1608,6 +1668,34 @@ var CuerdasLogica = (function () {
   }
 
 
+  // Estilos/sentimientos de la melodía generada. Cada uno cambia de
+  // verdad la composición (tempo, ritmo, registro, dinámica, bajo,
+  // arpegios y patrón de batería), siempre solo con las cuerdas de
+  // la escena. «Aleatorio» no está en la lista: elige uno de estos.
+  var ESTILOS_MELODIA = [
+    { id: 'alegre', nombre: 'Alegre', icono: '😊', color: '#fbbf24',
+      descripcion: 'Saltarina y luminosa' },
+    { id: 'triste', nombre: 'Triste', icono: '😢', color: '#60a5fa',
+      descripcion: 'Lenta y descendente' },
+    { id: 'epico', nombre: 'Épico', icono: '⚔️', color: '#fb923c',
+      descripcion: 'Grande y heroica' },
+    { id: 'tranquilo', nombre: 'Tranquilo', icono: '🌙', color: '#34d399',
+      descripcion: 'Suave y espaciosa' },
+    { id: 'misterioso', nombre: 'Misterioso', icono: '🕵️', color: '#a78bfa',
+      descripcion: 'Oscura, con suspense' },
+    { id: 'romantico', nombre: 'Romántico', icono: '💖', color: '#f472b6',
+      descripcion: 'Dulce, en tresillos' },
+    { id: 'energetico', nombre: 'Enérgico', icono: '⚡', color: '#fb7185',
+      descripcion: 'Rápida y sincopada' },
+    { id: 'jazz', nombre: 'Jazz', icono: '🎷', color: '#22d3ee',
+      descripcion: 'Con swing y ride' }
+  ];
+  function estiloMelodia(id) {
+    for (var i = 0; i < ESTILOS_MELODIA.length; i++)
+      if (ESTILOS_MELODIA[i].id === id) return ESTILOS_MELODIA[i];
+    return null;
+  }
+
   // Melodía generada SOLO con las cuerdas de la escena (nota +
   // instrumento de cada una). Unas 15 s: 6 compases a 96, 7 a 112 u
   // 8 a 128 (4/4). Frases pregunta/respuesta con motivo que se repite
@@ -1616,12 +1704,119 @@ var CuerdasLogica = (function () {
   // cuerdas, ritmo y octavas de la misma nota (sin notas ajenas).
   // Devuelve {semilla, tempo, compases, duracion, eventos:[{t, dur,
   // nota, instrumento, cuerda, volumen, rol}]} con t/dur en segundos.
-  function generarMelodia(cuerdas, semilla) {
+  function generarMelodia(cuerdas, semilla, estiloId) {
     if (!cuerdas || !cuerdas.length) return null;
     var rnd = mulberry32((semilla >>> 0) || 1);
     var elige = function (arr) { return arr[Math.floor(rnd() * arr.length)]; };
-    var opciones = [[96, 6], [112, 7], [128, 8]];
-    var par = elige(opciones), tempo = par[0], compases = par[1];
+    // Sin estilo (llamadas antiguas): la composición de siempre.
+    // Con estilo: parámetros propios. «aleatorio» (o un id desconocido)
+    // elige uno de la lista con la misma semilla y lo devuelve para
+    // poder mostrar cuál tocó.
+    var estilo = estiloMelodia(estiloId);
+    var fueAleatorio = false;
+    if (estiloId && !estilo) {
+      estilo = elige(ESTILOS_MELODIA);
+      fueAleatorio = true;
+    }
+    var P = {
+      tempos: [[96, 6], [112, 7], [128, 8]],
+      ritmos: [
+        [0, 1, 2, 3], [0, 0.5, 1, 2, 3], [0, 1, 1.5, 2, 3],
+        [0, 1, 2, 2.5, 3], [0, 0.75, 1.5, 2, 3], [0, 1, 2, 3, 3.5],
+        [0, 1.5, 2, 3], [0, 0.5, 1.5, 2.5, 3]
+      ],
+      durFactor: 1, volGlobal: 1, swing: 0, crece: 0,
+      registro: 'alto', pasos: [-2, -1, -1, 0, 1, 1, 2],
+      pasoRespuesta: -1,
+      bajoPos: [[0, 1], [2, 0.82]],
+      arpegioCada: 2, arpegioPos: [0.5, 1.5, 2.5, 3.5],
+      arpegioVol: 0.34, arpegioAcordes: false,
+      bateria: 'rock', cierreVol: 0.95, cierreAcorde: true,
+      saltosOctava: [0, 1, 0, -1, 0, 1, 1, 0]
+    };
+    if (estilo) {
+      var T = 1 / 3;
+      var porEstilo = {
+        alegre: { tempos: [[112, 7], [128, 8]],
+          ritmos: [[0, 0.5, 1, 2, 2.5, 3], [0, 1, 1.5, 2, 3, 3.5],
+            [0, 0.5, 1.5, 2, 3], [0, 1, 2, 2.5, 3.5]],
+          durFactor: 0.85, volGlobal: 1.02, registro: 'alto',
+          pasos: [-1, 0, 1, 1, 2, 2, 3], pasoRespuesta: 1,
+          bajoPos: [[0, 1], [2, 0.85], [3.5, 0.6]],
+          arpegioCada: 2, arpegioPos: [0.5, 1.5, 2.5, 3.5],
+          arpegioVol: 0.3, bateria: 'rock',
+          saltosOctava: [0, 1, 1, 0, 1, 0, 1, 1] },
+        triste: { tempos: [[64, 4], [80, 5]],
+          ritmos: [[0, 2], [0, 1, 2.5], [0, 2, 3], [0, 1.5, 3]],
+          durFactor: 1.9, volGlobal: 0.72, registro: 'bajo',
+          pasos: [-2, -1, -1, -1, 0, 1], pasoRespuesta: -1,
+          bajoPos: [[0, 1]],
+          arpegioCada: 2, arpegioPos: [0.5, 2.5], arpegioVol: 0.2,
+          bateria: 'balada', cierreVol: 0.68, cierreAcorde: false,
+          saltosOctava: [0, 0, -1, 0, 0, -1, 0, 0] },
+        epico: { tempos: [[80, 5], [96, 6]],
+          ritmos: [[0, 1, 2, 3], [0, 0.5, 1, 2, 3],
+            [0, 1.5, 2, 3.5], [0, 1, 2.5, 3]],
+          durFactor: 1.35, volGlobal: 1.06, crece: 0.4,
+          registro: 'amplio', pasos: [-3, -2, 1, 2, 3, 3],
+          pasoRespuesta: 2,
+          bajoPos: [[0, 1], [1.5, 0.8], [2, 1], [3.5, 0.85]],
+          arpegioCada: 1, arpegioPos: [0, 2], arpegioVol: 0.4,
+          arpegioAcordes: true, bateria: 'epico', cierreVol: 1,
+          saltosOctava: [0, 1, 0, 1, -1, 1, 0, 1] },
+        tranquilo: { tempos: [[64, 4], [80, 5]],
+          ritmos: [[0, 2], [0, 2.5], [0, 1.5, 3], [0, 3]],
+          durFactor: 2.1, volGlobal: 0.58, registro: 'medio',
+          pasos: [-1, -1, 0, 0, 1, 1], pasoRespuesta: -1,
+          bajoPos: [[0, 1], [2, 0.6]],
+          arpegioCada: 2, arpegioPos: [0.5, 2.5], arpegioVol: 0.16,
+          bateria: 'balada', cierreVol: 0.52, cierreAcorde: false,
+          saltosOctava: [0, 0, 0, -1, 0, 0, 1, 0] },
+        misterioso: { tempos: [[80, 5], [96, 6]],
+          ritmos: [[0, 1.5, 3], [0, 0.75, 2.5], [0, 2.25, 3.5],
+            [0, 1, 3.25]],
+          durFactor: 1.25, volGlobal: 0.78, registro: 'bajo',
+          pasos: [-3, -2, 0, 2, 3], pasoRespuesta: -2,
+          bajoPos: [[0, 1], [3, 0.8]],
+          arpegioCada: 1, arpegioPos: [0.75, 2.25], arpegioVol: 0.18,
+          bateria: 'misterioso', cierreVol: 0.72, cierreAcorde: false,
+          saltosOctava: [0, -1, 0, 1, 0, -1, 0, 0] },
+        romantico: { tempos: [[80, 5], [96, 6]],
+          ritmos: [[0, 2 * T, 4 * T, 2, 8 * T],
+            [0, 1, 5 * T, 2, 3], [0, 2 * T, 2, 8 * T, 10 * T]],
+          durFactor: 1.3, volGlobal: 0.82, registro: 'medio',
+          pasos: [-1, -1, 0, 1, 1, 2], pasoRespuesta: -1,
+          bajoPos: [[0, 1], [2, 0.75]],
+          arpegioCada: 1,
+          arpegioPos: [0, T, 2 * T, 1, 4 * T, 5 * T, 2, 7 * T,
+            8 * T, 3, 10 * T, 11 * T],
+          arpegioVol: 0.18, bateria: 'romantico', cierreVol: 0.78,
+          saltosOctava: [0, 1, 0, 0, 1, 0, 0, 1] },
+        energetico: { tempos: [[128, 8], [144, 9]],
+          ritmos: [[0, 0.5, 0.75, 1.5, 2, 2.5, 3, 3.5],
+            [0, 0.75, 1, 1.75, 2.5, 3, 3.75],
+            [0, 0.5, 1, 1.5, 2.25, 3, 3.5]],
+          durFactor: 0.62, volGlobal: 1.05, registro: 'alto',
+          pasos: [-2, -1, 1, 2, 2, 3], pasoRespuesta: 1,
+          bajoPos: [[0, 1], [0.75, 0.7], [2, 0.95], [2.75, 0.7]],
+          arpegioCada: 2,
+          arpegioPos: [0.25, 0.75, 1.25, 1.75, 2.25, 2.75, 3.25, 3.75],
+          arpegioVol: 0.24, bateria: 'energetico', cierreVol: 1,
+          saltosOctava: [0, 1, 1, -1, 1, 1, 0, 1] },
+        jazz: { tempos: [[96, 6], [112, 7]],
+          ritmos: [[0, 1, 1.5, 2.5, 3], [0, 0.5, 1.5, 2, 3.5],
+            [0, 1, 2, 2.5, 3.5], [0, 1.5, 2, 3, 3.5]],
+          durFactor: 0.95, volGlobal: 0.9, swing: 0.17,
+          registro: 'medio', pasos: [-2, -1, -1, 1, 2, 3],
+          pasoRespuesta: -1,
+          bajoPos: [[0, 1], [1, 0.82], [2, 0.92], [3, 0.82]],
+          arpegioCada: 1, arpegioPos: [0.5, 2.5], arpegioVol: 0.28,
+          bateria: 'swing', cierreVol: 0.88,
+          saltosOctava: [0, 1, 0, -1, 1, 0, 1, 0] }
+      };
+      Object.assign(P, porEstilo[estilo.id]);
+    }
+    var par = elige(P.tempos), tempo = par[0], compases = par[1];
     var beat = 60 / tempo, duracion = compases * 4 * beat;
     var pool = cuerdas.map(function (c, i) {
       return { idx: i, nota: c.nota, instrumento: c.instrumento,
@@ -1648,17 +1843,19 @@ var CuerdasLogica = (function () {
     var eventos = [];
     function anade(tBeats, cuerda, nota, durBeats, volumen, rol) {
       if (tBeats >= compases * 4) return;
+      // Swing (jazz): las corcheas a contratiempo se retrasan hacia
+      // el tresillo. Dinámica del estilo y crescendo (épico).
+      var frac = tBeats - Math.floor(tBeats);
+      if (P.swing && Math.abs(frac - 0.5) < 0.01) tBeats += P.swing;
+      var vol = volumen * P.volGlobal
+        * (1 + P.crece * (tBeats / (compases * 4) - 0.5));
       eventos.push({ t: tBeats * beat, dur: durBeats * beat,
         nota: Math.max(0, Math.min(35, nota)),
         instrumento: cuerda.instrumento, cuerda: cuerda.idx,
-        volumen: volumen, rol: rol });
+        volumen: Math.max(0.05, Math.min(1, vol)), rol: rol });
     }
-    // Ritmos de compás (posiciones en beats) para la melodía.
-    var ritmos = [
-      [0, 1, 2, 3], [0, 0.5, 1, 2, 3], [0, 1, 1.5, 2, 3],
-      [0, 1, 2, 2.5, 3], [0, 0.75, 1.5, 2, 3], [0, 1, 2, 3, 3.5],
-      [0, 1.5, 2, 3], [0, 0.5, 1.5, 2.5, 3]
-    ];
+    // Ritmos de compás (posiciones en beats) según el estilo.
+    var ritmos = P.ritmos;
     if (poolMelodia.length && numDistintas <= 2) {
       // Una o dos notas: ostinato rítmico con octavas de la misma
       // clase, llamada y respuesta entre compases pares e impares.
@@ -1666,7 +1863,7 @@ var CuerdasLogica = (function () {
         var n = nota + 12 * dir;
         return (n >= 0 && n <= 35) ? n : nota;
       };
-      var motivo = [0, 1, 0, -1, 0, 1, 1, 0]; // saltos de octava
+      var motivo = P.saltosOctava; // saltos de octava del estilo
       for (var compas = 0; compas < compases; compas++) {
         var base = compas * 4, ultimo = compas === compases - 1;
         var ritmo = ultimo ? [0] : ritmos[Math.floor(rnd() * ritmos.length)];
@@ -1676,7 +1873,7 @@ var CuerdasLogica = (function () {
           if (compas % 2 === 1 && rnd() < 0.5) salto = -salto;
           anade(base + pos, cuerda,
             ultimo ? fundamental.nota : octavaDe(cuerda.nota, salto),
-            ultimo ? 3.6 : (pos % 1 === 0 ? 0.9 : 0.45),
+            ultimo ? 3.6 : (pos % 1 === 0 ? 0.9 : 0.45) * P.durFactor,
             pos === 0 ? 0.95 : 0.7 + rnd() * 0.2, 'melodia');
         });
         if (!ultimo && poolMelodia.length > 1)
@@ -1686,8 +1883,22 @@ var CuerdasLogica = (function () {
       }
     } else if (poolMelodia.length) {
       var mediana = ordenadas[Math.floor(ordenadas.length / 2)].nota;
-      var melodiaPool = ordenadas.filter(function (c) {
-        return c.nota >= mediana; });
+      // Registro según el estilo: alto (mitad aguda), medio (centro),
+      // bajo (mitad grave sin el bajo) o amplio (todo el rango).
+      var melodiaPool;
+      if (P.registro === 'amplio') {
+        melodiaPool = ordenadas.slice();
+      } else if (P.registro === 'medio') {
+        melodiaPool = ordenadas.slice(
+          Math.floor(ordenadas.length * 0.25),
+          Math.max(2, Math.ceil(ordenadas.length * 0.85)));
+      } else if (P.registro === 'bajo') {
+        melodiaPool = ordenadas.slice(1,
+          Math.max(3, Math.ceil(ordenadas.length * 0.65)));
+      } else {
+        melodiaPool = ordenadas.filter(function (c) {
+          return c.nota >= mediana; });
+      }
       if (melodiaPool.length < 2) melodiaPool = ordenadas.slice(-2);
       var bajo = ordenadas[0];
       var segundoBajo = ordenadas.filter(function (c) {
@@ -1708,17 +1919,30 @@ var CuerdasLogica = (function () {
       for (var compas2 = 0; compas2 < compases; compas2++) {
         var base2 = compas2 * 4, ultimo2 = compas2 === compases - 1;
         var respuesta = compas2 % 2 === 1;
-        // Bajo en tiempos fuertes (1 y 3), alternando con la segunda
-        // cuerda grave si la hay.
-        anade(base2, bajo, bajo.nota, 1.8, 0.85, 'bajo');
-        if (!ultimo2) anade(base2 + 2, segundoBajo, segundoBajo.nota,
-          1.6, 0.7, 'bajo');
+        // Bajo según el patrón del estilo (balada: solo el 1; jazz:
+        // caminando en negras; enérgico/épico: sincopado), alternando
+        // con la segunda cuerda grave si la hay. En el cierre, solo
+        // el primer tiempo.
+        P.bajoPos.forEach(function (bp, i) {
+          if (ultimo2 && bp[0] !== 0) return;
+          var cBajo = i % 2 === 0 ? bajo : segundoBajo;
+          anade(base2 + bp[0], cBajo, cBajo.nota,
+            1.8 * Math.min(1.4, P.durFactor), 0.85 * bp[1], 'bajo');
+        });
         // Arpegio del acorde o de las cuerdas medias, suave.
         var arpegio = grupoAcorde || (medias.length >= 2 ? medias : null);
-        if (arpegio && !ultimo2 && compas2 % 2 === 0) {
-          [0.5, 1.5, 2.5, 3.5].forEach(function (pos, i) {
-            var c = arpegio[i % arpegio.length];
-            anade(base2 + pos, c, c.nota, 0.7, 0.34, 'arpegio');
+        if (arpegio && !ultimo2 && compas2 % P.arpegioCada === 0) {
+          P.arpegioPos.forEach(function (pos, i) {
+            if (P.arpegioAcordes) {
+              arpegio.forEach(function (c, j) {
+                anade(base2 + pos + j * 0.03, c, c.nota,
+                  1.6 * P.durFactor, P.arpegioVol, 'acorde');
+              });
+            } else {
+              var c = arpegio[i % arpegio.length];
+              anade(base2 + pos, c, c.nota,
+                0.7 * P.durFactor, P.arpegioVol, 'arpegio');
+            }
           });
         }
         if (ultimo2) {
@@ -1726,8 +1950,9 @@ var CuerdasLogica = (function () {
           var cierre = melodiaPool.filter(function (c) {
             return c.nota % 12 === fundamental.nota % 12; })[0]
             || fundamental;
-          anade(base2, cierre, cierre.nota, 3.6, 0.95, 'melodia');
-          if (grupoAcorde) grupoAcorde.forEach(function (c, i) {
+          anade(base2, cierre, cierre.nota, 3.6, P.cierreVol, 'melodia');
+          if (grupoAcorde && P.cierreAcorde)
+            grupoAcorde.forEach(function (c, i) {
             anade(base2 + i * 0.06, c, c.nota, 3.4, 0.5, 'acorde');
           });
           break;
@@ -1738,13 +1963,14 @@ var CuerdasLogica = (function () {
         var ritmo2 = (compas2 % 4 === 0) ? ritmoMotivo
           : elige(ritmos);
         ritmo2.forEach(function (pos, i) {
-          var paso = elige([-2, -1, -1, 0, 1, 1, 2]);
-          if (respuesta && i === ritmo2.length - 1) paso = -1;
+          var paso = elige(P.pasos);
+          if (respuesta && i === ritmo2.length - 1)
+            paso = P.pasoRespuesta;
           posMelodia = Math.max(0, Math.min(melodiaPool.length - 1,
             posMelodia + paso));
           var cuerda = melodiaPool[posMelodia];
           anade(base2 + pos, cuerda, cuerda.nota,
-            pos % 1 === 0 ? 0.95 : 0.5,
+            (pos % 1 === 0 ? 0.95 : 0.5) * P.durFactor,
             pos === 0 ? 0.95 : 0.68 + rnd() * 0.24, 'melodia');
         });
       }
@@ -1775,6 +2001,129 @@ var CuerdasLogica = (function () {
             anadeBateria(baseB, cajaPieza || 'hihat-abierto'
               || 'hihat-cerrado', 2, 0.9);
           break;
+        }
+        // Patrones de batería por estilo (el rock de siempre sigue
+        // abajo para alegre y sin estilo).
+        if (P.bateria !== 'rock') {
+          var patron = P.bateria;
+          if (patron === 'balada' || patron === 'romantico') {
+            // Balada suave / romántico con corcheas de hi-hat.
+            anadeBateria(baseB, 'bombo', 1, 0.72);
+            anadeBateria(baseB + 2, 'bombo', 1, 0.62);
+            if (cajaPieza) {
+              anadeBateria(baseB + 1, cajaPieza, 0.7, 0.5);
+              anadeBateria(baseB + 3, cajaPieza, 0.7, 0.54);
+            }
+            if (piezas['hihat-cerrado']) {
+              var pasosHat = patron === 'romantico' ? 8 : 4;
+              for (var ph = 0; ph < pasosHat; ph++)
+                anadeBateria(baseB + ph * (4 / pasosHat),
+                  'hihat-cerrado', 0.25, ph % 2 ? 0.2 : 0.3);
+            } else if (piezas.ride) {
+              [0, 1, 2, 3].forEach(function (pos) {
+                anadeBateria(baseB + pos, 'ride', 0.6, 0.22); });
+            }
+            if (relleno) {
+              anadeBateria(baseB + 3, 'tom-agudo', 0.5, 0.5);
+              anadeBateria(baseB + 3.5, 'tom-grave', 0.7, 0.6);
+            }
+          } else if (patron === 'swing') {
+            // Jazz: ride con swing (las corcheas se retrasan en
+            // anade), hi-hat con el pie en 2 y 4, bombo «pluma» en
+            // negras y caja comping sincopada.
+            var plato = piezas.ride ? 'ride' : 'hihat-cerrado';
+            [0, 1, 1.5, 2, 3, 3.5].forEach(function (pos, i) {
+              anadeBateria(baseB + pos, plato, 0.6, i % 2 ? 0.34 : 0.52);
+            });
+            if (piezas.ride && piezas['hihat-cerrado']) {
+              anadeBateria(baseB + 1, 'hihat-cerrado', 0.2, 0.45);
+              anadeBateria(baseB + 3, 'hihat-cerrado', 0.2, 0.45);
+            }
+            [0, 1, 2, 3].forEach(function (pos) {
+              anadeBateria(baseB + pos, 'bombo', 0.8, 0.3); });
+            if (cajaPieza) {
+              var comping = [[1.5, 3], [2.5], [1, 3.5]][compasB % 3];
+              comping.forEach(function (pos) {
+                anadeBateria(baseB + pos, cajaPieza, 0.5, 0.48); });
+            }
+            if (relleno) {
+              anadeBateria(baseB + 3, 'tom-agudo', 0.5, 0.6);
+              anadeBateria(baseB + 3.5, 'tom-grave', 0.7, 0.7);
+            }
+          } else if (patron === 'epico') {
+            // Épico: bombo sincopado, caja fuerte, toms y crash en
+            // las frases.
+            [0, 1.5, 2, 3.5].forEach(function (pos) {
+              anadeBateria(baseB + pos, 'bombo', 1, 0.98); });
+            if (cajaPieza) {
+              anadeBateria(baseB + 1, cajaPieza, 0.7, 1);
+              anadeBateria(baseB + 3, cajaPieza, 0.7, 1);
+            }
+            if (piezas['hihat-cerrado'])
+              for (var pe = 0; pe < 8; pe++)
+                anadeBateria(baseB + pe * 0.5, 'hihat-cerrado', 0.25,
+                  pe % 2 ? 0.34 : 0.5);
+            if (compasB % 2 === 1) {
+              anadeBateria(baseB + 2.5, 'tom-agudo', 0.5, 0.75);
+              anadeBateria(baseB + 3, 'tom-grave', 0.6, 0.85);
+            }
+            if (compasB === Math.floor(compases / 2))
+              anadeBateria(baseB, 'crash', 3, 0.8);
+            if (relleno) {
+              anadeBateria(baseB + 3, 'tom-agudo', 0.4, 0.9);
+              anadeBateria(baseB + 3.25, 'tom-grave', 0.4, 0.95);
+              anadeBateria(baseB + 3.5, 'tom-agudo', 0.4, 0.95);
+              anadeBateria(baseB + 3.75, 'tom-grave', 0.5, 1);
+            }
+          } else if (patron === 'misterioso') {
+            // Misterioso: huecos, ride escaso y golpes sueltos.
+            anadeBateria(baseB, 'bombo', 1.4, 0.8);
+            if (compasB % 2 === 1 && cajaPieza)
+              anadeBateria(baseB + 3, cajaPieza, 0.7, 0.58);
+            if (piezas.ride) {
+              anadeBateria(baseB, 'ride', 0.8, 0.34);
+              anadeBateria(baseB + 2.5, 'ride', 0.8, 0.3);
+            } else if (piezas['hihat-cerrado']) {
+              anadeBateria(baseB + 0.5, 'hihat-cerrado', 0.25, 0.26);
+              anadeBateria(baseB + 2.5, 'hihat-cerrado', 0.25, 0.26);
+            }
+            anadeBateria(baseB + 3.5, 'hihat-abierto', 1, 0.3);
+            if (compasB % 2 === 0)
+              anadeBateria(baseB + 2.25, 'tom-grave', 0.8, 0.55);
+            anadeBateria(baseB + 1.5, 'cencerro', 0.4, 0.2);
+            if (relleno)
+              anadeBateria(baseB + 3.5, 'tom-grave', 0.8, 0.72);
+          } else if (patron === 'energetico') {
+            // Enérgico: bombo sincopado, hi-hat en semicorcheas y
+            // abierto en contratiempos.
+            [0, 0.75, 2, 2.75].forEach(function (pos) {
+              anadeBateria(baseB + pos, 'bombo', 0.8, 0.98); });
+            if (cajaPieza) {
+              anadeBateria(baseB + 1, cajaPieza, 0.7, 1);
+              anadeBateria(baseB + 3, cajaPieza, 0.7, 1);
+            }
+            if (piezas.caja && piezas.clap) {
+              anadeBateria(baseB + 1, 'clap', 0.7, 0.45);
+              anadeBateria(baseB + 3, 'clap', 0.7, 0.45);
+            }
+            if (piezas['hihat-cerrado'])
+              for (var pn = 0; pn < 16; pn++) {
+                if (relleno && pn >= 12) break;
+                anadeBateria(baseB + pn * 0.25, 'hihat-cerrado', 0.15,
+                  pn % 4 === 0 ? 0.5 : (pn % 2 ? 0.22 : 0.36));
+              }
+            [0.5, 1.5, 2.5, 3.5].forEach(function (pos) {
+              anadeBateria(baseB + pos, 'hihat-abierto', 0.6, 0.42); });
+            if (compasB === Math.floor(compases / 2))
+              anadeBateria(baseB, 'crash', 3, 0.66);
+            if (relleno) {
+              anadeBateria(baseB + 3, 'tom-agudo', 0.35, 0.9);
+              anadeBateria(baseB + 3.25, 'tom-agudo', 0.35, 0.95);
+              anadeBateria(baseB + 3.5, 'tom-grave', 0.4, 1);
+              anadeBateria(baseB + 3.75, 'tom-grave', 0.5, 1);
+            }
+          }
+          continue;
         }
         anadeBateria(baseB, 'bombo', 1, 0.95);
         anadeBateria(baseB + 2, 'bombo', 1, 0.9);
@@ -1839,11 +2188,17 @@ var CuerdasLogica = (function () {
     eventos.sort(function (a, b) { return a.t - b.t; });
     return { semilla: semilla >>> 0, tempo: tempo, compases: compases,
              duracion: duracion, eventos: eventos,
-             bateria: numPiezas };
+             bateria: numPiezas,
+             estilo: estilo ? estilo.id : 'libre',
+             estiloNombre: estilo ? estilo.nombre : 'Libre',
+             estiloIcono: estilo ? estilo.icono : '🎵',
+             aleatorio: fueAleatorio };
   }
 
   return {
     generarMelodia: generarMelodia,
+    ESTILOS_MELODIA: ESTILOS_MELODIA,
+    estiloMelodia: estiloMelodia,
     serializarEscena: serializarEscena,
     validarEscena: validarEscena,
     deserializarEscena: deserializarEscena,
@@ -1915,7 +2270,7 @@ const { serializarEscena, validarEscena, deserializarEscena,
         conservarProvisional, muestrasInstrumento,
         NOTAS_CROMATICAS, NOMBRES_CROMATICOS, TIPOS_ACORDE,
         notasDeAcorde, nombreAcorde, crearGrupoAcorde,
-        MAX_CUERDAS, generarMelodia } = window.CuerdasLogica;
+        MAX_CUERDAS, generarMelodia, ESTILOS_MELODIA } = window.CuerdasLogica;
 
 // ---------- Constantes ----------
 const VERSION_MEDIAPIPE = '0.10.14';
@@ -2359,7 +2714,45 @@ function reproducirMelodia(desde) {
   }, 60);
   pintarProgresoMelodia();
 }
-function crearMelodia() {
+// Selector de estilo/sentimiento: al pulsar 🎵 (o «Otra melodía»)
+// se pregunta primero. Si había una melodía sonando, se pausa
+// mientras se elige y cancelar la reanuda donde iba.
+let selectorReanudarEn = null;
+function abrirSelectorEstilo() {
+  if (!cuerdasFijas.length) {
+    avisoTemporal = 'Crea primero alguna cuerda y luego pulsa 🎵 para componer con ella';
+    avisoTemporalHasta = performance.now() + 3600;
+    ultimoEvento = 'melody needs strings';
+    return;
+  }
+  selectorReanudarEn = null;
+  if (melodiaActual && melodiaSonando) {
+    selectorReanudarEn = progresoMelodia();
+    detenerFuentesMelodia();
+    melodiaPausadaEn = selectorReanudarEn;
+    const btn = $('btn-rep-play');
+    btn.textContent = '▶'; btn.title = 'Seguir';
+    btn.setAttribute('aria-label', 'Seguir la melodía');
+    escenario.dataset.melodiaSonando = 'no';
+    pintarProgresoMelodia();
+  }
+  $('selector-estilo').hidden = false;
+  escenario.dataset.selectorEstilo = 'abierto';
+  ultimoEvento = 'melody style asked';
+  $('estilo-titulo').focus({ preventScroll: true });
+}
+function cerrarSelectorEstilo(cancelado) {
+  $('selector-estilo').hidden = true;
+  escenario.dataset.selectorEstilo = 'cerrado';
+  if (cancelado && selectorReanudarEn !== null && melodiaActual)
+    reproducirMelodia(selectorReanudarEn);
+  selectorReanudarEn = null;
+}
+function elegirEstiloMelodia(estiloId) {
+  cerrarSelectorEstilo(false);
+  crearMelodia(estiloId);
+}
+function crearMelodia(estiloId) {
   if (!cuerdasFijas.length) {
     avisoTemporal = 'Crea primero alguna cuerda y luego pulsa 🎵 para componer con ella';
     avisoTemporalHasta = performance.now() + 3600;
@@ -2369,10 +2762,14 @@ function crearMelodia() {
   try { prepararAudio(); } catch (_) {}
   pararMelodia(false);
   const semilla = (Math.random() * 4294967296) >>> 0;
-  melodiaActual = generarMelodia(cuerdasFijas, semilla);
+  melodiaActual = generarMelodia(cuerdasFijas, semilla,
+    estiloId || 'aleatorio');
   melodiaPausadaEn = 0;
   $('rep-detalle').textContent =
-    `${melodiaActual.tempo} bpm · ${melodiaActual.compases} compases · ` +
+    (melodiaActual.aleatorio
+      ? `🎲 Aleatorio → ${melodiaActual.estiloIcono} ${melodiaActual.estiloNombre}`
+      : `${melodiaActual.estiloIcono} ${melodiaActual.estiloNombre}`) +
+    ` · ${melodiaActual.tempo} bpm · ${melodiaActual.compases} compases · ` +
     `${cuerdasFijas.length} cuerda${cuerdasFijas.length === 1 ? '' : 's'} · ` +
     `${melodiaActual.eventos.length} notas` +
     (melodiaActual.bateria
@@ -2383,8 +2780,12 @@ function crearMelodia() {
   escenario.dataset.melodiaDuracion = melodiaActual.duracion.toFixed(2);
   escenario.dataset.melodiaTempo = String(melodiaActual.tempo);
   escenario.dataset.melodiaBateria = String(melodiaActual.bateria || 0);
-  ultimoEvento = `melody created (${melodiaActual.eventos.length} notes, ` +
-    `${melodiaActual.tempo} bpm)`;
+  escenario.dataset.melodiaEstilo = melodiaActual.estilo;
+  escenario.dataset.melodiaEstiloAleatorio =
+    melodiaActual.aleatorio ? 'si' : 'no';
+  ultimoEvento = `melody created (${melodiaActual.estilo}` +
+    `${melodiaActual.aleatorio ? ' via random' : ''}, ` +
+    `${melodiaActual.eventos.length} notes, ${melodiaActual.tempo} bpm)`;
   reproducirMelodia(0);
 }
 // Codificador MP3 libre (lamejs, LGPL-3.0) como archivo aparte
@@ -4002,9 +4403,29 @@ $('btn-diagnostico').addEventListener('click', () => {
   ultimoTerminal = 0;
 });
 window.addEventListener('resize', () => requestAnimationFrame(medirPanel));
-btnCrearMelodia.addEventListener('click', crearMelodia);
-btnMelodiaBarra.addEventListener('click', crearMelodia);
-$('btn-rep-otra').addEventListener('click', crearMelodia);
+btnCrearMelodia.addEventListener('click', abrirSelectorEstilo);
+btnMelodiaBarra.addEventListener('click', abrirSelectorEstilo);
+$('btn-rep-otra').addEventListener('click', abrirSelectorEstilo);
+ESTILOS_MELODIA.forEach((estilo) => {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'btn-estilo';
+  btn.dataset.estilo = estilo.id;
+  btn.style.setProperty('--estilo-color', estilo.color);
+  btn.setAttribute('aria-label',
+    `Melodía ${estilo.nombre}: ${estilo.descripcion}`);
+  btn.innerHTML = `<span class="estilo-icono" aria-hidden="true">${estilo.icono}</span>` +
+    `<b>${estilo.nombre}</b><small>${estilo.descripcion}</small>`;
+  btn.addEventListener('click', () => elegirEstiloMelodia(estilo.id));
+  $('rejilla-estilos').appendChild(btn);
+});
+$('btn-estilo-aleatorio').addEventListener('click',
+  () => elegirEstiloMelodia('aleatorio'));
+$('btn-estilo-cancelar').addEventListener('click',
+  () => cerrarSelectorEstilo(true));
+$('selector-estilo').addEventListener('click', (e) => {
+  if (e.target === e.currentTarget) cerrarSelectorEstilo(true);
+});
 $('btn-rep-descargar').addEventListener('click', descargarMelodiaMp3);
 $('btn-rep-parar').addEventListener('click', () => pararMelodia(false));
 $('btn-rep-cerrar').addEventListener('click', cerrarMelodia);
@@ -4025,7 +4446,8 @@ document.addEventListener('keydown', (e) => {
   if (seleccion && (e.key === 'Delete' || e.key === 'Backspace')) {
     e.preventDefault(); eliminarSeleccionada();
   } else if (e.key === 'Escape') {
-    if (seleccion) cerrarSeleccion();
+    if (!$('selector-estilo').hidden) cerrarSelectorEstilo(true);
+    else if (seleccion) cerrarSeleccion();
     else if (melodiaActual) cerrarMelodia();
   }
 });
