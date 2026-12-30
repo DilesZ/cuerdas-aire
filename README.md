@@ -12,7 +12,10 @@ vídeo se procesa en tu dispositivo y no sale de él.
 
 ## Cómo se toca
 
-1. Pulsa **«Activar cámara y tocar»** y da permiso de cámara.
+1. Pulsa **«Activar cámara y tocar»** y da permiso de cámara, o
+   **«Tocar sin cámara»** para dibujar las cuerdas con el dedo o el
+   ratón sobre el fondo aurora (escenas, melodía y MP3 funcionan
+   igual, sin pedir ningún permiso).
 2. **Elige instrumento (y tipo de acorde si quieres)** en el panel de
    controles. La nota **no se preselecciona**: en modo Manos se mide
    con los pulgares (ver paso 3); el selector de nota del panel es
@@ -286,7 +289,8 @@ energía en bandas), escena con instrumento nuevo, antiguo y de
 batería conservada, serializar/deserializar escenas con posiciones
 relativas y grupo de acorde conservado, validación de importadas,
 nombre por defecto y guardar/renombrar/borrar en lista, melodía
-con batería en ritmo típico y solo batería; 65 pruebas) y los scripts de navegador con cámara
+con batería en ritmo típico y solo batería, y los 8 estilos
+de melodía con diferencias medibles; 70 pruebas) y los scripts de navegador con cámara
 falsa (`verificar-pulgares.js` es la verificación de la v10: stub de
 MediaPipe con manos sintéticas guionizadas —pulgares juntos, midiendo
 con la nota en vivo y anclaje al abrir— en móvil y PC, capturas
@@ -326,3 +330,15 @@ MP3 válida y selector en PC, captura `v21-selector-estilo-movil.png`).
 Crear y pulsar con manos reales no se pudo probar en el entorno de
 desarrollo (sin cámara física): queda pendiente probarlo con una
 cámara de verdad.
+
+`verificar-v22.js` es la del acabado de producto (v22): capturas de
+inicio, escenario vacío con guía, cuerdas, hoja de instrumentos,
+nota/acorde, escenas con miniatura, selector de estilo, reproductor,
+selección y modo sin cámara en móvil 390/360, 768 y PC 1024/1440
+(`v22-antes-*.png` y `v22-*.png`), con checks de desborde horizontal,
+botones fuera de pantalla, objetivos táctiles y cero errores de
+consola. La v22 es solo interfaz: marca y pasos cortos en el inicio,
+iconos SVG consistentes en barra/panel/reproductor/selección/escenas,
+pista a ancho completo en móvil, hoja con asa arrastrable, guía de
+estado vacío, miniaturas de escena, manos en blanco/cian y respeto a
+`prefers-reduced-motion`; la lógica de tocar no cambia.

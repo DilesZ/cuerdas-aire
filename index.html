@@ -528,33 +528,343 @@
     .btn-estilo{min-height:84px}
     .btn-estilo b{font-size:.88rem}
   }
+  /* ===== v22: producto terminado — sistema visual ===== */
+  :root{
+    --fondo:#05060f; --tinta:#f5f7ff; --tinta-2:#c3cbec; --tinta-3:#8f9bc4;
+    --cristal:linear-gradient(165deg,rgba(32,38,74,.82),rgba(8,10,26,.86));
+    --cristal-suave:rgba(255,255,255,.065);
+    --borde-suave:rgba(255,255,255,.14); --borde-fuerte:rgba(255,255,255,.26);
+    --grad:linear-gradient(92deg,#22d3ee,#a78bfa 55%,#f472b6);
+    --grad-suave:linear-gradient(92deg,rgba(34,211,238,.9),rgba(167,139,250,.9));
+    --sombra:0 24px 64px rgba(0,0,0,.55);
+    --r-xl:28px; --r-l:20px; --r-m:15px; --r-s:11px;
+    --trans:180ms cubic-bezier(.22,.9,.32,1);
+  }
+  ::selection{background:rgba(167,139,250,.55);color:#fff}
+  *{-webkit-tap-highlight-color:transparent}
+  button{transition:transform var(--trans),background var(--trans),
+    border-color var(--trans),box-shadow var(--trans),opacity var(--trans)}
+  button:active:not(:disabled){transform:scale(.965)}
+  button:focus-visible,input:focus-visible{
+    outline:2.5px solid #67e8f9;outline-offset:2px}
+  #panel-cuerpo,#chips-instrumentos,#panel,.estilo-tarjeta,#inicio{
+    scrollbar-width:thin;scrollbar-color:rgba(167,139,250,.5) transparent}
+  #panel-cuerpo::-webkit-scrollbar,#chips-instrumentos::-webkit-scrollbar,
+  #panel::-webkit-scrollbar,.estilo-tarjeta::-webkit-scrollbar{width:5px}
+  #panel-cuerpo::-webkit-scrollbar-thumb,
+  #chips-instrumentos::-webkit-scrollbar-thumb,
+  #panel::-webkit-scrollbar-thumb,
+  .estilo-tarjeta::-webkit-scrollbar-thumb{
+    background:rgba(167,139,250,.45);border-radius:99px}
+
+  /* ---------- Inicio de producto ---------- */
+  #inicio{padding:20px 14px calc(20px + env(safe-area-inset-bottom))}
+  .tarjeta{width:min(880px,100%);padding:34px 30px 28px;border-radius:var(--r-xl)}
+  .marca{display:flex;justify-content:center;margin-bottom:14px}
+  .marca svg{width:62px;height:62px;
+    filter:drop-shadow(0 14px 30px rgba(124,58,237,.45))}
+  .eyebrow{font-size:.72rem;font-weight:800;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--tinta-3);margin-bottom:10px}
+  h1{font-size:clamp(2.3rem,7.4vw,3.9rem)}
+  .subtitulo{max-width:560px;margin:14px auto 0;font-size:1.06rem}
+  .destacados{list-style:none;display:flex;flex-wrap:wrap;gap:8px;
+    justify-content:center;margin:20px 0 4px}
+  .destacados li{font-size:.82rem;font-weight:700;color:var(--tinta-2);
+    border:1px solid var(--borde-suave);background:rgba(255,255,255,.055);
+    border-radius:999px;padding:7px 13px}
+  .pasos{gap:12px;margin:22px 0 4px}
+  .paso{border-radius:var(--r-l);padding:18px;text-align:left}
+  .paso-icono{display:inline-flex;width:42px;height:42px;border-radius:13px;
+    align-items:center;justify-content:center;margin-bottom:11px;
+    background:linear-gradient(145deg,rgba(34,211,238,.22),rgba(244,114,182,.2));
+    border:1px solid var(--borde-suave);color:#a5f3fc}
+  .paso-icono svg{width:23px;height:23px}
+  .paso b{font-size:.98rem;margin-bottom:5px}
+  .paso p{font-size:.9rem;line-height:1.5}
+  #btn-arranque{display:inline-flex;align-items:center;gap:11px;
+    margin-top:26px;padding:17px 36px;font-size:1.1rem;border-radius:999px}
+  #btn-arranque svg{width:23px;height:23px}
+  .acciones-inicio{display:flex;gap:10px;justify-content:center;
+    flex-wrap:wrap;margin-top:13px}
+  .acciones-inicio button{display:inline-flex;align-items:center;gap:8px;
+    min-height:48px;border-radius:999px;padding:11px 22px;font-weight:700;
+    border:1px solid var(--borde-fuerte);background:rgba(255,255,255,.06);
+    color:var(--tinta)}
+  .acciones-inicio button:hover{background:rgba(255,255,255,.12)}
+  .acciones-inicio svg{width:20px;height:20px}
+  #btn-sonido{margin-top:0}
+  #sonido-estado{margin-top:11px}
+  .nota{display:flex;gap:8px;align-items:flex-start;justify-content:center;
+    max-width:520px;margin:16px auto 0;text-align:left}
+  .nota svg{width:17px;height:17px;flex:0 0 auto;margin-top:2px;color:#6ee7b7}
+  #error-inicio{border-radius:var(--r-l)}
+
+  /* ---------- Escenario y barra ---------- */
+  #escenario.sin-camara{background:
+      radial-gradient(900px 560px at 12% -8%,rgba(124,58,237,.5),transparent 62%),
+      radial-gradient(850px 600px at 92% 0%,rgba(8,145,178,.45),transparent 60%),
+      radial-gradient(700px 520px at 50% 112%,rgba(219,39,119,.3),transparent 62%),
+      #05060f}
+  #escenario.sin-camara #video{display:none}
+  .barra{gap:8px}
+  .barra .titulo-mini{display:inline-flex;align-items:center;gap:8px;
+    padding:7px 13px 7px 8px;font-size:.95rem}
+  .barra .titulo-mini svg{width:27px;height:27px}
+  .icono-barra{display:inline-flex;align-items:center;justify-content:center;
+    width:44px;height:44px;border-radius:15px;color:#eef1ff}
+  .icono-barra svg{width:21px;height:21px}
+  .icono-barra.destacado{background:var(--grad);border-color:transparent;
+    color:#fff;box-shadow:0 12px 30px rgba(167,139,250,.45)}
+  .icono-barra:disabled{opacity:.34}
+  #pista{border-radius:15px;font-size:.88rem;line-height:1.35;
+    white-space:normal;display:none;align-items:center;min-height:44px}
+  #pista.visible{display:flex}
+  #aviso{top:calc(112px + env(safe-area-inset-top));max-width:min(92vw,560px);
+    white-space:normal;text-align:center;line-height:1.4;border-radius:16px;
+    padding:10px 16px;font-weight:600;box-shadow:var(--sombra)}
+  #guia-vacia{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);
+    z-index:3;text-align:center;pointer-events:none;opacity:0;
+    transition:opacity 420ms ease}
+  #guia-vacia.visible{opacity:1}
+  .guia-cuerdas{display:flex;flex-direction:column;gap:13px;
+    width:min(300px,62vw);margin:0 auto 20px}
+  .guia-cuerdas span{height:3px;border-radius:99px;opacity:.5;
+    animation:ondear 2.8s ease-in-out infinite}
+  .guia-cuerdas span:nth-child(1){background:#fb7185;box-shadow:0 0 16px #fb7185}
+  .guia-cuerdas span:nth-child(2){background:#fbbf24;box-shadow:0 0 16px #fbbf24;animation-delay:.18s}
+  .guia-cuerdas span:nth-child(3){background:#22d3ee;box-shadow:0 0 16px #22d3ee;animation-delay:.36s}
+  #guia-texto{color:rgba(245,247,255,.92);font-size:1.02rem;font-weight:700;
+    line-height:1.5;text-shadow:0 3px 18px rgba(0,0,0,.85)}
+
+  /* ---------- Hoja / panel ---------- */
+  #panel{border-radius:var(--r-xl);padding:6px 12px 12px;
+    background:var(--cristal);box-shadow:var(--sombra),
+    inset 0 1px 0 rgba(255,255,255,.16)}
+  .asa{width:46px;height:5px;border-radius:99px;margin:4px auto 9px;
+    background:rgba(255,255,255,.34);cursor:grab;touch-action:none;
+    padding:0;position:relative}
+  .asa::after{content:"";position:absolute;inset:-13px -30px}
+  .panel-cabecera{gap:8px}
+  .segmentado{background:rgba(255,255,255,.055);border:1px solid var(--borde-suave);
+    border-radius:999px;padding:3px;gap:3px}
+  .segmentado .chip{border:0;background:transparent;border-radius:999px;
+    min-height:40px}
+  .segmentado .chip.activo{background:var(--grad-suave);color:#0b1020;
+    box-shadow:0 7px 20px rgba(103,232,249,.3)}
+  #resumen{border-radius:999px;min-height:46px;display:flex;
+    align-items:center;justify-content:center}
+  #btn-plegar{width:46px;height:46px;min-height:46px;border-radius:15px;
+    display:inline-flex;align-items:center;justify-content:center}
+  #btn-plegar svg{width:21px;height:21px;transition:transform var(--trans)}
+  #btn-plegar.abierto svg{transform:rotate(180deg)}
+  #panel-cuerpo{margin-top:4px;padding-right:4px}
+  .seccion{margin-top:18px}
+  .seccion:first-child{margin-top:8px}
+  .etiqueta-panel{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;
+    font-size:.7rem;letter-spacing:.13em;margin:0 2px 9px}
+  .etiqueta-panel em{font-style:normal;text-transform:none;letter-spacing:0;
+    font-weight:600;color:var(--tinta-3);font-size:.78rem}
+  .chip{border-radius:var(--r-m)}
+  #chips-familias{border:0;background:transparent;padding:0;gap:6px}
+  #chips-familias .chip{border:1px solid var(--borde-suave);
+    background:rgba(255,255,255,.055);border-radius:999px;min-height:40px}
+  #chips-familias .chip.activo{background:var(--grad-suave);color:#0b1020;
+    border-color:transparent}
+  #buscar-instrumento{min-height:44px;border-radius:13px;padding:9px 14px}
+  #buscar-instrumento:focus{border-color:rgba(103,232,249,.6);outline:none;
+    box-shadow:0 0 0 3px rgba(103,232,249,.22)}
+  #chips-instrumentos{gap:8px;max-height:262px}
+  #chips-instrumentos .chip{min-height:62px;border-radius:16px;
+    border-top:0;position:relative;overflow:hidden}
+  #chips-instrumentos .chip::before{content:"";position:absolute;
+    top:0;left:14%;right:14%;height:3px;border-radius:0 0 99px 99px;
+    background:var(--inst-color,#fff);opacity:.9}
+  #chips-instrumentos .chip.activo::before{background:rgba(11,16,32,.55)}
+  .teclas{gap:6px}
+  .tecla{min-height:50px;border-radius:12px}
+  #chips-acordes{gap:7px}
+  #chips-acordes .chip{min-height:46px}
+  #btn-crear-melodia{display:flex;align-items:center;justify-content:center;
+    gap:10px;min-height:54px;border-radius:17px}
+  #btn-crear-melodia svg{width:22px;height:22px}
+  .nota-escenas{font-size:.82rem;line-height:1.5}
+  #nombre-escena{min-height:48px;border-radius:13px}
+  #nombre-escena:focus{border-color:rgba(103,232,249,.6);outline:none;
+    box-shadow:0 0 0 3px rgba(103,232,249,.22)}
+  .btn-escena{min-height:46px;border-radius:13px;
+    display:inline-flex;align-items:center;justify-content:center;gap:7px}
+  .btn-escena svg{width:18px;height:18px}
+  .escena-item{border-radius:17px;padding:8px;gap:8px}
+  .escena-mini{position:relative;flex:0 0 auto;width:64px;height:44px;
+    border-radius:11px;overflow:hidden;
+    background:linear-gradient(150deg,rgba(124,58,237,.4),rgba(8,145,178,.32));
+    border:1px solid var(--borde-suave)}
+  .escena-mini i{position:absolute;height:2.5px;border-radius:99px;
+    transform-origin:0 50%;box-shadow:0 0 7px currentColor}
+  .escena-item .btn-escena{min-width:42px;padding:8px 9px}
+  .sin-escenas{border:1px dashed rgba(255,255,255,.22);border-radius:14px;
+    padding:13px;text-align:center}
+
+  /* ---------- Selección, reproductor y selector ---------- */
+  #acciones-cuerda{border-radius:18px;padding:7px;gap:7px}
+  .sel-btn{display:inline-flex;align-items:center;gap:7px;border-radius:13px;
+    min-height:44px}
+  .sel-btn svg{width:18px;height:18px}
+  #reproductor{border-radius:24px;padding:15px 16px 14px}
+  .rep-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+  .rep-btn svg{width:20px;height:20px}
+  #btn-rep-play svg{width:24px;height:24px}
+  .rep-barra{height:12px}
+  .rep-acciones .rep-btn{min-height:48px}
+  .estilo-tarjeta{border-radius:var(--r-xl);padding:26px 22px 20px}
+  .btn-estilo{border-radius:18px;min-height:98px}
+  #btn-estilo-aleatorio{min-height:56px;border-radius:17px}
+  #estado-carga .caja{background:var(--cristal);border:1px solid var(--borde-suave);
+    border-radius:24px;padding:28px 26px;box-shadow:var(--sombra)}
+
+  @media (min-width:900px){
+    #video,#lienzo{width:calc(100% - 356px)}
+    #panel{width:332px;padding:14px 16px 16px}
+    .asa{display:none}
+    #guia-vacia{left:calc((100% - 356px)/2)}
+    .tarjeta{padding:40px 44px 34px}
+    .pasos{gap:14px}
+    #chips-instrumentos{max-height:338px}
+  }
+  @media (max-width:560px){
+    .tarjeta{padding:26px 18px 24px}
+    .pasos{grid-template-columns:1fr;gap:10px}
+    .paso{display:grid;grid-template-columns:auto 1fr;column-gap:13px;
+      align-items:start;padding:15px}
+    .paso-icono{grid-row:span 2;margin-bottom:0}
+    .barra .titulo-mini{display:none}
+    #pista{font-size:.84rem}
+    #aviso{top:calc(118px + env(safe-area-inset-top))}
+    .escena-mini{width:52px;height:40px}
+    .escena-cargar{padding:8px 10px}
+  }
+  @media (max-height:520px){
+    .marca svg{width:44px;height:44px}
+    .destacados{display:none}
+    #btn-arranque{margin-top:16px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.01ms!important;
+      animation-iteration-count:1!important;transition-duration:.01ms!important}
+    .cuerdas-deco span,.guia-cuerdas span{animation:none}
+  }
+  /* v22 ronda 2: correcciones tras revisar capturas */
+  #aviso{z-index:9}
+  @media (max-width:899px){
+    .barra{flex-wrap:wrap}
+    .barra .acciones{margin-left:auto}
+    #pista{order:3;flex:1 1 100%;min-height:42px;padding:9px 14px}
+    #aviso{top:calc(122px + env(safe-area-inset-top))}
+  }
+  @media (max-width:560px){
+    #inicio{padding:12px 10px calc(14px + env(safe-area-inset-bottom))}
+    .tarjeta{padding:22px 16px 20px;border-radius:24px}
+    .marca{margin-bottom:9px}.marca svg{width:48px;height:48px}
+    .eyebrow{font-size:.64rem;letter-spacing:.13em;margin-bottom:7px}
+    h1{font-size:2.15rem}
+    .subtitulo{font-size:.98rem;margin-top:10px}
+    .destacados{margin:14px 0 2px;gap:6px}
+    .destacados li{font-size:.76rem;padding:6px 10px}
+    .pasos{margin:16px 0 2px;gap:9px}
+    .paso{padding:13px 14px}
+    .paso-icono{width:38px;height:38px;border-radius:12px}
+    .paso p{font-size:.87rem}
+    #btn-arranque{margin-top:18px;padding:15px 30px;font-size:1.04rem;
+      width:100%;justify-content:center}
+    .acciones-inicio{margin-top:10px}
+    .acciones-inicio button{flex:1 1 0;justify-content:center;
+      padding:11px 8px;font-size:.92rem}
+    .escena-mini{width:46px;height:38px}
+    .escena-info{flex:1 1 74px}
+    .escena-nombre{font-size:.87rem}
+    .escena-item .btn-escena{min-width:40px;padding:8px 7px}
+    .escena-cargar{padding:8px 9px}
+  }
+  /* v22 ronda 3: escenas en dos filas en móvil y aviso sin solape */
+  @media (max-width:899px){
+    body.hoja-abierta #aviso{display:none}
+  }
+  @media (max-width:560px){
+    .escena-item{flex-wrap:wrap}
+    .escena-info{flex:1 1 104px}
+    .escena-cargar{order:2}
+    .escena-renombrar{order:3;margin-left:auto}
+    .escena-exportar{order:4}
+    .escena-borrar{order:5}
+  }
+  /* v22 ronda 4: PC sin botón de plegar, tableta con rejilla de 6 */
+  @media (min-width:900px){ #btn-plegar{display:none} }
+  @media (min-width:600px) and (max-width:899px){
+    #chips-instrumentos{grid-template-columns:repeat(6,1fr)}
+    #panel{left:14px;right:14px}
+  }
 </style>
 </head>
 <body>
 
 <main id="inicio">
   <section class="tarjeta" aria-labelledby="titulo">
+    <div class="marca" aria-hidden="true">
+      <svg viewBox="0 0 64 64" fill="none" stroke-linecap="round">
+        <rect x="3" y="3" width="58" height="58" rx="17" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.2)"/>
+        <path d="M13 19h38" stroke="#fb7185" stroke-width="4"/>
+        <path d="M13 27h38" stroke="#fbbf24" stroke-width="4"/>
+        <path d="M13 35h38" stroke="#34d399" stroke-width="4"/>
+        <path d="M13 43h38" stroke="#22d3ee" stroke-width="4"/>
+        <circle cx="13" cy="19" r="3.4" fill="#fff"/><circle cx="51" cy="27" r="3.4" fill="#fff"/>
+        <circle cx="13" cy="35" r="3.4" fill="#fff"/><circle cx="51" cy="43" r="3.4" fill="#fff"/>
+      </svg>
+    </div>
+    <p class="eyebrow">Instrumento en el aire · Sin registro · Gratis</p>
     <h1 id="titulo">Cuerdas <span class="brillo">en el aire</span></h1>
-    <p class="subtitulo">Un arpa invisible que creas tú: las cuerdas quedan
-      fijas en la pantalla, donde tú las pongas, y las tocas
-      atravesándolas con los dedos.</p>
+    <p class="subtitulo">Crea cuerdas invisibles con tus manos, déjalas
+      fijas en la pantalla y tócalas atravesándolas con los dedos.</p>
 
-    <div class="cuerdas-deco" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+    <ul class="destacados" aria-label="Lo que incluye">
+      <li>42 instrumentos + batería</li>
+      <li>Escenas guardadas</li>
+      <li>Melodía de 15 s en MP3</li>
+    </ul>
 
     <div class="pasos">
-      <div class="paso"><span class="num">1</span><b>Elige instrumento (y acorde si quieres)</b>
-        <p>32 instrumentos sintetizados, con filtro por familia y buscador: cuerda (guitarras, banjo, mandolina, sitar, violín, viola, chelo, contrabajo…), viento (flauta, oboe, fagot, saxofón, trompa, tuba, armónica…), tecla (piano, órgano, acordeón), percusión (marimba, xilófono, vibráfono, kalimba, campana, caja de música) y electrónicos. La nota no se preselecciona: la mides tú con los pulgares. Si quieres acorde, elige el tipo (mayor, menor, 7, maj7, m7…) y la raíz también se mide.</p></div>
-      <div class="paso"><span class="num">2</span><b>Mide con los pulgares y abre</b>
-        <p>Junta las puntas de los pulgares y sepáralos: la nota cambia en vivo con el largo (larga grave, corta aguda, todas las cromáticas de Do3 a Si5). Cuando oigas la que quieres, abre las manos y la cuerda queda fija con esa nota. Manual: arrastra el dedo y suelta. Sin límite práctico (64).</p></div>
-      <div class="paso"><span class="num">3</span><b>Atraviésalas</b>
-        <p>Toca las cuerdas fijas atravesándolas con cualquier dedo, como en el vídeo; en manual también con un toque. No se borran solas. <b>Toca un extremo</b> de una cuerda en pantalla para seleccionarla: arrástralo para moverla o elimínala solo a ella, sin borrar la escena. Y puedes <b>guardar escenas</b> con nombre y componer una <b>melodía de 15 s</b> con 🎵 eligiendo estilo o sentimiento (alegre, triste, épico, jazz… o aleatorio) para oírla o descargarla en MP3 (su ventana se cierra y se descarta con ✕).</p></div>
+      <div class="paso">
+        <span class="paso-icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.8"/><circle cx="16.5" cy="15" r="2.8"/></svg></span>
+        <b>1 · Elige instrumento</b>
+        <p>Guitarra, violín, piano, batería… y acorde si quieres.
+          La nota no se preselecciona: la mides tú.</p></div>
+      <div class="paso">
+        <span class="paso-icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 12h16"/><circle cx="4" cy="12" r="2.4" fill="currentColor" stroke="none"/><circle cx="20" cy="12" r="2.4" fill="currentColor" stroke="none"/><path d="M8 7l-2.5 2.5M16 7l2.5 2.5M8 17l-2.5-2.5M16 17l2.5-2.5"/></svg></span>
+        <b>2 · Mide y abre</b>
+        <p>Junta los pulgares y sepáralos: la nota cambia en vivo
+          con el largo. Abre las manos y la cuerda queda fija.</p></div>
+      <div class="paso">
+        <span class="paso-icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h18M3 13h18M3 18h18"/><path d="M15 3v7" stroke-dasharray="2.5 2.5"/></svg></span>
+        <b>3 · Atraviésalas</b>
+        <p>Un cruce, un sonido. Guarda tu escena y compone una
+          melodía con su estilo para oírla o bajarla en MP3.</p></div>
     </div>
 
-    <button id="btn-arranque" type="button">Activar cámara y tocar</button><br>
-    <button id="btn-sonido" type="button">🔊 Probar sonido</button>
+    <button id="btn-arranque" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v10H4z"/><circle cx="12" cy="13" r="3.4"/></svg>
+      Activar cámara y tocar</button>
+    <div class="acciones-inicio">
+      <button id="btn-sin-camara" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 11.5V6a1.8 1.8 0 0 1 3.6 0v4.5l.6-3.2a1.8 1.8 0 0 1 3.5.7l-.9 5.6A7 7 0 0 1 9 20.5c-2.9 0-4.6-1.3-6.2-4.4L.9 12.6a1.9 1.9 0 0 1 3.2-1.8L6 13V7.5A1.8 1.8 0 0 1 9.6 7z" transform="translate(2.5 0) scale(.92)"/></svg>
+        Tocar sin cámara</button>
+      <button id="btn-sonido" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h3.5L12 18.5v-13L7.5 10z" fill="currentColor" stroke="none"/><path d="M15.5 9.5a3.6 3.6 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/></svg>
+        Probar sonido</button>
+    </div>
     <span id="sonido-estado" role="status"></span>
-    <p class="nota">Todo ocurre en tu dispositivo: el vídeo no sale de aquí.
-      Necesita cámara y sonido; funciona mejor con buena luz.</p>
+    <p class="nota">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>
+      Privado por diseño: el vídeo se procesa en tu dispositivo y no
+      sale de aquí. Con buena luz, mejor.</p>
 
     <div id="error-inicio" role="alert">
       <b id="error-titulo">Algo ha fallado</b>
@@ -568,33 +878,38 @@
   <video id="video" playsinline muted autoplay></video>
   <canvas id="lienzo"></canvas>
   <div class="barra">
-    <span class="titulo-mini">Cuerdas</span>
+    <span class="titulo-mini"><svg viewBox="0 0 64 64" fill="none" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="58" height="58" rx="17" fill="rgba(255,255,255,.08)" stroke="rgba(255,255,255,.25)"/><path d="M13 19h38" stroke="#fb7185" stroke-width="5"/><path d="M13 27h38" stroke="#fbbf24" stroke-width="5"/><path d="M13 35h38" stroke="#34d399" stroke-width="5"/><path d="M13 43h38" stroke="#22d3ee" stroke-width="5"/></svg>Cuerdas</span>
     <div id="pista">Junta las puntas de los pulgares para crear tu primera cuerda</div>
     <span class="acciones">
-      <button id="btn-deshacer" class="icono-barra" type="button" disabled aria-label="Deshacer última cuerda" title="Deshacer">↩</button>
-      <button id="btn-borrar" class="icono-barra" type="button" disabled aria-label="Borrar todas las cuerdas" title="Borrar cuerdas">🗑</button>
-      <button id="btn-guardar-escena-barra" class="icono-barra" type="button" disabled aria-label="Guardar escena" title="Guardar escena">💾</button>
-      <button id="btn-melodia-barra" class="icono-barra" type="button" aria-label="Crear melodía con las cuerdas de la escena" title="Crear melodía">🎵</button>
-      <button id="btn-detener" class="icono-barra" type="button" aria-label="Detener cámara" title="Detener cámara">⏻</button>
+      <button id="btn-deshacer" class="icono-barra" type="button" disabled aria-label="Deshacer" title="Deshacer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 6.5 4.5 10.5l4 4"/><path d="M5 10.5h9a5.5 5.5 0 0 1 0 11h-3.5"/></svg></button>
+      <button id="btn-borrar" class="icono-barra" type="button" disabled aria-label="Borrar todas las cuerdas" title="Borrar cuerdas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 6.5h15M9.5 6V4.8A.8.8 0 0 1 10.3 4h3.4a.8.8 0 0 1 .8.8V6M6.5 6.5l.9 12.2A1.8 1.8 0 0 0 9.2 20.4h5.6a1.8 1.8 0 0 0 1.8-1.7l.9-12.2M10 10.5v6M14 10.5v6"/></svg></button>
+      <button id="btn-guardar-escena-barra" class="icono-barra" type="button" disabled aria-label="Guardar escena" title="Guardar escena"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10.5M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 17.5v1.7A1.8 1.8 0 0 0 6.3 21h11.4a1.8 1.8 0 0 0 1.8-1.8v-1.7"/></svg></button>
+      <button id="btn-melodia-barra" class="icono-barra destacado" type="button" aria-label="Crear melodía con las cuerdas de la escena" title="Crear melodía"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9.5 18V6.2L19 4.4V16"/><circle cx="6.7" cy="18" r="2.9"/><circle cx="16.2" cy="16" r="2.9"/></svg></button>
+      <button id="btn-detener" class="icono-barra" type="button" aria-label="Salir del escenario" title="Salir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M12 3.5v8"/><path d="M6.2 6.8a8 8 0 1 0 11.6 0"/></svg></button>
     </span>
   </div>
   <div id="aviso" role="status"></div>
+  <div id="guia-vacia" aria-hidden="true">
+    <div class="guia-cuerdas"><span></span><span></span><span></span></div>
+    <p id="guia-texto">Junta las puntas de los pulgares<br>para crear tu primera cuerda</p>
+  </div>
   <div id="nota-actual" aria-hidden="true"></div>
   <div id="estado-carga"><div class="caja">
     <div class="rueda" aria-hidden="true"></div>
     <p id="estado-texto">Cargando modelo…</p>
   </div></div>
   <div id="panel" class="plegado" aria-label="Controles de creación">
+    <div class="asa" aria-hidden="true"></div>
     <div class="panel-cabecera">
       <span class="segmentado" role="group" aria-label="Modo de creación">
         <button id="modo-manos" class="chip activo" type="button">Manos</button>
         <button id="modo-manual" class="chip" type="button">Manual</button>
       </span>
       <span id="resumen" aria-live="polite">🎸 Guitarra · Medir</span>
-      <button id="btn-plegar" type="button" aria-expanded="false" aria-label="Desplegar controles de nota e instrumento">▴</button>
+      <button id="btn-plegar" type="button" aria-expanded="false" aria-label="Desplegar controles de nota e instrumento"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 14.5 6-6 6 6"/></svg></button>
     </div>
     <div id="panel-cuerpo">
-      <div class="seccion"><span class="etiqueta-panel">Instrumento · 42</span>
+      <div class="seccion"><span class="etiqueta-panel">Instrumento <em>42 · toca para oírlo</em></span>
         <div class="fila-filtros">
           <span id="chips-familias" class="segmentado" role="group"
             aria-label="Familia de instrumentos"></span>
@@ -604,7 +919,7 @@
         <span id="chips-instrumentos" class="rejilla"></span>
         <p id="sin-instrumentos" class="sin-escenas" hidden>Ningún
           instrumento coincide con ese filtro.</p></div>
-      <div class="seccion"><span class="etiqueta-panel">Nota o acorde</span>
+      <div class="seccion"><span class="etiqueta-panel">Nota o acorde <em>o mídela con los pulgares</em></span>
         <div class="fila-selector">
           <span class="segmentado" role="group" aria-label="Nota o acorde">
             <button id="tab-nota" class="chip activo" type="button">Nota</button>
@@ -616,11 +931,11 @@
       </div>
       <div class="seccion"><span id="teclas-notas" class="teclas"></span></div>
       <div class="seccion" id="fila-acordes" style="display:none">
-        <span class="etiqueta-panel">Tipo de acorde</span>
+        <span class="etiqueta-panel">Tipo de acorde <em>suena al elegirlo</em></span>
         <span id="chips-acordes" class="rejilla"></span></div>
       <div class="seccion" id="seccion-melodia">
-        <span class="etiqueta-panel">Melodía de la escena</span>
-        <button id="btn-crear-melodia" type="button">🎵 Crear melodía (15 s)</button>
+        <span class="etiqueta-panel">Melodía de la escena <em>15 s · MP3</em></span>
+        <button id="btn-crear-melodia" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9.5 18V6.2L19 4.4V16"/><circle cx="6.7" cy="18" r="2.9"/><circle cx="16.2" cy="16" r="2.9"/></svg>Crear melodía · 15 s</button>
         <p class="nota-escenas" id="nota-melodia">Al pulsar, elige
           estilo o sentimiento (alegre, triste, épico, tranquilo,
           misterioso, romántico, enérgico, jazz o aleatorio) y compone
@@ -630,17 +945,17 @@
           descargarla en MP3.</p>
       </div>
       <div class="seccion" id="seccion-escenas">
-        <span class="etiqueta-panel">Escenas guardadas</span>
+        <span class="etiqueta-panel">Escenas guardadas <em>en este dispositivo</em></span>
         <div class="fila-guardar">
           <input id="nombre-escena" type="text" maxlength="48"
             placeholder="Nombre de la escena" aria-label="Nombre de la escena">
-          <button id="btn-guardar-escena" class="btn-escena" type="button" disabled>💾 Guardar</button>
+          <button id="btn-guardar-escena" class="btn-escena" type="button" disabled>Guardar escena</button>
         </div>
         <div id="lista-escenas" aria-live="polite"></div>
         <p class="nota-escenas">Se guardan en este dispositivo. Para pasar
-          una escena al móvil o al PC, expórtala como archivo JSON (⬇) e
+          una escena al móvil o al PC, expórtala como archivo JSON e
           impórtala en el otro.</p>
-        <button id="btn-importar-escena" class="btn-escena" type="button">⬆ Importar escena (JSON)</button>
+        <button id="btn-importar-escena" class="btn-escena" type="button">Importar escena (JSON)</button>
         <div class="fila-diagnostico"><button id="btn-diagnostico" type="button" aria-pressed="false">Diagnóstico</button></div>
         <input id="archivo-escena" type="file" accept=".json,application/json" hidden>
       </div>
@@ -648,16 +963,16 @@
   </div>
   <div id="acciones-cuerda" aria-label="Acciones de la cuerda seleccionada">
     <span id="sel-info"></span>
-    <button id="btn-sel-mover" class="sel-btn" type="button" aria-pressed="false" title="Mover la cuerda entera arrastrando">✥ Mover</button>
-    <button id="btn-sel-eliminar" class="sel-btn" type="button" title="Eliminar solo esta cuerda">🗑 Eliminar esta cuerda</button>
-    <button id="btn-sel-cerrar" class="sel-btn" type="button" aria-label="Cerrar selección" title="Cerrar selección">✕</button>
+    <button id="btn-sel-mover" class="sel-btn" type="button" aria-pressed="false" title="Mover la cuerda entera arrastrando"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3 9.5 5.5M12 3l2.5 2.5M12 21l-2.5-2.5M12 21l2.5-2.5M3 12l2.5-2.5M3 12l2.5 2.5M21 12l-2.5-2.5M21 12l-2.5 2.5"/></svg>Mover</button>
+    <button id="btn-sel-eliminar" class="sel-btn" type="button" title="Eliminar solo esta cuerda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 6.5h15M9.5 6V4.8A.8.8 0 0 1 10.3 4h3.4a.8.8 0 0 1 .8.8V6M6.5 6.5l.9 12.2A1.8 1.8 0 0 0 9.2 20.4h5.6a1.8 1.8 0 0 0 1.8-1.7l.9-12.2"/></svg>Eliminar esta cuerda</button>
+    <button id="btn-sel-cerrar" class="sel-btn" type="button" aria-label="Cerrar selección" title="Cerrar selección"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
   </div>
   <div id="reproductor" aria-label="Reproductor de la melodía">
     <div class="rep-cabecera">
-      <span class="rep-titulo">🎵 Tu melodía<small id="rep-detalle"></small></span>
-      <button id="btn-rep-parar" class="rep-btn" type="button" aria-label="Parar y volver al principio" title="Parar">⏹</button>
-      <button id="btn-rep-play" class="rep-btn" type="button" aria-label="Reproducir melodía" title="Reproducir">▶</button>
-      <button id="btn-rep-cerrar" class="rep-btn" type="button" aria-label="Cerrar y descartar la melodía" title="Cerrar y descartar">✕</button>
+      <span class="rep-titulo">Tu melodía<small id="rep-detalle"></small></span>
+      <button id="btn-rep-parar" class="rep-btn" type="button" aria-label="Parar y volver al principio" title="Parar"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2.5"/></svg></button>
+      <button id="btn-rep-play" class="rep-btn" type="button" aria-label="Reproducir melodía" title="Reproducir"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.8v12.4c0 .9 1 1.5 1.8 1L19 13a1.15 1.15 0 0 0 0-2L9.8 4.8C9 4.3 8 4.9 8 5.8Z"/></svg></button>
+      <button id="btn-rep-cerrar" class="rep-btn" type="button" aria-label="Cerrar y descartar la melodía" title="Cerrar y descartar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
     </div>
     <div class="rep-progreso">
       <span id="rep-tiempo">0:00</span>
@@ -667,8 +982,8 @@
       <span id="rep-duracion">0:15</span>
     </div>
     <div class="rep-acciones">
-      <button id="btn-rep-otra" class="rep-btn" type="button">🎲 Otra melodía</button>
-      <button id="btn-rep-descargar" class="rep-btn" type="button">⬇ Descargar MP3</button>
+      <button id="btn-rep-otra" class="rep-btn" type="button">Otra melodía</button>
+      <button id="btn-rep-descargar" class="rep-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10.5M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 19.5h15"/></svg>Descargar MP3</button>
     </div>
   </div>
   <div id="selector-estilo" role="dialog" aria-modal="true"
@@ -678,7 +993,7 @@
       <p>La melodía de 15 s se compondrá solo con las cuerdas de tu
         escena (si hay batería, marcará el ritmo del estilo).</p>
       <div id="rejilla-estilos"></div>
-      <button id="btn-estilo-aleatorio" type="button">🎲 Aleatorio
+      <button id="btn-estilo-aleatorio" type="button">Aleatorio
         <small>· sorpréndeme</small></button><br>
       <button id="btn-estilo-cancelar" type="button">Cancelar</button>
     </div>
@@ -2369,6 +2684,8 @@ const listaEscenasEl = $('lista-escenas');
 const btnImportarEscena = $('btn-importar-escena');
 const btnMelodiaBarra = $('btn-melodia-barra');
 const btnCrearMelodia = $('btn-crear-melodia');
+const ICONO_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.8v12.4c0 .9 1 1.5 1.8 1L19 13a1.15 1.15 0 0 0 0-2L9.8 4.8C9 4.3 8 4.9 8 5.8Z"/></svg>';
+const ICONO_PAUSA = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.2" y="5" width="4.4" height="14" rx="1.6"/><rect x="13.4" y="5" width="4.4" height="14" rx="1.6"/></svg>';
 const notaMelodia = $('nota-melodia');
 const reproductor = $('reproductor');
 const accionesCuerda = $('acciones-cuerda');
@@ -2378,6 +2695,7 @@ const archivoEscena = $('archivo-escena');
 
 // ---------- Estado ----------
 let stream = null, landmarker = null, corriendo = false;
+let sinCamara = false; // escenario manual sin vídeo (fondo aurora)
 let audioCtx = null, master = null; const buffersCache = new Map();
 let pistasManos = [];          // seguimiento de manos por muñeca:
                                // sobrevive a que MediaPipe pierda una
@@ -2645,7 +2963,7 @@ function pararMelodia(ocultar) {
   melodiaPausadaEn = 0;
   melodiaEventosEncendidos = new Set();
   const btn = $('btn-rep-play');
-  btn.textContent = '▶'; btn.title = 'Reproducir';
+  btn.innerHTML = ICONO_PLAY; btn.title = 'Reproducir';
   btn.setAttribute('aria-label', 'Reproducir melodía');
   escenario.dataset.melodiaSonando = 'no';
   if (ocultar) { reproductor.classList.remove('visible');
@@ -2682,7 +3000,7 @@ function reproducirMelodia(desde) {
       melodiaInicioCtx + e.t, buffersCache));
   melodiaSonando = true;
   const btn = $('btn-rep-play');
-  btn.textContent = '⏸'; btn.title = 'Pausar';
+  btn.innerHTML = ICONO_PAUSA; btn.title = 'Pausar';
   btn.setAttribute('aria-label', 'Pausar melodía');
   escenario.dataset.melodiaSonando = 'si';
   melodiaIntervalo = setInterval(() => {
@@ -2731,7 +3049,7 @@ function abrirSelectorEstilo() {
     detenerFuentesMelodia();
     melodiaPausadaEn = selectorReanudarEn;
     const btn = $('btn-rep-play');
-    btn.textContent = '▶'; btn.title = 'Seguir';
+    btn.innerHTML = ICONO_PLAY; btn.title = 'Seguir';
     btn.setAttribute('aria-label', 'Seguir la melodía');
     escenario.dataset.melodiaSonando = 'no';
     pintarProgresoMelodia();
@@ -2806,7 +3124,7 @@ function cargarLame() {
 async function descargarMelodiaMp3() {
   if (!melodiaActual) return;
   const btn = $('btn-rep-descargar');
-  btn.disabled = true; btn.textContent = '⏳ Generando MP3…';
+  btn.disabled = true; btn.textContent = 'Generando MP3…';
   try {
     await cargarLame();
     const sr = 44100, cola = 0.8;
@@ -2867,14 +3185,15 @@ async function descargarMelodiaMp3() {
     setTimeout(() => URL.revokeObjectURL(enlace.href), 4000);
     escenario.dataset.melodiaMp3Bytes = String(blob.size);
     ultimoEvento = `melody mp3 downloaded (${blob.size} bytes)`;
-    avisoTemporal = 'MP3 descargado 🎵';
+    avisoTemporal = 'MP3 descargado';
     avisoTemporalHasta = performance.now() + 3000;
   } catch (error) {
     avisoTemporal = 'No se pudo generar el MP3 en este navegador';
     avisoTemporalHasta = performance.now() + 3600;
     ultimoEvento = 'melody mp3 failed';
   } finally {
-    btn.disabled = false; btn.textContent = '⬇ Descargar MP3';
+    btn.disabled = false;
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10.5M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 19.5h15"/></svg>Descargar MP3';
   }
 }
 
@@ -2901,8 +3220,31 @@ async function probarSonido() {
 }
 
 // ---------- Cámara y modelo ----------
+function entrarSinCamara() {
+  // Producto completo sin permiso de cámara: escenario manual sobre
+  // fondo aurora. Todo lo demás (escenas, melodía, MP3) funciona igual.
+  errorInicio.classList.remove('visible');
+  prepararAudio();
+  sinCamara = true;
+  escenario.classList.add('activo', 'sin-camara');
+  inicio.style.display = 'none';
+  estadoCarga.classList.remove('visible');
+  fijarModo('manual');
+  const miGeneracion = ++generacion;
+  corriendo = true;
+  pistasManos = []; ultimoFrame = performance.now();
+  inicioEscenario = performance.now(); ultimaDeteccion = 0;
+  ajustarLienzo();
+  requestAnimationFrame(medirPanel);
+  bucle(miGeneracion);
+  avisoTemporal = 'Sin cámara: arrastra para dibujar cuerdas y tócalas barriendo';
+  avisoTemporalHasta = performance.now() + 4200;
+}
+
 async function arrancar() {
   errorInicio.classList.remove('visible');
+  sinCamara = false;
+  escenario.classList.remove('sin-camara');
   btnArranque.disabled = true;
   const miGeneracion = ++generacion;
   try {
@@ -3059,7 +3401,8 @@ function detenerTodo() {
   detenerStream();
   if (landmarker) { try { landmarker.close(); } catch (_) {} landmarker = null; }
   estadoCarga.classList.remove('visible');
-  escenario.classList.remove('activo');
+  escenario.classList.remove('activo', 'sin-camara');
+  sinCamara = false;
   inicio.style.display = '';
   aviso.classList.remove('visible');
   pista.classList.remove('visible');
@@ -3158,7 +3501,7 @@ function bucle(miGeneracion) {
   procesarYDibujar(manos, ahora);
   actualizarTerminal(ahora);
 
-  if (video.requestVideoFrameCallback) {
+  if (!sinCamara && video.requestVideoFrameCallback) {
     video.requestVideoFrameCallback(() => bucle(miGeneracion));
   } else {
     requestAnimationFrame(() => bucle(miGeneracion));
@@ -3176,10 +3519,11 @@ function procesarYDibujar(manosCrudas, ahora) {
     .sort((a, b) => a[0].x - b[0].x);
 
   let estado = '';
-  if (recreando) estado = 'Ajustando el seguimiento a tu dispositivo…';
+  if (sinCamara) estado = '';
+  else if (recreando) estado = 'Ajustando el seguimiento a tu dispositivo…';
   else if (manos.length === 0) {
     estado = ahora - inicioEscenario > 6000
-      ? 'No veo manos: buena luz, manos dentro del encuadre y aleja un poco el móvil'
+      ? 'No veo manos: buena luz y manos dentro del encuadre'
       : 'Modelo listo · muestra tus manos';
   }
   if (aviso.textContent !== estado) aviso.textContent = estado;
@@ -3342,6 +3686,15 @@ function actualizarPista(numManos) {
   }
   if (pista.textContent !== texto) pista.textContent = texto;
   pista.classList.toggle('visible', texto !== '');
+  const guia = $('guia-vacia');
+  const mostrarGuia = cuerdasFijas.length === 0 && !provisional
+    && !provisionalManual && !seleccion;
+  guia.classList.toggle('visible', mostrarGuia);
+  if (mostrarGuia) {
+    $('guia-texto').innerHTML = modoCreacion === 'manual'
+      ? 'Arrastra en la pantalla<br>para dibujar tu primera cuerda'
+      : 'Junta las puntas de los pulgares<br>para crear tu primera cuerda';
+  }
 }
 
 function actualizarBotonesCuerdas() {
@@ -3573,22 +3926,35 @@ function construirListaEscenas() {
     meta.className = 'escena-meta';
     meta.textContent = `${escena.cuerdas.length} cuerda${escena.cuerdas.length === 1 ? '' : 's'} · ${fechaEscena(escena.creada)}`;
     info.append(nombre, meta);
+    const mini = document.createElement('span');
+    mini.className = 'escena-mini'; mini.setAttribute('aria-hidden', 'true');
+    for (const c of escena.cuerdas.slice(0, 14)) {
+      const linea = document.createElement('i');
+      const dx = (c.bx - c.ax) * 100, dy = (c.by - c.ay) * 100;
+      linea.style.left = (c.ax * 100) + '%';
+      linea.style.top = (c.ay * 100) + '%';
+      linea.style.width = Math.hypot(dx, dy * 0.72) + '%';
+      linea.style.transform = 'rotate(' +
+        (Math.atan2(dy * 0.72, dx) * 180 / Math.PI) + 'deg)';
+      linea.style.background = (NOTAS[c.nota] || {}).color || '#fff';
+      mini.appendChild(linea);
+    }
     const boton = (texto, clase, titulo, accion) => {
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'btn-escena ' + clase;
-      b.textContent = texto; b.title = titulo;
+      b.innerHTML = texto; b.title = titulo;
       b.setAttribute('aria-label', `${titulo}: ${escena.nombre}`);
       b.addEventListener('click', accion);
       return b;
     };
-    item.append(info,
+    item.append(mini, info,
       boton('Cargar', 'escena-cargar', 'Cargar escena',
         () => cargarEscena(escena.id)),
-      boton('✎', 'escena-renombrar', 'Renombrar escena',
+      boton('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.8 4.2a2.3 2.3 0 0 1 3.2 3.2L8.6 18.8 4 20l1.2-4.6Z"/></svg>', 'escena-renombrar', 'Renombrar escena',
         () => renombrarEscena(escena.id)),
-      boton('⬇', 'escena-exportar', 'Exportar escena como JSON',
+      boton('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10.5M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 19.5h15"/></svg>', 'escena-exportar', 'Exportar escena como JSON',
         () => exportarEscena(escena.id)),
-      boton('🗑', 'escena-borrar', 'Borrar escena',
+      boton('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 6.5h15M9.5 6V4.8A.8.8 0 0 1 10.3 4h3.4a.8.8 0 0 1 .8.8V6M6.5 6.5l.9 12.2A1.8 1.8 0 0 0 9.2 20.4h5.6a1.8 1.8 0 0 0 1.8-1.7l.9-12.2"/></svg>', 'escena-borrar', 'Borrar escena',
         () => borrarEscenaGuardada(escena.id)));
     listaEscenasEl.appendChild(item);
   }
@@ -3738,7 +4104,8 @@ inputNombreEscena.addEventListener('keydown', (e) => {
 btnGuardarEscenaBarra.addEventListener('click', () => {
   const panel = $('panel');
   panel.classList.remove('plegado');
-  $('btn-plegar').textContent = '▾';
+  $('btn-plegar').classList.add('abierto');
+  document.body.classList.add('hoja-abierta');
   $('btn-plegar').setAttribute('aria-expanded', 'true');
   $('seccion-escenas').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   inputNombreEscena.focus();
@@ -3951,8 +4318,8 @@ function detectarPulsaciones(manos, ahora, diagonal) {
 // ---------- Dibujo ----------
 function dibujarMano(puntos) {
   ctx.lineCap = 'round';
-  ctx.strokeStyle = 'rgba(255,70,95,0.55)';
-  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = 'rgba(245,247,255,0.5)';
+  ctx.lineWidth = 2.2;
   ctx.beginPath();
   for (const [i, j] of CONEXIONES) {
     ctx.moveTo(puntos[i].x, puntos[i].y);
@@ -3963,12 +4330,18 @@ function dibujarMano(puntos) {
   for (let i = 0; i < puntos.length; i++) {
     const esYema = YEMAS.includes(i);
     ctx.beginPath();
-    ctx.arc(puntos[i].x, puntos[i].y, esYema ? 6 : 3.5, 0, Math.PI * 2);
-    ctx.fillStyle = esYema ? '#b6ff5e' : '#39e75f';
-    ctx.shadowColor = '#39e75f';
-    ctx.shadowBlur = esYema ? 12 : 6;
+    ctx.arc(puntos[i].x, puntos[i].y, esYema ? 6 : 3.2, 0, Math.PI * 2);
+    ctx.fillStyle = esYema ? '#67e8f9' : 'rgba(245,247,255,0.85)';
+    ctx.shadowColor = '#67e8f9';
+    ctx.shadowBlur = esYema ? 14 : 0;
     ctx.fill();
     ctx.shadowBlur = 0;
+    if (esYema) {
+      ctx.beginPath();
+      ctx.arc(puntos[i].x, puntos[i].y, 2.4, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+    }
   }
 }
 
@@ -4067,18 +4440,22 @@ function dibujarCuerdasFijas(ahora) {
     ctx.font = esSeleccionada
       ? '800 13px system-ui, sans-serif'
       : '700 12px system-ui, sans-serif';
-    const anchoEtiqueta = ctx.measureText(etiqueta).width + 14;
+    const anchoEtiqueta = ctx.measureText(etiqueta).width + 26;
     const ex = Math.max(6, Math.min(anchoEscenario() - anchoEtiqueta - 6,
       cuerda.a.x + 10 + (c % 4) * 44)); // etiquetas escalonadas: no se tapan en acordes
     const ey = Math.max(24, cuerda.a.y - 12);
     ctx.beginPath();
-    ctx.roundRect(ex, ey - 15, anchoEtiqueta, 21, 10);
-    ctx.fillStyle = 'rgba(8,10,22,0.72)'; ctx.fill();
+    ctx.roundRect(ex, ey - 16, anchoEtiqueta, 23, 11.5);
+    ctx.fillStyle = 'rgba(7,9,24,0.78)'; ctx.fill();
     ctx.strokeStyle = esSeleccionada ? '#ffffff'
       : infoInstrumento(cuerda.instrumento).color;
-    ctx.lineWidth = esSeleccionada ? 2.4 : 1.4; ctx.stroke();
+    ctx.lineWidth = esSeleccionada ? 2.4 : 1.3; ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(ex + 11, ey - 4.5, 3.6, 0, Math.PI * 2);
+    ctx.fillStyle = infoInstrumento(cuerda.instrumento).color;
+    ctx.fill();
     ctx.fillStyle = '#fff'; ctx.textAlign = 'left';
-    ctx.fillText(etiqueta, ex + 7, ey);
+    ctx.fillText(etiqueta, ex + 19, ey);
   });
 }
 
@@ -4207,6 +4584,7 @@ function actualizarTerminal(ahora) {
 
 // ---------- Eventos ----------
 btnArranque.addEventListener('click', arrancar);
+$('btn-sin-camara').addEventListener('click', entrarSinCamara);
 $('btn-reintentar').addEventListener('click', arrancar);
 btnDetener.addEventListener('click', detenerTodo);
 btnBorrar.addEventListener('click', borrarCuerdas);
@@ -4388,7 +4766,8 @@ $('btn-plegar').addEventListener('click', () => {
   const panel = $('panel');
   panel.classList.toggle('plegado');
   const plegado = panel.classList.contains('plegado');
-  $('btn-plegar').textContent = plegado ? '▴' : '▾';
+  $('btn-plegar').classList.toggle('abierto', !plegado);
+  document.body.classList.toggle('hoja-abierta', !plegado);
   $('btn-plegar').setAttribute('aria-expanded', String(!plegado));
   $('btn-plegar').setAttribute('aria-label', plegado
     ? 'Desplegar controles de nota e instrumento' : 'Plegar controles');
@@ -4403,6 +4782,20 @@ $('btn-diagnostico').addEventListener('click', () => {
   ultimoTerminal = 0;
 });
 window.addEventListener('resize', () => requestAnimationFrame(medirPanel));
+(() => {
+  const asa = document.querySelector('#panel .asa');
+  if (!asa) return;
+  let y0 = null;
+  asa.addEventListener('pointerdown', (e) => { y0 = e.clientY; });
+  asa.addEventListener('pointerup', (e) => {
+    if (y0 === null) return;
+    const dy = e.clientY - y0; y0 = null;
+    const panel = $('panel');
+    const plegado = panel.classList.contains('plegado');
+    if ((dy < -24 && plegado) || (dy > 24 && !plegado)
+        || Math.abs(dy) <= 24) $('btn-plegar').click();
+  });
+})();
 btnCrearMelodia.addEventListener('click', abrirSelectorEstilo);
 btnMelodiaBarra.addEventListener('click', abrirSelectorEstilo);
 $('btn-rep-otra').addEventListener('click', abrirSelectorEstilo);
@@ -4458,7 +4851,7 @@ $('btn-rep-play').addEventListener('click', () => {
     detenerFuentesMelodia();
     melodiaPausadaEn = t;
     const btn = $('btn-rep-play');
-    btn.textContent = '▶'; btn.title = 'Seguir';
+    btn.innerHTML = ICONO_PLAY; btn.title = 'Seguir';
     btn.setAttribute('aria-label', 'Seguir la melodía');
     escenario.dataset.melodiaSonando = 'no';
     pintarProgresoMelodia();
