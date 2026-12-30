@@ -803,6 +803,30 @@
     #chips-instrumentos{grid-template-columns:repeat(6,1fr)}
     #panel{left:14px;right:14px}
   }
+
+  /* ---------- Texto cantado v24 ---------- */
+  #texto-canto{width:100%;box-sizing:border-box;resize:vertical;min-height:64px;
+    border-radius:14px;border:1px solid var(--borde);
+    background:rgba(255,255,255,.06);color:var(--texto);
+    padding:11px 12px;font:inherit;font-size:15px;line-height:1.4}
+  #texto-canto:focus{outline:2px solid var(--acento);outline-offset:1px}
+  .fila-voz{display:block;margin-top:9px;font-size:13px;color:var(--tenue)}
+  .fila-voz select{display:block;width:100%;margin-top:5px;min-height:42px;
+    border-radius:12px;border:1px solid var(--borde);
+    background:rgba(20,16,48,.92);color:var(--texto);
+    padding:8px 10px;font:inherit;font-size:14px}
+  #btn-cantar-texto{width:100%;min-height:48px;margin-top:11px;border:0;
+    border-radius:16px;background:linear-gradient(135deg,#f472b6,#a78bfa);
+    color:#fff;font:inherit;font-weight:700;font-size:16px;cursor:pointer;
+    box-shadow:0 10px 26px rgba(244,114,182,.35)}
+  #btn-cantar-texto:disabled{opacity:.45;cursor:default}
+  #rep-karaoke{min-height:30px;display:flex;align-items:center;
+    justify-content:center;gap:6px;flex-wrap:wrap;padding:2px 6px;
+    font-size:17px;color:var(--tenue);text-align:center}
+  #rep-karaoke b{color:#fff;background:linear-gradient(135deg,#f472b6,#a78bfa);
+    border-radius:9px;padding:1px 8px;font-size:19px}
+  #btn-rep-voz[aria-pressed="true"]{background:rgba(244,114,182,.28);
+    border-color:rgba(244,114,182,.65);color:#fff}
 </style>
 </head>
 <body>
@@ -829,6 +853,7 @@
       <li>49 instrumentos con coros y batería</li>
       <li>Escenas guardadas</li>
       <li>Melodía de 15 s en MP3</li>
+      <li>Texto cantado con voz real</li>
     </ul>
 
     <div class="pasos">
@@ -845,8 +870,9 @@
       <div class="paso">
         <span class="paso-icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h18M3 13h18M3 18h18"/><path d="M15 3v7" stroke-dasharray="2.5 2.5"/></svg></span>
         <b>3 · Atraviésalas</b>
-        <p>Un cruce, un sonido. Guarda tu escena y compone una
-          melodía con su estilo para oírla o bajarla en MP3.</p></div>
+        <p>Un cruce, un sonido. Guarda tu escena, escribe un texto
+          para cantarlo con la voz real de tu dispositivo y compone
+          una melodía con su estilo para oírla o bajarla en MP3.</p></div>
     </div>
 
     <button id="btn-arranque" type="button">
@@ -945,6 +971,24 @@
           armonías sostenidas con respiraciones). Podrás oírla y
           descargarla en MP3.</p>
       </div>
+      <div class="seccion" id="seccion-texto">
+        <span class="etiqueta-panel">Texto cantado <em>voz real en directo</em></span>
+        <textarea id="texto-canto" maxlength="240" rows="3"
+          aria-label="Texto para cantar"
+          placeholder="Escribe una frase para cantarla… p. ej. Cuerdas en el aire, suena mi canción"></textarea>
+        <label class="fila-voz">Voz real del dispositivo
+          <select id="voz-real" aria-label="Voz real del dispositivo"></select>
+        </label>
+        <label class="fila-voz">Voz del MP3 (sintetizada por formantes)
+          <select id="voz-formante" aria-label="Voz sintetizada para el MP3"></select>
+        </label>
+        <button id="btn-cantar-texto" type="button">Cantar texto</button>
+        <p class="nota-escenas" id="nota-texto">En directo canta la voz
+          real de tu dispositivo sobre la melodía, frase a frase. Es voz
+          hablada con ritmo, no canto afinado nota a nota, y el navegador
+          no deja grabarla: el MP3 lleva la versión cantada por formantes,
+          sílaba a sílaba sobre las notas.</p>
+      </div>
       <div class="seccion" id="seccion-escenas">
         <span class="etiqueta-panel">Escenas guardadas <em>en este dispositivo</em></span>
         <div class="fila-guardar">
@@ -975,6 +1019,7 @@
       <button id="btn-rep-play" class="rep-btn" type="button" aria-label="Reproducir melodía" title="Reproducir"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.8v12.4c0 .9 1 1.5 1.8 1L19 13a1.15 1.15 0 0 0 0-2L9.8 4.8C9 4.3 8 4.9 8 5.8Z"/></svg></button>
       <button id="btn-rep-cerrar" class="rep-btn" type="button" aria-label="Cerrar y descartar la melodía" title="Cerrar y descartar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
     </div>
+    <div id="rep-karaoke" aria-live="polite" hidden></div>
     <div class="rep-progreso">
       <span id="rep-tiempo">0:00</span>
       <div class="rep-barra" id="rep-barra" role="progressbar"
@@ -984,6 +1029,8 @@
     </div>
     <div class="rep-acciones">
       <button id="btn-rep-otra" class="rep-btn" type="button">Otra melodía</button>
+      <button id="btn-rep-voz" class="rep-btn" type="button"
+        aria-pressed="true" hidden>Voz real</button>
       <button id="btn-rep-descargar" class="rep-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10.5M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 19.5h15"/></svg>Descargar MP3</button>
     </div>
   </div>
@@ -1481,6 +1528,652 @@ var CuerdasLogica = (function () {
   function esBateria(instrumento) {
     return PIEZAS_BATERIA.indexOf(instrumento) >= 0;
   }
+  // ---- Voz cantada por formantes de verdad (v24) ----
+  // David oyó «notas como si fuera un órgano»: la v23 moldeaba
+  // armónicos estáticos en una tabla, y eso suena a órgano. Ahora la
+  // voz es fuente glotal (pulso con cierre brusco e inclinación
+  // espectral) excitando un banco de resonadores paso-banda en
+  // paralelo F1..F4 por vocal, con transiciones de formantes entre
+  // consonante y vocal, aspiración, vibrato tardío y desafinación
+  // por voz del conjunto. Es lo que hace que una vocal se reconozca
+  // como vocal y una sílaba como sílaba. Aun así es síntesis: la voz
+  // REAL en directo la pone speechSynthesis (ver la app); esto es
+  // para los coros-instrumento y para que el MP3 lleve la letra.
+  // Formantes vocálicos [frecuencia, ancho de banda, ganancia]
+  // (valores clásicos tipo Peterson-Barney, escalados por voz).
+  var FORMANTES_VOCAL = {
+    a: [[730, 90, 1], [1090, 110, .62], [2440, 170, .34], [3400, 260, .15]],
+    e: [[530, 80, .92], [1840, 210, 1.15], [2480, 220, .4], [3400, 260, .15]],
+    i: [[270, 60, .78], [2290, 270, 1.7], [3010, 260, .55], [3600, 280, .16]],
+    o: [[570, 85, .95], [840, 105, .7], [2410, 180, .28], [3300, 260, .11]],
+    u: [[300, 65, .92], [870, 110, .52], [2240, 180, .2], [3200, 260, .07]],
+    schwa: [[500, 95, .85], [1400, 150, .45], [2500, 210, .22], [3400, 260, .09]]
+  };
+  // Locus de formantes al salir de cada consonante sonora: la
+  // transición locus->vocal es media identidad de la consonante.
+  var LOCUS_CONSONANTE = {
+    m: [250, 950, 2200, 3200], n: [260, 1150, 2500, 3300],
+    'ñ': [280, 1750, 2700, 3400], l: [350, 1250, 2600, 3400],
+    r: [430, 1250, 2400, 3300], rr: [430, 1250, 2400, 3300],
+    b: [380, 1050, 2350, 3300], d: [380, 1350, 2600, 3400],
+    g: [400, 1150, 2400, 3300], y: [270, 2290, 3010, 3600],
+    ll: [270, 2290, 3010, 3600], w: [300, 870, 2240, 3200]
+  };
+  var CONF_VOZ = {
+    'coro-mixto': { vocal: 'a', escala: 1.02, voces: 7, vocesTexto: 7,
+      desafina: 17, vibF: 5.1, vibProf: .006, vibRetardo: .32,
+      ataque: .16, caida: .22, respiracion: .1, sub: .16,
+      brilloHz: 3200, scoop: 26 },
+    'coro-femenino': { vocal: 'a', escala: 1.17, voces: 6, vocesTexto: 1,
+      desafina: 13, vibF: 5.5, vibProf: .007, vibRetardo: .28,
+      ataque: .13, caida: .24, respiracion: .09, sub: 0,
+      brilloHz: 3800, scoop: 20 },
+    'coro-masculino': { vocal: 'a', escala: .88, voces: 6, vocesTexto: 1,
+      desafina: 15, vibF: 4.7, vibProf: .005, vibRetardo: .4,
+      ataque: .18, caida: .2, respiracion: .11, sub: .3,
+      brilloHz: 2700, scoop: 14 },
+    'coro-ooh': { vocal: 'u', escala: 1.05, voces: 7, vocesTexto: 5,
+      desafina: 11, vibF: 4.6, vibProf: .0045, vibRetardo: .55,
+      ataque: .05, caida: .26, respiracion: .22, sub: .1,
+      brilloHz: 2400, scoop: 10 },
+    'voz-solista': { vocal: 'a', escala: 1.08, voces: 1, vocesTexto: 1,
+      desafina: 0, vibF: 5.8, vibProf: .01, vibRetardo: .2,
+      ataque: .09, caida: .26, respiracion: .13, sub: 0,
+      brilloHz: 4000, scoop: 46 },
+    'coro-gospel': { vocal: 'a', escala: 1.06, voces: 8, vocesTexto: 8,
+      desafina: 23, vibF: 5.6, vibProf: .008, vibRetardo: .16,
+      ataque: .08, caida: .28, respiracion: .15, sub: .14,
+      brilloHz: 4200, scoop: 60 },
+    'voces-infantiles': { vocal: 'a', escala: 1.34, voces: 6, vocesTexto: 1,
+      desafina: 19, vibF: 6.1, vibProf: .0025, vibRetardo: .65,
+      ataque: .11, caida: .32, respiracion: .12, sub: 0,
+      brilloHz: 4200, scoop: 26 }
+  };
+  // Voces elegibles para cantar el texto (versión formantes del MP3;
+  // en directo manda la voz real del dispositivo).
+  var VOCES_TEXTO = [
+    { id: 'coro-femenino', nombre: 'Femenina', icono: '👩' },
+    { id: 'coro-masculino', nombre: 'Masculina', icono: '🧔' },
+    { id: 'voz-solista', nombre: 'Solista', icono: '🎙️' },
+    { id: 'voces-infantiles', nombre: 'Infantil', icono: '🧒' },
+    { id: 'coro-mixto', nombre: 'Coro mixto', icono: '👥' },
+    { id: 'coro-gospel', nombre: 'Coro gospel', icono: '🙌' },
+    { id: 'coro-ooh', nombre: 'Coro ooh', icono: '☁️' }
+  ];
+  // Tabla de pulso glotal (tipo LF simplificado): apertura suave,
+  // cierre brusco y rebote negativo. El cierre brusco es lo que da
+  // armónicos altos que los formantes puedan moldear.
+  var TABLA_GLOTAL = null;
+  function tablaGlotal() {
+    if (TABLA_GLOTAL) return TABLA_GLOTAL;
+    var TAM = 1024, tabla = new Float32Array(TAM);
+    for (var i = 0; i < TAM; i++) {
+      var p = i / TAM, g;
+      if (p < 0.52) g = Math.sin(Math.PI / 2 * Math.pow(p / 0.52, 1.25));
+      else if (p < 0.565) g = Math.cos(Math.PI / 2 * ((p - 0.52) / 0.045));
+      else if (p < 0.66) g = -0.55 * Math.sin(Math.PI * (p - 0.565) / 0.095);
+      else g = -0.06 * Math.sin(Math.PI * (p - 0.66) / 0.34);
+      tabla[i] = g;
+    }
+    TABLA_GLOTAL = tabla;
+    return tabla;
+  }
+  var DUR_CONSONANTE = { s: .11, f: .09, j: .095, ch: .115, t: .08,
+    p: .08, k: .08, b: .06, d: .06, g: .06, m: .1, n: .095,
+    'ñ': .1, l: .075, r: .05, rr: .13, y: .07, ll: .07, h: .06, w: .06 };
+  var SORDAS = { s: 1, f: 1, j: 1, ch: 1, t: 1, p: 1, k: 1 };
+  // Renderiza una sílaba cantada (o una vocal sostenida de coro si
+  // silaba es {vocal} y opciones.sostenida). Devuelve Float32Array
+  // mono normalizado a pico 0.92.
+  function muestrasSilaba(vozId, frecuencia, sampleRate, duracionSeg,
+                          silaba, opciones) {
+    opciones = opciones || {};
+    silaba = silaba || {};
+    var conf = CONF_VOZ[vozId] || CONF_VOZ['coro-mixto'];
+    var total = Math.max(1, Math.round(sampleRate * duracionSeg));
+    var salida = new Float32Array(total);
+    var tabla = tablaGlotal(), TAM = tabla.length;
+    var azar = mulberry32(Math.round(frecuencia * 89
+      + String(vozId).length * 104729
+      + (opciones.semilla || 0) * 7919));
+    var numVoces = opciones.voces
+      || (opciones.sostenida ? conf.voces : conf.vocesTexto);
+    var conjunto = [], vi;
+    for (vi = 0; vi < numVoces; vi++) {
+      conjunto.push({
+        factor: Math.pow(2, (azar() * 2 - 1) * conf.desafina / 1200),
+        fase: azar() * TAM,
+        vibF: conf.vibF * (0.92 + azar() * 0.16),
+        faseVib: azar() * 2 * Math.PI,
+        lfoF: .12 + azar() * .22, faseLfo: azar() * 2 * Math.PI,
+        ganancia: numVoces === 1 ? 1 : .62 + azar() * .38
+      });
+    }
+    // Línea de tiempo: consonantes de ataque, vocal, coda.
+    var ataque = silaba.ataque || [];
+    var coda = silaba.coda || [];
+    function durGrupo(grupo) {
+      return grupo.reduce(function (s, c) {
+        return s + (DUR_CONSONANTE[c] || .07); }, 0);
+    }
+    var durAtaque = Math.min(durGrupo(ataque),
+      Math.min(.24, duracionSeg * .42));
+    var durCoda = Math.min(durGrupo(coda),
+      Math.min(.18, duracionSeg * .3));
+    if (duracionSeg - durAtaque - durCoda < duracionSeg * .3) {
+      var escalaT = (duracionSeg * .7) / Math.max(.01, durAtaque + durCoda);
+      durAtaque *= escalaT; durCoda *= escalaT;
+    }
+    var tVocal = durAtaque, tCoda = duracionSeg - durCoda;
+    var vocal = FORMANTES_VOCAL[silaba.vocal] ? silaba.vocal : conf.vocal;
+    var formVocal = FORMANTES_VOCAL[vocal];
+    // Claves de formantes [tiempo, [F1,F2,F3,F4]] con transiciones.
+    function formantesDe(nombre) {
+      return FORMANTES_VOCAL[nombre].map(function (f) { return f[0]; });
+    }
+    var ultimoAtaque = ataque[ataque.length - 1];
+    var inicioForm = silaba.glideAntes
+      ? formantesDe(silaba.glideAntes)
+      : (LOCUS_CONSONANTE[ultimoAtaque]
+         || formantesDe(opciones.sostenida ? 'schwa' : vocal));
+    var claves = [[0, inicioForm],
+      [tVocal + Math.min(.09, duracionSeg * .18), formantesDe(vocal)]];
+    if (silaba.diptongo) {
+      claves.push([tVocal + (tCoda - tVocal) * .55, formantesDe(vocal)]);
+      claves.push([tCoda, formantesDe(silaba.diptongo)]);
+    }
+    var primeraCoda = coda[0];
+    if (primeraCoda && LOCUS_CONSONANTE[primeraCoda])
+      claves.push([duracionSeg, LOCUS_CONSONANTE[primeraCoda]]);
+    else claves.push([duracionSeg, formantesDe(vocal)]);
+    function formantesEn(t) {
+      var a = claves[0], b = claves[claves.length - 1];
+      for (var k = 1; k < claves.length; k++) {
+        if (t <= claves[k][0]) { a = claves[k - 1]; b = claves[k]; break; }
+      }
+      var u = b[0] > a[0] ? (t - a[0]) / (b[0] - a[0]) : 1;
+      u = Math.max(0, Math.min(1, u));
+      u = u * u * (3 - 2 * u); // suavizado
+      return a[1].map(function (f, idx) {
+        return Math.exp(Math.log(f) + (Math.log(b[1][idx]) - Math.log(f)) * u);
+      });
+    }
+    // Resonadores paralelos con polaridad alterna (Klatt): sin el
+    // signo alterno, F1 y F2 se cancelan entre sí y vuelve el órgano.
+    var resonadores = [0, 1, 2, 3].map(function () {
+      return { y1: 0, y2: 0, a1: 0, a2: 0, g: 0 };
+    });
+    var GAN_FORMANTE = [1.6, 10, 30, 40];
+    var lpFuente = 0, lpFuente2 = 0, fuentePrev = 0;
+    var aFuente = 1 - Math.exp(-2 * Math.PI * conf.brilloHz / sampleRate);
+    var hpRuido = 0, lpRuido = 0, sumaPrev = 0, dcPrev = 0, dcSalida = 0;
+    var faseSub = azar() * TAM;
+    // Vaivén lento de formantes en notas sostenidas (anti-órgano).
+    var vaivenF = .07 + azar() * .08, vaivenFase = azar() * 6.28;
+    for (var i = 0; i < total; i++) {
+      var t = i / sampleRate;
+      if (i % 64 === 0) {
+        var objetivo = formantesEn(t);
+        var vaiven = opciones.sostenida
+          ? 1 + .018 * Math.sin(2 * Math.PI * vaivenF * t + vaivenFase)
+          : 1;
+        for (var k2 = 0; k2 < 4; k2++) {
+          var F = objetivo[k2] * conf.escala * vaiven;
+          var BW = formVocal[k2][1];
+          var R = Math.exp(-Math.PI * BW / sampleRate);
+          var th = 2 * Math.PI * F / sampleRate;
+          resonadores[k2].a1 = 2 * R * Math.cos(th);
+          resonadores[k2].a2 = -R * R;
+          resonadores[k2].g = formVocal[k2][2] * (1 - R)
+            * GAN_FORMANTE[k2] * (k2 % 2 ? -1 : 1);
+        }
+      }
+      // ¿En qué tramo estamos y qué consonante suena?
+      var tramo = 'vocal', consonante = null, uTramo = 0;
+      if (t < tVocal && ataque.length) {
+        tramo = 'ataque';
+        var acum = 0, escalaA = durGrupo(ataque) > 0
+          ? durAtaque / durGrupo(ataque) : 1;
+        for (var ci = 0; ci < ataque.length; ci++) {
+          var dC = (DUR_CONSONANTE[ataque[ci]] || .07) * escalaA;
+          if (t < acum + dC || ci === ataque.length - 1) {
+            consonante = ataque[ci];
+            uTramo = dC > 0 ? (t - acum) / dC : 1;
+            break;
+          }
+          acum += dC;
+        }
+      } else if (t >= tCoda && coda.length) {
+        tramo = 'coda';
+        var acum2 = tCoda, escalaC = durGrupo(coda) > 0
+          ? durCoda / durGrupo(coda) : 1;
+        for (var cj = 0; cj < coda.length; cj++) {
+          var dC2 = (DUR_CONSONANTE[coda[cj]] || .07) * escalaC;
+          if (t < acum2 + dC2 || cj === coda.length - 1) {
+            consonante = coda[cj];
+            uTramo = dC2 > 0 ? (t - acum2) / dC2 : 1;
+            break;
+          }
+          acum2 += dC2;
+        }
+      }
+      // Ganancia de la fuente sonora (glotis) según el tramo.
+      var ganSonora;
+      if (tramo === 'vocal') {
+        var subida = opciones.sostenida
+          ? 1 - Math.exp(-(t - tVocal) / conf.ataque)
+          : Math.min(1, (t - tVocal) / .045 + .25);
+        ganSonora = Math.max(0, subida);
+        if (silaba.acentuada) ganSonora *= 1.12;
+      } else if (SORDAS[consonante]) {
+        ganSonora = 0; // s/f/j/ch/t/p/k: solo ruido
+      } else if (consonante === 'h') {
+        ganSonora = opciones.sostenida ? .6 : .12;
+      } else {
+        ganSonora = tramo === 'ataque' ? .55 : .5; // nasales, l, r, b/d/g
+      }
+      // Altura: scoop de entrada, vibrato tardío, caída final.
+      var scoopF = Math.pow(2, -conf.scoop / 1200 * Math.exp(-t * 3.2));
+      var caidaF = silaba.final
+        ? Math.pow(2, -38 / 1200
+            * Math.max(0, (t - duracionSeg * .7) / (duracionSeg * .3)))
+        : 1;
+      var acentoF = silaba.acentuada ? Math.pow(2, 14 / 1200) : 1;
+      var envVib = Math.min(1, Math.max(0,
+        (t - conf.vibRetardo) / .7));
+      var exc = 0;
+      for (var vj = 0; vj < conjunto.length; vj++) {
+        var voz = conjunto[vj];
+        var vib = 1 + conf.vibProf * envVib
+          * Math.sin(2 * Math.PI * voz.vibF * t + voz.faseVib);
+        voz.fase += TAM * frecuencia * voz.factor * vib
+          * scoopF * caidaF * acentoF / sampleRate;
+        var pos = voz.fase % TAM;
+        var i0 = Math.floor(pos), frac = pos - i0;
+        var muestra = tabla[i0] * (1 - frac)
+          + tabla[(i0 + 1) % TAM] * frac;
+        var vaivenV = .86 + .14
+          * Math.sin(2 * Math.PI * voz.lfoF * t + voz.faseLfo);
+        exc += muestra * voz.ganancia * vaivenV;
+      }
+      exc /= Math.sqrt(numVoces);
+      if (conf.sub) {
+        faseSub += TAM * frecuencia / 2 * scoopF / sampleRate;
+        var posS = faseSub % TAM, j0 = Math.floor(posS), frS = posS - j0;
+        exc += conf.sub * (tabla[j0] * (1 - frS)
+          + tabla[(j0 + 1) % TAM] * frS);
+      }
+      // Trino de la rr y golpe de la r: modulación de amplitud.
+      if (consonante === 'rr' && tramo !== 'vocal')
+        ganSonora *= .35 + .65 * Math.abs(Math.sin(Math.PI * 24 * t));
+      if (consonante === 'r' && tramo === 'ataque')
+        ganSonora *= uTramo < .45 ? .25 : 1;
+      // Aspiración mezclada en la fuente: respiración de la voz.
+      var ruido = azar() * 2 - 1;
+      var aspiracion = conf.respiracion
+        * (tramo === 'vocal' ? .55 + .45 * Math.exp(-t * 2.2) : 1);
+      var fuente = exc * ganSonora + ruido * aspiracion
+        * (SORDAS[consonante] ? .25 : 1);
+      lpFuente += aFuente * (fuente - lpFuente);
+      lpFuente2 += aFuente * (lpFuente - lpFuente2);
+      // Pre-énfasis: sin él el cierre glotal suavizado deja los
+      // formantes altos (F2 de e/i) sin armónicos que moldear.
+      var excitacion = (lpFuente * .65 + lpFuente2 * .75) * 2.2
+        + 3 * (fuente - fuentePrev);
+      fuentePrev = fuente;
+      var suma = 0;
+      for (var k3 = 0; k3 < 4; k3++) {
+        var r3 = resonadores[k3];
+        var y = r3.g * excitacion + r3.a1 * r3.y1 + r3.a2 * r3.y2;
+        r3.y2 = r3.y1; r3.y1 = y; suma += y;
+      }
+      // Radiación labial: realce de agudos proporcional a la derivada.
+      var radiado = suma + .75 * (suma - sumaPrev);
+      sumaPrev = suma;
+      // Ruido de consonantes sordas, fuera del banco de formantes.
+      hpRuido += .3 * (ruido - hpRuido);
+      lpRuido += .06 * (ruido - lpRuido);
+      var ruidoAlto = ruido - hpRuido, ruidoMedio = hpRuido - lpRuido;
+      var ruidoCons = 0;
+      if (SORDAS[consonante]) {
+        var envC = Math.sin(Math.PI * Math.min(1, Math.max(0, uTramo)));
+        if (consonante === 's')
+          ruidoCons = ruidoAlto * .5 * envC;
+        else if (consonante === 'f')
+          ruidoCons = (ruidoAlto * .3 + ruidoMedio * .22) * envC;
+        else if (consonante === 'j')
+          ruidoCons = (ruidoMedio * .85 + ruidoAlto * .18) * envC;
+        else if (consonante === 'ch')
+          ruidoCons = ruidoAlto * .46
+            * Math.min(1, uTramo * 4) * (1 - uTramo * .55);
+        else { // t/p/k: silencio y estallido al final
+          ruidoCons = uTramo > .72
+            ? ruidoAlto * .55 * Math.exp(-(uTramo - .72) * 14) : 0;
+        }
+        if (tramo === 'coda') ruidoCons *= .75;
+      } else if (consonante === 'h') {
+        ruidoCons = ruidoMedio * .3
+          * Math.sin(Math.PI * Math.min(1, uTramo));
+      }
+      // Envolvente general.
+      var env;
+      if (opciones.sostenida) {
+        env = Math.exp(-t * conf.caida)
+          * (1 - Math.exp(-t / Math.max(.05, conf.ataque * .45)))
+          * Math.min(1, Math.max(0, (duracionSeg - t) / .55));
+      } else {
+        var suelta = Math.min(1, Math.max(0,
+          (duracionSeg - t) / Math.min(.09, duracionSeg * .3)));
+        env = suelta;
+      }
+      var valor = (radiado + ruidoCons) * env;
+      // Bloqueo de continua suave contra chasquidos.
+      dcSalida = valor - dcPrev + .995 * dcSalida;
+      dcPrev = valor;
+      salida[i] = dcSalida;
+    }
+    var pico = 0;
+    for (var q = 0; q < total; q++)
+      pico = Math.max(pico, Math.abs(salida[q]));
+    if (pico > 0) {
+      var gNorm = .92 / pico;
+      for (var q2 = 0; q2 < total; q2++) salida[q2] *= gNorm;
+    }
+    return salida;
+  }
+
+  // ---- Silabeo español para cantar el texto ----
+  // Devuelve sílabas {texto, ataque:[fonemas], glideAntes, vocal,
+  // diptongo, coda:[fonemas], acentuada, frase, pausaDespues}.
+  // Reglas razonables: diptongos e hiatos, ch/ll/rr, qu/gu mudas,
+  // h muda, c/z->s, g ante e/i->j, v->b, x->ks, grupos con r/l.
+  function tokenizarPalabra(palabra) {
+    var tokens = [], i = 0, n = palabra.length;
+    var esLetraVocal = function (c) {
+      return 'aeiouáéíóúü'.indexOf(c) >= 0; };
+    while (i < n) {
+      var c = palabra[i], sig = palabra[i + 1] || '';
+      var par = palabra.slice(i, i + 2);
+      if (par === 'ch' || par === 'll' || par === 'rr') {
+        tokens.push({ tipo: 'cons', fonema: par, ini: i, fin: i + 2 });
+        i += 2; continue;
+      }
+      if (c === 'q' && sig === 'u') {
+        tokens.push({ tipo: 'cons', fonema: 'k', ini: i, fin: i + 2 });
+        i += 2; continue;
+      }
+      if (c === 'g' && sig === 'u'
+          && 'eiéí'.indexOf(palabra[i + 2] || '') >= 0) {
+        tokens.push({ tipo: 'cons', fonema: 'g', ini: i, fin: i + 2 });
+        i += 2; continue;
+      }
+      if (c === 'h') { i++; continue; } // h muda
+      if (c === 'x') {
+        tokens.push({ tipo: 'cons', fonema: 'k', ini: i, fin: i + 1, deX: true });
+        tokens.push({ tipo: 'cons', fonema: 's', ini: i, fin: i + 1, deX: true });
+        i++; continue;
+      }
+      if (c === 'y') {
+        if (esLetraVocal(sig)) {
+          tokens.push({ tipo: 'cons', fonema: 'y', ini: i, fin: i + 1 });
+        } else {
+          tokens.push({ tipo: 'vocal', vocal: 'i', fuerte: false,
+            acentuada: false, ini: i, fin: i + 1 });
+        }
+        i++; continue;
+      }
+      if (esLetraVocal(c)) {
+        var base = { 'á': 'a', 'é': 'e', 'í': 'i', 'ó': 'o', 'ú': 'u',
+                     'ü': 'u' }[c] || c;
+        tokens.push({ tipo: 'vocal', vocal: base,
+          fuerte: 'aeo'.indexOf(base) >= 0,
+          acentuada: 'áéíóú'.indexOf(c) >= 0,
+          debilAcentuada: c === 'í' || c === 'ú',
+          ini: i, fin: i + 1 });
+        i++; continue;
+      }
+      var fonema = c;
+      if (c === 'c') fonema = 'eiéí'.indexOf(sig) >= 0 ? 's' : 'k';
+      else if (c === 'g') fonema = 'eiéí'.indexOf(sig) >= 0 ? 'j' : 'g';
+      else if (c === 'z') fonema = 's';
+      else if (c === 'v') fonema = 'b';
+      else if (c === 'q') fonema = 'k';
+      else if (c === 'w') fonema = 'w';
+      tokens.push({ tipo: 'cons', fonema: fonema, ini: i, fin: i + 1 });
+      i++;
+    }
+    // r inicial o tras n/l/s es trino.
+    tokens.forEach(function (tok, idx) {
+      if (tok.fonema === 'r' && (idx === 0
+          || ['n', 'l', 's'].indexOf(tokens[idx - 1].fonema) >= 0))
+        tok.fonema = 'rr';
+    });
+    return tokens;
+  }
+  function nucleosDePalabra(tokens) {
+    var nucleos = [], i = 0;
+    function diptongo(a, b) {
+      if (!a || !b) return false;
+      if (a.debilAcentuada || b.debilAcentuada) return false;
+      if (a.fuerte && b.fuerte) return false;
+      return true;
+    }
+    while (i < tokens.length) {
+      if (tokens[i].tipo !== 'vocal') { i++; continue; }
+      var grupo = [i];
+      var a = tokens[i], b = tokens[i + 1], c = tokens[i + 2];
+      if (b && b.tipo === 'vocal' && c && c.tipo === 'vocal'
+          && !a.fuerte && b.fuerte && !c.fuerte
+          && !a.debilAcentuada && !c.debilAcentuada) {
+        grupo = [i, i + 1, i + 2]; // triptongo
+      } else if (b && b.tipo === 'vocal' && diptongo(a, b)) {
+        grupo = [i, i + 1];
+      }
+      nucleos.push(grupo);
+      i = grupo[grupo.length - 1] + 1;
+    }
+    return nucleos;
+  }
+  function esGrupoAtaque(a, b) {
+    return 'pbtdkgf'.indexOf(a) >= 0 && (b === 'r' || b === 'l')
+      && !(a === 't' && b === 'l') && !(a === 'd' && b === 'l');
+  }
+  function silabearPalabra(palabra) {
+    var tokens = tokenizarPalabra(palabra);
+    var nucleos = nucleosDePalabra(tokens);
+    if (!nucleos.length) return [];
+    var silabas = [];
+    nucleos.forEach(function (grupo, idx) {
+      var desde = idx === 0 ? 0
+        : nucleos[idx - 1][nucleos[idx - 1].length - 1] + 1;
+      var hasta = idx === nucleos.length - 1 ? tokens.length
+        : nucleos[idx + 1][0];
+      var antes = tokens.slice(desde, grupo[0]);
+      var despues = tokens.slice(grupo[grupo.length - 1] + 1, hasta);
+      var ataque = [], coda = [];
+      if (idx === 0) ataque = antes;
+      else {
+        // Reparto con la sílaba anterior ya hecho al crearla; aquí
+        // «antes» ya viene recortado por el reparto previo.
+        ataque = antes;
+      }
+      if (idx === nucleos.length - 1) coda = despues;
+      else {
+        var cons = despues, corte;
+        if (cons.length <= 1) corte = 0;
+        else if (cons.length === 2)
+          corte = (esGrupoAtaque(cons[0].fonema, cons[1].fonema)
+            || (cons[0].deX && cons[1].deX)) ? 0 : 1;
+        else if (cons.length === 3)
+          corte = esGrupoAtaque(cons[1].fonema, cons[2].fonema) ? 1 : 2;
+        else corte = cons.length - 2;
+        coda = cons.slice(0, corte);
+        // El resto será el ataque de la siguiente: se guarda para
+        // recortar su «antes» en la siguiente vuelta.
+        silabas._ataqueSiguiente = cons.slice(corte);
+      }
+      if (idx > 0 && silabas._ataquePendiente)
+        ataque = silabas._ataquePendiente;
+      silabas._ataquePendiente = silabas._ataqueSiguiente || null;
+      silabas._ataqueSiguiente = null;
+      var vocales = grupo.map(function (g) { return tokens[g]; });
+      var vocal, glideAntes = null, diptongo = null;
+      if (vocales.length === 1) vocal = vocales[0].vocal;
+      else if (vocales.length === 2) {
+        if (!vocales[0].fuerte && vocales[1].fuerte) {
+          glideAntes = vocales[0].vocal; vocal = vocales[1].vocal;
+        } else if (vocales[0].fuerte && !vocales[1].fuerte) {
+          vocal = vocales[0].vocal; diptongo = vocales[1].vocal;
+        } else { // iu / ui
+          glideAntes = vocales[0].vocal; vocal = vocales[1].vocal;
+        }
+      } else {
+        glideAntes = vocales[0].vocal; vocal = vocales[1].vocal;
+        diptongo = vocales[2].vocal;
+      }
+      silabas.push({
+        texto: '',
+        _ini: ataque.length ? ataque[0].ini : tokens[grupo[0]].ini,
+        ataque: ataque.map(function (t) { return t.fonema; }),
+        glideAntes: glideAntes, vocal: vocal, diptongo: diptongo,
+        coda: coda.map(function (t) { return t.fonema; }),
+        acentuada: vocales.some(function (v) { return v.acentuada; }),
+        escrita: vocales.some(function (v) { return v.acentuada; })
+      });
+    });
+    delete silabas._ataquePendiente;
+    delete silabas._ataqueSiguiente;
+    // Texto de cada sílaba cubriendo la palabra entera (h muda
+    // incluida): cada una llega hasta donde empieza la siguiente.
+    silabas.forEach(function (s, i) {
+      var desde = i === 0 ? 0 : s._ini;
+      var hasta = i === silabas.length - 1 ? palabra.length
+        : silabas[i + 1]._ini;
+      s.texto = palabra.slice(desde, hasta);
+      delete s._ini;
+    });
+    // Acento prosódico si no hay tilde.
+    if (!silabas.some(function (s) { return s.escrita; })
+        && silabas.length) {
+      var ultima = palabra[palabra.length - 1];
+      var llana = 'aeiouns'.indexOf(ultima) >= 0
+        || 'áéíóú'.indexOf(ultima) >= 0;
+      var idxAcento = silabas.length === 1 ? 0
+        : (llana ? silabas.length - 2 : silabas.length - 1);
+      silabas[idxAcento].acentuada = true;
+    }
+    silabas.forEach(function (s) { delete s.escrita; });
+    return silabas;
+  }
+  // Silabea un texto completo conservando frases y pausas.
+  function silabearTexto(texto) {
+    var limpio = String(texto || '').toLowerCase();
+    var silabas = [], frase = 0;
+    var re = /[a-záéíóúüñ]+|[,;:]+|[.!?…]+/g, m;
+    while ((m = re.exec(limpio)) !== null) {
+      var trozo = m[0];
+      if (/^[,;:]+$/.test(trozo) || /^[.!?…]+$/.test(trozo)) {
+        if (silabas.length) {
+          var pausa = /^[.!?…]/.test(trozo) ? .65 : .38;
+          silabas[silabas.length - 1].pausaDespues = Math.max(
+            silabas[silabas.length - 1].pausaDespues || 0, pausa);
+          if (pausa > .5) frase++;
+        }
+        continue;
+      }
+      var dePalabra = silabearPalabra(trozo);
+      dePalabra.forEach(function (s, i) {
+        s.frase = frase;
+        s.palabra = trozo;
+        s.inicioPalabra = i === 0;
+        silabas.push(s);
+      });
+    }
+    if (silabas.length) silabas[silabas.length - 1].final = true;
+    return silabas;
+  }
+  // Frases para la voz real: trozos por puntuación con su texto.
+  function frasesDeTexto(texto) {
+    var limpio = String(texto || '').trim();
+    if (!limpio) return [];
+    var frases = [], actual = '';
+    limpio.split(/\s+/).forEach(function (palabra) {
+      actual = actual ? actual + ' ' + palabra : palabra;
+      if (/[.!?…;:]$/.test(palabra)
+          || (/,\s*$/.test(palabra) && actual.length > 42)) {
+        frases.push(actual); actual = '';
+      }
+    });
+    if (actual) frases.push(actual);
+    return frases.map(function (f) { return f.trim(); }).filter(Boolean);
+  }
+
+  // ---- Voces reales del dispositivo (speechSynthesis) ----
+  // La API no dice el género: se adivina por nombres conocidos de
+  // Windows/macOS/Android/Chrome. Lo desconocido queda «neutra».
+  var NOMBRES_FEMENINOS = ['helena', 'laura', 'monica', 'mónica',
+    'paulina', 'sabina', 'elvira', 'lucia', 'lucía', 'carmen',
+    'conchita', 'penelope', 'penélope', 'zira', 'samantha', 'karen',
+    'moira', 'fiona', 'veena', 'kyoko', 'yuki', 'mei', 'ting',
+    'female', 'mujer', 'femenina', 'zira', 'aria', 'jenny', 'emma',
+    'isabela', 'camila', 'valentina', 'sofia', 'sofía', 'dalia',
+    'renata', 'marisol', 'esperanza', 'paloma', 'catalina', 'ines',
+    'inés', 'abril', 'vera', 'salome', 'salomé'];
+  var NOMBRES_MASCULINOS = ['pablo', 'jorge', 'diego', 'carlos',
+    'raul', 'raúl', 'enrique', 'miguel', 'alejandro', 'fernando',
+    'david', 'mark', 'alex', 'daniel', 'thomas', 'male', 'hombre',
+    'masculina', 'guy', 'christopher', 'eric', 'roger', 'alvaro',
+    'álvaro', 'gonzalo', 'arnau', 'jordi', 'iker', 'mateo', 'lucas',
+    'andres', 'andrés', 'tomas', 'tomás', 'gerardo', 'oscar', 'óscar'];
+  function clasificarVozReal(nombre, lang) {
+    var n = ' ' + String(nombre || '').toLowerCase() + ' ';
+    var i;
+    for (i = 0; i < NOMBRES_FEMENINOS.length; i++)
+      if (n.indexOf(NOMBRES_FEMENINOS[i]) >= 0) return 'femenina';
+    for (i = 0; i < NOMBRES_MASCULINOS.length; i++)
+      if (n.indexOf(NOMBRES_MASCULINOS[i]) >= 0) return 'masculina';
+    return 'neutra';
+  }
+  function puntosVozReal(voz) {
+    var lang = String(voz.lang || '').toLowerCase().replace('_', '-');
+    var puntos = 0;
+    if (lang === 'es-es') puntos += 100;
+    else if (lang.indexOf('es') === 0) puntos += 80;
+    if (voz.localService) puntos += 6;
+    if (voz.default) puntos += 4;
+    if (/google|microsoft|natural|neural|premium|enhanced/i
+        .test(voz.name || '')) puntos += 8;
+    return puntos;
+  }
+  function ordenarVocesReales(voces) {
+    return (voces || []).slice().sort(function (a, b) {
+      return puntosVozReal(b) - puntosVozReal(a)
+        || String(a.name).localeCompare(String(b.name));
+    });
+  }
+  // preferencia: 'femenina' | 'masculina' | voiceURI/nombre exacto.
+  function elegirVozReal(voces, preferencia) {
+    var ordenadas = ordenarVocesReales(voces);
+    if (!ordenadas.length) return null;
+    if (preferencia && preferencia !== 'femenina'
+        && preferencia !== 'masculina') {
+      var exacta = ordenadas.filter(function (v) {
+        return v.voiceURI === preferencia || v.name === preferencia;
+      })[0];
+      if (exacta) return exacta;
+    }
+    var genero = preferencia === 'masculina' ? 'masculina' : 'femenina';
+    var delGenero = ordenadas.filter(function (v) {
+      return clasificarVozReal(v.name, v.lang) === genero
+        && String(v.lang || '').toLowerCase().indexOf('es') === 0;
+    })[0];
+    if (delGenero) return delGenero;
+    var espanola = ordenadas.filter(function (v) {
+      return String(v.lang || '').toLowerCase().indexOf('es') === 0;
+    })[0];
+    return espanola || ordenadas[0];
+  }
+
   // Nota elegida (-1 = Auto por longitud) o la de la longitud.
   function resolverNota(notaSeleccionada, longitudRel) {
     return (notaSeleccionada >= 0 && notaSeleccionada <= 35)
@@ -1685,116 +2378,12 @@ var CuerdasLogica = (function () {
       sitar:{f:1,suave:.07,amort:.9976,lp:.03,drive:0,zumbido:1.9}
     }[instrumento];
     if (esVoz(instrumento)) {
-      // Coro con voz sin archivos: fuente glotal (tabla de onda con
-      // armónicos moldeados por los formantes de la vocal) cantada
-      // por un conjunto de voces ligeramente desafinadas, con
-      // vibrato que entra tarde, respiración suave y ataque lento.
-      var confVoz = {
-        // «aah» mixto: formantes de vocal abierta, hombres y mujeres.
-        'coro-mixto': { formantes: [[730,1,.28],[1090,.7,.3],[2440,.45,.35],[3400,.25,.4]],
-          voces: 7, desafina: 16, vibF: 5.1, vibProf: .005, vibRetardo: .35,
-          ataque: .22, caida: .2, respiracion: .05, sub: .22, brillo: .55, scoop: 18 },
-        // Femenino: formantes más altos y brillantes.
-        'coro-femenino': { formantes: [[850,1,.26],[1220,.65,.3],[2810,.55,.35],[3600,.32,.4]],
-          voces: 6, desafina: 13, vibF: 5.5, vibProf: .006, vibRetardo: .3,
-          ataque: .18, caida: .22, respiracion: .045, sub: 0, brillo: .45, scoop: 14 },
-        // Masculino: formantes bajos, fundamental fuerte y suboctava.
-        'coro-masculino': { formantes: [[650,1,.3],[950,.78,.32],[2200,.34,.38],[3200,.16,.42]],
-          voces: 6, desafina: 15, vibF: 4.7, vibProf: .0045, vibRetardo: .45,
-          ataque: .26, caida: .18, respiracion: .055, sub: .4, brillo: .7, scoop: 10 },
-        // «ooh» etéreo: F1 bajo, pocos armónicos, ataque muy lento.
-        'coro-ooh': { formantes: [[300,1,.22],[870,.5,.28],[2240,.2,.35],[3200,.07,.4]],
-          voces: 7, desafina: 11, vibF: 4.6, vibProf: .004, vibRetardo: .7,
-          ataque: .42, caida: .21, respiracion: .035, sub: .12, brillo: .95, scoop: 8 },
-        // Solista: una voz con doble tenue, vibrato expresivo y
-        // entrada con portamento suave (scoop).
-        'voz-solista': { formantes: [[660,1,.24],[1040,.82,.27],[2600,.58,.33],[3500,.36,.38]],
-          voces: 2, desafina: 5, vibF: 5.8, vibProf: .009, vibRetardo: .22,
-          ataque: .13, caida: .24, respiracion: .07, sub: 0, brillo: .5, scoop: 42 },
-        // Gospel: conjunto ancho, brillante, ataque con empuje.
-        'coro-gospel': { formantes: [[780,1,.3],[1180,.88,.3],[2600,.62,.35],[3600,.48,.4]],
-          voces: 8, desafina: 22, vibF: 5.6, vibProf: .007, vibRetardo: .18,
-          ataque: .11, caida: .26, respiracion: .08, sub: .18, brillo: .38, scoop: 55 },
-        // Infantiles: formantes muy altos, casi sin vibrato.
-        'voces-infantiles': { formantes: [[950,1,.24],[1400,.58,.28],[3000,.38,.35],[3900,.22,.4]],
-          voces: 6, desafina: 18, vibF: 6.2, vibProf: .002, vibRetardo: .8,
-          ataque: .15, caida: .3, respiracion: .06, sub: 0, brillo: .6, scoop: 22 }
-      }[instrumento];
-      var azarV = mulberry32(Math.round(frecuencia * 89
-        + instrumento.length * 104729));
-      // Tabla de un periodo: armónicos con la envolvente de formantes.
-      var TAM = 2048, tabla = new Float32Array(TAM);
-      var maxArm = Math.max(4, Math.min(48,
-        Math.floor(9000 / frecuencia)));
-      for (h = 1; h <= maxArm; h++) {
-        var fh = frecuencia * h, ganancia = .1;
-        for (var fi = 0; fi < confVoz.formantes.length; fi++) {
-          var fo = confVoz.formantes[fi];
-          var dLog = Math.log(fh / fo[0]) / fo[2];
-          ganancia += fo[1] * Math.exp(-.5 * dLog * dLog);
-        }
-        var ampH = ganancia / Math.pow(h, confVoz.brillo);
-        for (i = 0; i < TAM; i++)
-          tabla[i] += ampH * Math.sin(2 * Math.PI * h * i / TAM);
-      }
-      var picoTabla = 0;
-      for (i = 0; i < TAM; i++)
-        picoTabla = Math.max(picoTabla, Math.abs(tabla[i]));
-      if (picoTabla > 0)
-        for (i = 0; i < TAM; i++) tabla[i] /= picoTabla;
-      // Conjunto: desafinación, fase y vaivén de volumen por voz.
-      var conjunto = [];
-      for (var vi = 0; vi < confVoz.voces; vi++) {
-        var cents = (azarV() * 2 - 1) * confVoz.desafina;
-        conjunto.push({
-          factor: Math.pow(2, cents / 1200),
-          fase: azarV() * TAM,
-          faseVib: azarV() * 2 * Math.PI,
-          lfoF: .12 + azarV() * .22, faseLfo: azarV() * 2 * Math.PI,
-          ganancia: (vi === 0 && confVoz.voces <= 2) ? 1 : .62 + azarV() * .38
-        });
-      }
-      var lpResp1 = 0, lpResp2 = 0;
-      for (i = 0; i < total; i++) {
-        t = i / sampleRate;
-        var envVib = Math.min(1, Math.max(0,
-          (t - confVoz.vibRetardo) / .7));
-        var vibBase = 2 * Math.PI * confVoz.vibF * t;
-        var scoopF = Math.pow(2, -confVoz.scoop / 1200
-          * Math.exp(-t * 2.6));
-        var suma = 0;
-        for (var vj = 0; vj < conjunto.length; vj++) {
-          var voz = conjunto[vj];
-          var vib = 1 + confVoz.vibProf * envVib
-            * Math.sin(vibBase + voz.faseVib);
-          voz.fase += TAM * frecuencia * voz.factor * vib * scoopF
-            / sampleRate;
-          var pos = voz.fase % TAM;
-          var i0 = Math.floor(pos), frac = pos - i0;
-          var muestra = tabla[i0] * (1 - frac)
-            + tabla[(i0 + 1) % TAM] * frac;
-          if (confVoz.sub) {
-            var posSub = (voz.fase / 2) % TAM;
-            var j0 = Math.floor(posSub), fracSub = posSub - j0;
-            muestra += confVoz.sub * (tabla[j0] * (1 - fracSub)
-              + tabla[(j0 + 1) % TAM] * fracSub);
-          }
-          var vaiven = .86 + .14
-            * Math.sin(2 * Math.PI * voz.lfoF * t + voz.faseLfo);
-          suma += muestra * voz.ganancia * vaiven;
-        }
-        suma /= Math.sqrt(confVoz.voces);
-        // Respiración: ruido en banda suave, más al atacar.
-        var ruidoV = azarV() * 2 - 1;
-        lpResp1 += .16 * (ruidoV - lpResp1);
-        lpResp2 += .015 * (ruidoV - lpResp2);
-        var respiro = (lpResp1 - lpResp2) * confVoz.respiracion
-          * (0.35 + Math.exp(-t * 2.2));
-        var ataqueV = 1 - Math.exp(-t / confVoz.ataque);
-        var fundidoV = Math.min(1, Math.max(0, (duracionSeg - t) / .55));
-        salida[i] = (suma + respiro) * ataqueV
-          * Math.exp(-t * confVoz.caida) * fundidoV;
-      }
+      // Coro-instrumento: vocal sostenida con el motor de formantes
+      // (fuente glotal + resonadores), no armónicos estáticos.
+      var confVoz = CONF_VOZ[instrumento];
+      salida = muestrasSilaba(instrumento, frecuencia, sampleRate,
+        duracionSeg, { ataque: ['h'], vocal: confVoz.vocal },
+        { sostenida: true });
     } else if (esBateria(instrumento)) {
       // Batería sintetizada sin archivos: ruido filtrado (paso alto y
       // paso bajo de un polo) + osciladores con caída de tono. La
@@ -2002,12 +2591,14 @@ var CuerdasLogica = (function () {
   // cuerdas:[{ax,ay,bx,by,nota,instrumento,grupo,acorde,
   // esFundamental,origen}]}.
   function redondearRel(v) { return Math.round(v * 10000) / 10000; }
-  function serializarEscena(cuerdas, ancho, alto, nombre, id, creadaISO) {
+  function serializarEscena(cuerdas, ancho, alto, nombre, id, creadaISO, extra) {
     return {
       app: 'cuerdas-en-el-aire', version: 1,
       id: id || null,
       nombre: String(nombre || 'Escena').trim() || 'Escena',
       creada: creadaISO || null,
+      texto: extra && extra.texto ? String(extra.texto).slice(0, 240) : '',
+      vozTexto: extra && esVoz(extra.vozTexto) ? extra.vozTexto : null,
       cuerdas: (cuerdas || []).map(function (c) {
         return {
           ax: redondearRel(c.a.x / ancho), ay: redondearRel(c.a.y / alto),
@@ -2054,6 +2645,8 @@ var CuerdasLogica = (function () {
       nombre: (typeof e.nombre === 'string' && e.nombre.trim())
         ? e.nombre.trim().slice(0, 48) : 'Escena importada',
       creada: typeof e.creada === 'string' ? e.creada : null,
+      texto: typeof e.texto === 'string' ? e.texto.slice(0, 240) : '',
+      vozTexto: esVoz(e.vozTexto) ? e.vozTexto : null,
       cuerdas: cuerdas
     };
   }
@@ -2124,6 +2717,163 @@ var CuerdasLogica = (function () {
   }
 
 
+  // ---- Texto cantado sobre la melodía (v24) ----
+  // Reparte las sílabas del texto entre las notas de la línea
+  // melódica: si sobran sílabas se subdividen huecos, si faltan se
+  // repite la frase y la última nota sostiene la sílaba final. Los
+  // eventos llevan rol 'canto' y la sílaba para el karaoke; en
+  // directo los canta la voz real del dispositivo (la app los
+  // silencia y habla las frases) y en el MP3 suenan por formantes.
+  function asignarTextoAMelodia(melodia, texto, vozId) {
+    var silabas = silabearTexto(texto);
+    if (!melodia || !silabas.length) return melodia;
+    var voz = esVoz(vozId) ? vozId : 'coro-femenino';
+    var anclas = melodia.eventos.filter(function (e) {
+      return e.rol === 'melodia'; });
+    if (anclas.length < 4) {
+      anclas = melodia.eventos.filter(function (e) {
+        return e.rol === 'coro' || e.rol === 'bajo'; });
+    }
+    if (!anclas.length) {
+      // Solo batería o nada: línea sencilla en Do mayor.
+      anclas = [12, 16, 19, 24, 21, 19, 16, 12].map(function (nota, i) {
+        return { t: i * (melodia.duracion / 8), dur: melodia.duracion / 8,
+                 nota: nota, cuerda: -1 };
+      });
+    }
+    anclas = anclas.slice().sort(function (a, b) { return a.t - b.t; });
+    // Huecos: anclas y, si el texto es largo, puntos medios.
+    var huecos = anclas.map(function (a) {
+      return { t: a.t, nota: a.nota, cuerda: a.cuerda }; });
+    if (silabas.length > huecos.length) {
+      var medios = [];
+      for (var i = 0; i < anclas.length - 1; i++) {
+        var hueco = anclas[i + 1].t - anclas[i].t;
+        if (hueco >= .34)
+          medios.push({ t: anclas[i].t + hueco / 2,
+            nota: anclas[i + 1].nota, cuerda: anclas[i + 1].cuerda });
+      }
+      huecos = huecos.concat(medios).sort(function (a, b) {
+        return a.t - b.t; });
+    }
+    var eventos = melodia.eventos.map(function (e) {
+      var copia = Object.assign({}, e);
+      if (copia.rol === 'coro') copia.volumen *= .55;
+      else if (copia.rol !== 'bateria') copia.volumen *= .85;
+      return copia;
+    });
+    huecos.forEach(function (hueco, idx) {
+      var esUltimo = idx === huecos.length - 1;
+      var silaba = esUltimo
+        ? silabas[silabas.length - 1]
+        : silabas[idx % silabas.length];
+      var siguiente = esUltimo ? melodia.duracion : huecos[idx + 1].t;
+      var dur = Math.max(.22, Math.min(siguiente - hueco.t - .03,
+        esUltimo ? siguiente - hueco.t : 1.15));
+      eventos.push({
+        t: hueco.t, dur: dur,
+        nota: notaVocal(voz, hueco.nota),
+        instrumento: voz, cuerda: hueco.cuerda,
+        volumen: .82, rol: 'canto',
+        silaba: silaba.texto, frase: silaba.frase,
+        fonemas: { ataque: silaba.ataque, glideAntes: silaba.glideAntes,
+          vocal: silaba.vocal, diptongo: silaba.diptongo,
+          coda: silaba.coda, acentuada: silaba.acentuada,
+          final: esUltimo }
+      });
+    });
+    eventos.sort(function (a, b) { return a.t - b.t; });
+    return Object.assign({}, melodia, {
+      eventos: eventos, texto: String(texto).trim(), vozTexto: voz,
+      silabas: silabas.length,
+      frases: frasesDeTexto(texto)
+    });
+  }
+  // Canta el texto solo: línea sencilla derivada de las cuerdas de
+  // la escena (o escala por defecto si no hay), con acompañamiento
+  // suave de los instrumentos si los hay.
+  function generarCantoTexto(texto, vozId, cuerdas, semilla) {
+    var silabas = silabearTexto(texto);
+    if (!silabas.length) return null;
+    var voz = esVoz(vozId) ? vozId : 'coro-femenino';
+    var rnd = mulberry32((semilla >>> 0) || 7);
+    var melodicas = (cuerdas || []).filter(function (c) {
+      return !esBateria(c.instrumento) && !esVoz(c.instrumento); });
+    var notasPool = [];
+    melodicas.forEach(function (c) {
+      if (notasPool.indexOf(c.nota) < 0) notasPool.push(c.nota); });
+    notasPool.sort(function (a, b) { return a - b; });
+    var fundamental = (cuerdas || []).filter(function (c) {
+      return c.esFundamental; })[0];
+    if (notasPool.length < 3) notasPool = [12, 14, 16, 19, 21, 24];
+    var notaFinal = fundamental ? fundamental.nota : notasPool[0];
+    var eventos = [], t = .15;
+    var pos = Math.floor(notasPool.length / 2);
+    var pasoBase = .46;
+    silabas.forEach(function (silaba, idx) {
+      var esUltima = idx === silabas.length - 1;
+      var durSilaba = esUltima ? 1.25
+        : pasoBase * (silaba.acentuada ? 1.22 : 1)
+          * (silaba.pausaDespues ? 1.25 : 1);
+      if (!esUltima) {
+        var paso = [-2, -1, -1, 0, 1, 1, 2][Math.floor(rnd() * 7)];
+        if (silaba.pausaDespues) paso = -1;
+        pos = Math.max(0, Math.min(notasPool.length - 1, pos + paso));
+      }
+      var nota = esUltima ? notaFinal : notasPool[pos];
+      eventos.push({
+        t: t, dur: durSilaba, nota: notaVocal(voz, nota),
+        instrumento: voz, cuerda: -1, volumen: .82, rol: 'canto',
+        silaba: silaba.texto, frase: silaba.frase,
+        fonemas: { ataque: silaba.ataque, glideAntes: silaba.glideAntes,
+          vocal: silaba.vocal, diptongo: silaba.diptongo,
+          coda: silaba.coda, acentuada: silaba.acentuada,
+          final: esUltima }
+      });
+      t += durSilaba + (silaba.pausaDespues || 0);
+    });
+    var duracion = t + .35;
+    // Acompañamiento suave con los instrumentos de la escena:
+    // bajo al empezar cada frase y arpegio discreto entre sílabas.
+    if (melodicas.length) {
+      var ordenadas = melodicas.slice().sort(function (a, b) {
+        return a.nota - b.nota; });
+      var bajo = ordenadas[0];
+      var frasesVistas = {};
+      eventos.slice().forEach(function (e) {
+        if (!frasesVistas[e.frase]) {
+          frasesVistas[e.frase] = true;
+          eventos.push({ t: e.t, dur: 1.6, nota: bajo.nota,
+            instrumento: bajo.instrumento,
+            cuerda: (cuerdas || []).indexOf(bajo),
+            volumen: .5, rol: 'bajo' });
+        }
+      });
+      var medias = ordenadas.slice(1);
+      if (medias.length) {
+        var pasoArp = .46;
+        for (var ta = .15, ia = 0; ta < duracion - .8; ta += pasoArp, ia++) {
+          var cArp = medias[ia % medias.length];
+          eventos.push({ t: ta, dur: .5, nota: cArp.nota,
+            instrumento: cArp.instrumento,
+            cuerda: (cuerdas || []).indexOf(cArp),
+            volumen: .22, rol: 'arpegio' });
+        }
+      }
+      eventos.sort(function (a, b) { return a.t - b.t; });
+    }
+    return {
+      semilla: semilla >>> 0, tempo: 92,
+      compases: Math.max(1, Math.round(duracion / 2.6)),
+      duracion: duracion, eventos: eventos,
+      bateria: 0, voces: 1, estilo: 'canto',
+      estiloNombre: 'Texto cantado', estiloIcono: '🎤',
+      aleatorio: false, texto: String(texto).trim(), vozTexto: voz,
+      silabas: silabas.length, frases: frasesDeTexto(texto),
+      cantoSolo: true
+    };
+  }
+
   // Estilos/sentimientos de la melodía generada. Cada uno cambia de
   // verdad la composición (tempo, ritmo, registro, dinámica, bajo,
   // arpegios y patrón de batería), siempre solo con las cuerdas de
@@ -2160,7 +2910,7 @@ var CuerdasLogica = (function () {
   // cuerdas, ritmo y octavas de la misma nota (sin notas ajenas).
   // Devuelve {semilla, tempo, compases, duracion, eventos:[{t, dur,
   // nota, instrumento, cuerda, volumen, rol}]} con t/dur en segundos.
-  function generarMelodia(cuerdas, semilla, estiloId) {
+  function generarMelodia(cuerdas, semilla, estiloId, opciones) {
     if (!cuerdas || !cuerdas.length) return null;
     var rnd = mulberry32((semilla >>> 0) || 1);
     var elige = function (arr) { return arr[Math.floor(rnd() * arr.length)]; };
@@ -2692,13 +3442,17 @@ var CuerdasLogica = (function () {
       }
     }
     eventos.sort(function (a, b) { return a.t - b.t; });
-    return { semilla: semilla >>> 0, tempo: tempo, compases: compases,
+    var resultado = { semilla: semilla >>> 0, tempo: tempo, compases: compases,
              duracion: duracion, eventos: eventos,
              bateria: numPiezas, voces: numVoces,
              estilo: estilo ? estilo.id : 'libre',
              estiloNombre: estilo ? estilo.nombre : 'Libre',
              estiloIcono: estilo ? estilo.icono : '🎵',
              aleatorio: fueAleatorio };
+    if (opciones && opciones.texto && String(opciones.texto).trim())
+      resultado = asignarTextoAMelodia(resultado, opciones.texto,
+        opciones.vozTexto);
+    return resultado;
   }
 
   return {
@@ -2743,6 +3497,16 @@ var CuerdasLogica = (function () {
     VOCES: VOCES,
     esVoz: esVoz,
     notaVocal: notaVocal,
+    FORMANTES_VOCAL: FORMANTES_VOCAL,
+    VOCES_TEXTO: VOCES_TEXTO,
+    muestrasSilaba: muestrasSilaba,
+    silabearTexto: silabearTexto,
+    frasesDeTexto: frasesDeTexto,
+    asignarTextoAMelodia: asignarTextoAMelodia,
+    generarCantoTexto: generarCantoTexto,
+    clasificarVozReal: clasificarVozReal,
+    ordenarVocesReales: ordenarVocesReales,
+    elegirVozReal: elegirVozReal,
     GRACIA_MANOS_MS: GRACIA_MANOS_MS,
     interseccionSegmentos: interseccionSegmentos,
     distanciaPuntoSegmento: distanciaPuntoSegmento,
@@ -2780,7 +3544,10 @@ const { serializarEscena, validarEscena, deserializarEscena,
         NOTAS_CROMATICAS, NOMBRES_CROMATICOS, TIPOS_ACORDE,
         notasDeAcorde, nombreAcorde, crearGrupoAcorde,
         MAX_CUERDAS, generarMelodia, ESTILOS_MELODIA,
-        esVoz, notaVocal } = window.CuerdasLogica;
+        esVoz, notaVocal, muestrasSilaba, VOCES_TEXTO,
+        generarCantoTexto, frasesDeTexto, silabearTexto,
+        clasificarVozReal, ordenarVocesReales,
+        elegirVozReal } = window.CuerdasLogica;
 
 // ---------- Constantes ----------
 const VERSION_MEDIAPIPE = '0.10.14';
@@ -2954,6 +3721,12 @@ let contadorCargasEscena = 0;
 // Melodía generada con la escena: eventos programados en el
 // AudioContext; pausar = suspender el contexto (congela el reloj).
 let melodiaActual = null;      // {tempo, compases, duracion, eventos}
+let vozFormanteSeleccionada = 'coro-femenino';
+let preferenciaVozReal = 'femenina'; // 'femenina' | 'masculina' | nombre
+let vocesReales = [];
+let usarVozReal = true;        // en directo manda la voz real si hay texto
+let temporizadoresVoz = [];
+let intervaloVozViva = null;
 let melodiaFuentes = [];       // BufferSources programadas
 let melodiaInicioCtx = 0;      // audioCtx.currentTime al arrancar
 let melodiaPausadaEn = null;   // segundos transcurridos al pausar
@@ -3115,11 +3888,21 @@ function formatoTiempo(seg) {
 // mismos instrumentos sintetizados. La envolvente acorta las notas
 // breves para que el ritmo se entienda; la final respira.
 function programarEvento(ctxAudio, destino, evento, cuando, cache) {
-  const clave = evento.instrumento + ':' + evento.nota;
+  const esCanto = evento.rol === 'canto';
+  const clave = esCanto
+    ? 'canto:' + evento.instrumento + ':' + evento.nota + ':'
+      + evento.silaba + ':' + evento.dur.toFixed(2)
+    : evento.instrumento + ':' + evento.nota;
   if (!cache.has(clave)) {
-    const muestras = muestrasInstrumento(evento.instrumento,
-      NOTAS[evento.nota].frecuencia, ctxAudio.sampleRate,
-      esVoz(evento.instrumento) ? 6 : 3.5);
+    const muestras = esCanto
+      ? muestrasSilaba(evento.instrumento,
+          NOTAS[evento.nota].frecuencia, ctxAudio.sampleRate,
+          Math.max(0.35, evento.dur + 0.3), evento.fonemas,
+          { semilla: 7 + evento.nota * 13
+              + (evento.silaba || '').length })
+      : muestrasInstrumento(evento.instrumento,
+          NOTAS[evento.nota].frecuencia, ctxAudio.sampleRate,
+          esVoz(evento.instrumento) ? 6 : 3.5);
     const buffer = ctxAudio.createBuffer(1, muestras.length,
       ctxAudio.sampleRate);
     buffer.copyToChannel(muestras, 0);
@@ -3132,7 +3915,8 @@ function programarEvento(ctxAudio, destino, evento, cuando, cache) {
   ganancia.gain.setValueAtTime(vol, cuando);
   // La batería decae sola: sin fundido que le corte la cola al crash.
   // Las voces sostienen hasta casi el final y respiran al soltar.
-  const esEventoVoz = evento.rol === 'coro' || esVoz(evento.instrumento);
+  const esEventoVoz = evento.rol === 'coro' || esCanto
+    || esVoz(evento.instrumento);
   if (esEventoVoz) {
     const inicioSuelta = cuando + (evento.dur < 1
       ? evento.dur * 0.8 : Math.max(0.1, evento.dur - 0.3));
@@ -3160,6 +3944,7 @@ function progresoMelodia() {
 function pintarProgresoMelodia() {
   if (!melodiaActual) return;
   const t = Math.min(melodiaActual.duracion, progresoMelodia());
+  pintarKaraoke(t);
   $('rep-tiempo').textContent = formatoTiempo(t);
   $('rep-duracion').textContent = formatoTiempo(melodiaActual.duracion);
   $('rep-relleno').style.width =
@@ -3177,6 +3962,11 @@ function detenerFuentesMelodia() {
   melodiaSonando = false;
 }
 function pararMelodia(ocultar) {
+  cancelarVozReal();
+  if (master && audioCtx) {
+    master.gain.cancelScheduledValues(audioCtx.currentTime);
+    master.gain.setTargetAtTime(0.9, audioCtx.currentTime, 0.2);
+  }
   detenerFuentesMelodia();
   melodiaPausadaEn = 0;
   melodiaEventosEncendidos = new Set();
@@ -3212,10 +4002,20 @@ function reproducirMelodia(desde) {
   melodiaEventosEncendidos = new Set(
     melodiaActual.eventos.filter((e) => e.t < desde - 0.01));
   melodiaInicioCtx = audioCtx.currentTime + 0.08 - desde;
+  cancelarVozReal();
+  const conVozReal = usarVozReal && !!melodiaActual.texto
+    && 'speechSynthesis' in window;
+  escenario.dataset.vozReal = conVozReal ? 'si' : 'no';
+  // Ducking: la música baja para que la voz real se entienda.
+  master.gain.cancelScheduledValues(audioCtx.currentTime);
+  master.gain.setTargetAtTime(conVozReal ? 0.42 : 0.9,
+    audioCtx.currentTime, 0.25);
   melodiaFuentes = melodiaActual.eventos
-    .filter((e) => e.t >= desde - 0.01)
+    .filter((e) => e.t >= desde - 0.01
+      && !(conVozReal && e.rol === 'canto'))
     .map((e) => programarEvento(audioCtx, master, e,
       melodiaInicioCtx + e.t, buffersCache));
+  if (conVozReal) programarVozReal(desde);
   melodiaSonando = true;
   const btn = $('btn-rep-play');
   btn.innerHTML = ICONO_PAUSA; btn.title = 'Pausar';
@@ -3250,6 +4050,182 @@ function reproducirMelodia(desde) {
   }, 60);
   pintarProgresoMelodia();
 }
+
+// ---------- Texto cantado: voz real en directo + formantes ----------
+// En directo manda la voz REAL del dispositivo (speechSynthesis):
+// habla el texto frase a frase sincronizado con los compases, con
+// pitch/rate según estilo y altura media, y la música atenuada
+// (ducking). Honestidad: es voz hablada con ritmo, no canto afinado
+// nota a nota, y la API no entrega el audio, así que no puede ir en
+// el MP3: la descarga lleva la versión por formantes, sílaba a
+// sílaba sobre las notas (eventos rol 'canto').
+function poblarVocesFormantes() {
+  const sel = $('voz-formante');
+  sel.innerHTML = '';
+  VOCES_TEXTO.forEach((v) => {
+    const op = document.createElement('option');
+    op.value = v.id; op.textContent = v.nombre;
+    sel.appendChild(op);
+  });
+  sel.value = vozFormanteSeleccionada;
+}
+function poblarVocesReales() {
+  const sel = $('voz-real');
+  const previa = sel.value || preferenciaVozReal;
+  vocesReales = ('speechSynthesis' in window)
+    ? speechSynthesis.getVoices() : [];
+  sel.innerHTML = '';
+  const auto = (valor, texto) => {
+    const op = document.createElement('option');
+    op.value = valor; op.textContent = texto; sel.appendChild(op);
+  };
+  auto('femenina', 'Automática femenina (español si hay)');
+  auto('masculina', 'Automática masculina (español si hay)');
+  ordenarVocesReales(vocesReales).forEach((voz) => {
+    const genero = clasificarVozReal(voz.name, voz.lang);
+    const op = document.createElement('option');
+    op.value = voz.name;
+    op.textContent = voz.name + ' (' + voz.lang + ')'
+      + (genero === 'femenina' ? ' · femenina'
+         : genero === 'masculina' ? ' · masculina' : '')
+      + (voz.localService === false ? ' · en línea' : '');
+    sel.appendChild(op);
+  });
+  sel.value = [...sel.options].some((o) => o.value === previa)
+    ? previa : 'femenina';
+  preferenciaVozReal = sel.value;
+  escenario.dataset.vocesReales = String(vocesReales.length);
+  actualizarNotaVozReal();
+}
+function actualizarNotaVozReal() {
+  const voz = elegirVozReal(vocesReales, preferenciaVozReal);
+  const nota = $('nota-texto');
+  escenario.dataset.vozRealNombre = voz ? voz.name : '';
+  escenario.dataset.vozRealRemota =
+    voz && voz.localService === false ? 'si' : 'no';
+  nota.textContent = !('speechSynthesis' in window)
+    ? 'Este navegador no ofrece voces reales: el texto se cantará '
+      + 'con la voz sintetizada por formantes, también en el MP3.'
+    : 'En directo canta la voz real de tu dispositivo'
+      + (voz ? ' («' + voz.name + '», ' + voz.lang + ')' : '')
+      + ' sobre la melodía, frase a frase. Es voz hablada con ritmo, '
+      + 'no canto afinado nota a nota, y el navegador no deja '
+      + 'grabarla: el MP3 lleva la versión cantada por formantes, '
+      + 'sílaba a sílaba sobre las notas.'
+      + (voz && voz.localService === false
+         ? ' Ojo: esa voz es en línea, el texto sale de tu '
+           + 'dispositivo para sintetizarse.'
+         : '');
+}
+function cancelarVozReal() {
+  temporizadoresVoz.forEach((t) => clearTimeout(t));
+  temporizadoresVoz = [];
+  if (intervaloVozViva) { clearInterval(intervaloVozViva);
+    intervaloVozViva = null; }
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+}
+function hablarFrase(texto, grupo) {
+  if (!('speechSynthesis' in window)) return;
+  const u = new SpeechSynthesisUtterance(texto);
+  const voz = elegirVozReal(vocesReales, preferenciaVozReal);
+  if (voz) { u.voice = voz; u.lang = voz.lang; } else u.lang = 'es-ES';
+  const ventana = Math.max(0.8, grupo.fin - grupo.t);
+  const estimado = texto.length / 14; // s a rate 1, aprox.
+  u.rate = Math.max(0.55, Math.min(1.35, estimado / ventana));
+  let pitch = 0.95 + (grupo.notaMedia - 18) * 0.01;
+  if (melodiaActual && melodiaActual.estilo === 'triste') pitch -= 0.08;
+  if (melodiaActual && melodiaActual.estilo === 'energetico') pitch += 0.08;
+  if (vozFormanteSeleccionada === 'infantil') pitch *= 1.3;
+  u.pitch = Math.max(0.6, Math.min(1.8, pitch));
+  u.volume = 1;
+  escenario.dataset.vozRealFrase = texto;
+  escenario.dataset.vozRealPitch = u.pitch.toFixed(2);
+  escenario.dataset.vozRealRate = u.rate.toFixed(2);
+  speechSynthesis.speak(u);
+}
+function programarVozReal(desde) {
+  cancelarVozReal();
+  if (!melodiaActual || !melodiaActual.texto) return;
+  const frases = melodiaActual.frases && melodiaActual.frases.length
+    ? melodiaActual.frases : frasesDeTexto(melodiaActual.texto);
+  const canto = melodiaActual.eventos
+    .filter((e) => e.rol === 'canto')
+    .sort((a, b) => a.t - b.t);
+  // Agrupar sílabas en frases cantadas (cada repetición, su frase).
+  const grupos = [];
+  for (const e of canto) {
+    const g = grupos[grupos.length - 1];
+    if (!g || e.frase !== g.frase || e.t - g.fin > 1.2) {
+      grupos.push({ frase: e.frase, t: e.t, fin: e.t + e.dur,
+                    notas: [e.nota] });
+    } else { g.fin = e.t + e.dur; g.notas.push(e.nota); }
+  }
+  grupos.forEach((g) => {
+    g.notaMedia = g.notas.reduce((a, b) => a + b, 0) / g.notas.length;
+    if (g.fin <= desde + 0.05) return;
+    const texto = frases[g.frase % frases.length] || melodiaActual.texto;
+    const retraso = Math.max(0,
+      (melodiaInicioCtx + g.t) - audioCtx.currentTime);
+    temporizadoresVoz.push(setTimeout(
+      () => hablarFrase(texto, g), retraso * 1000));
+  });
+  // Chrome pausa utterances largos: resume periódico mientras suena.
+  intervaloVozViva = setInterval(() => {
+    if ('speechSynthesis' in window && speechSynthesis.speaking)
+      speechSynthesis.resume();
+  }, 4000);
+}
+function pintarKaraoke(t) {
+  const caja = $('rep-karaoke');
+  if (!melodiaActual || !melodiaActual.texto) { caja.hidden = true; return; }
+  caja.hidden = false;
+  const canto = melodiaActual.eventos
+    .filter((e) => e.rol === 'canto').sort((a, b) => a.t - b.t);
+  let idx = -1;
+  canto.forEach((e, i) => { if (e.t <= t) idx = i; });
+  if (idx < 0) {
+    caja.textContent = melodiaActual.texto;
+    escenario.dataset.karaoke = '';
+    return;
+  }
+  const desde = Math.max(0, idx - 3), hasta = Math.min(canto.length, idx + 5);
+  caja.innerHTML = canto.slice(desde, hasta).map((e, i) =>
+    desde + i === idx ? '<b>' + e.silaba + '</b>' : e.silaba).join(' ');
+  escenario.dataset.karaoke = canto[idx].silaba;
+}
+function cantarTextoSolo() {
+  const texto = ($('texto-canto').value || '').trim();
+  if (!texto) {
+    avisoTemporal = 'Escribe primero una frase en el cuadro de texto';
+    avisoTemporalHasta = performance.now() + 3200;
+    $('texto-canto').focus();
+    return;
+  }
+  try { prepararAudio(); } catch (_) {}
+  pararMelodia(false);
+  const canto = generarCantoTexto(texto, vozFormanteSeleccionada,
+    cuerdasFijas, (Math.random() * 4294967296) >>> 0);
+  if (!canto) return;
+  melodiaActual = Object.assign(canto, {
+    estilo: 'canto', estiloNombre: 'Texto cantado',
+    estiloIcono: '🎙️', tempo: 84, compases: 4, aleatorio: false,
+    bateria: 0, voces: 0 });
+  melodiaPausadaEn = 0;
+  $('rep-detalle').textContent =
+    '🎙️ Texto cantado · ' + melodiaActual.eventos.length + ' notas'
+    + (cuerdasFijas.length
+       ? ' · línea de tus cuerdas' : ' · escala de Do mayor');
+  reproductor.classList.add('visible');
+  escenario.dataset.melodiaEventos = String(melodiaActual.eventos.length);
+  escenario.dataset.melodiaDuracion = melodiaActual.duracion.toFixed(2);
+  escenario.dataset.melodiaTexto = 'si';
+  escenario.dataset.melodiaEstilo = 'canto';
+  $('btn-rep-voz').hidden = false;
+  $('rep-karaoke').hidden = false;
+  ultimoEvento = 'text sung (' + texto.length + ' chars)';
+  reproducirMelodia(0);
+}
+
 // Selector de estilo/sentimiento: al pulsar 🎵 (o «Otra melodía»)
 // se pregunta primero. Si había una melodía sonando, se pausa
 // mientras se elige y cancelar la reanuda donde iba.
@@ -3264,6 +4240,7 @@ function abrirSelectorEstilo() {
   selectorReanudarEn = null;
   if (melodiaActual && melodiaSonando) {
     selectorReanudarEn = progresoMelodia();
+    cancelarVozReal();
     detenerFuentesMelodia();
     melodiaPausadaEn = selectorReanudarEn;
     const btn = $('btn-rep-play');
@@ -3298,8 +4275,11 @@ function crearMelodia(estiloId) {
   try { prepararAudio(); } catch (_) {}
   pararMelodia(false);
   const semilla = (Math.random() * 4294967296) >>> 0;
+  const textoCanto = ($('texto-canto').value || '').trim();
   melodiaActual = generarMelodia(cuerdasFijas, semilla,
-    estiloId || 'aleatorio');
+    estiloId || 'aleatorio',
+    textoCanto ? { texto: textoCanto,
+                   vozTexto: vozFormanteSeleccionada } : undefined);
   melodiaPausadaEn = 0;
   $('rep-detalle').textContent =
     (melodiaActual.aleatorio
@@ -3313,7 +4293,8 @@ function crearMelodia(estiloId) {
       : '') +
     (melodiaActual.voces
       ? ` · 🎤 coro (${melodiaActual.voces} ${melodiaActual.voces === 1 ? 'voz' : 'voces'})`
-      : '');
+      : '') +
+    (melodiaActual.texto ? ' · 🎙️ texto cantado' : '');
   reproductor.classList.add('visible');
   escenario.dataset.melodiaEventos = String(melodiaActual.eventos.length);
   escenario.dataset.melodiaDuracion = melodiaActual.duracion.toFixed(2);
@@ -3321,6 +4302,9 @@ function crearMelodia(estiloId) {
   escenario.dataset.melodiaBateria = String(melodiaActual.bateria || 0);
   escenario.dataset.melodiaVoces = String(melodiaActual.voces || 0);
   escenario.dataset.melodiaEstilo = melodiaActual.estilo;
+  escenario.dataset.melodiaTexto = melodiaActual.texto ? 'si' : 'no';
+  $('btn-rep-voz').hidden = !melodiaActual.texto;
+  $('rep-karaoke').hidden = !melodiaActual.texto;
   escenario.dataset.melodiaEstiloAleatorio =
     melodiaActual.aleatorio ? 'si' : 'no';
   ultimoEvento = `melody created (${melodiaActual.estilo}` +
@@ -4197,7 +5181,9 @@ function guardarEscenaActual() {
     existente ? existente.id
       : 'e' + Date.now().toString(36)
         + Math.random().toString(36).slice(2, 7),
-    new Date().toISOString());
+    new Date().toISOString(),
+    { texto: ($('texto-canto').value || '').trim(),
+      vozTexto: vozFormanteSeleccionada });
   escenasGuardadas = guardarEnLista(escenasGuardadas, escena);
   if (!persistirEscenas()) {
     avisoTemporal = 'No se pudo guardar en este dispositivo (almacenamiento lleno o bloqueado)';
@@ -4217,6 +5203,11 @@ function aplicarEscena(escena) {
     window.innerHeight, performance.now(),
     'escena' + (++contadorCargasEscena) + '-');
   cuerdasFijas.forEach(asegurarIdCuerda);
+  if (escena.texto) $('texto-canto').value = escena.texto;
+  if (escena.vozTexto) {
+    vozFormanteSeleccionada = escena.vozTexto;
+    $('voz-formante').value = escena.vozTexto;
+  }
   historial = []; seleccion = null; arrastreSeleccion = null;
   moverArmado = false;
   creacion = estadoCreacionInicial();
@@ -5020,6 +6011,26 @@ window.addEventListener('resize', () => requestAnimationFrame(medirPanel));
         || Math.abs(dy) <= 24) $('btn-plegar').click();
   });
 })();
+poblarVocesFormantes();
+poblarVocesReales();
+if ('speechSynthesis' in window)
+  speechSynthesis.addEventListener('voiceschanged', poblarVocesReales);
+$('voz-real').addEventListener('change', (e) => {
+  preferenciaVozReal = e.target.value;
+  actualizarNotaVozReal();
+});
+$('voz-formante').addEventListener('change', (e) => {
+  vozFormanteSeleccionada = e.target.value;
+});
+$('btn-cantar-texto').addEventListener('click', cantarTextoSolo);
+$('btn-rep-voz').addEventListener('click', () => {
+  usarVozReal = !usarVozReal;
+  const btn = $('btn-rep-voz');
+  btn.setAttribute('aria-pressed', String(usarVozReal));
+  btn.textContent = usarVozReal ? 'Voz real' : 'Voz formantes';
+  if (melodiaActual && melodiaSonando)
+    reproducirMelodia(progresoMelodia());
+});
 btnCrearMelodia.addEventListener('click', abrirSelectorEstilo);
 btnMelodiaBarra.addEventListener('click', abrirSelectorEstilo);
 $('btn-rep-otra').addEventListener('click', abrirSelectorEstilo);
@@ -5072,6 +6083,7 @@ $('btn-rep-play').addEventListener('click', () => {
   if (!melodiaActual) return;
   if (melodiaSonando) {
     const t = progresoMelodia();
+    cancelarVozReal();
     detenerFuentesMelodia();
     melodiaPausadaEn = t;
     const btn = $('btn-rep-play');

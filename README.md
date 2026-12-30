@@ -49,8 +49,10 @@ vídeo se procesa en tu dispositivo y no sale de él.
      femenino, coro masculino, coro «ooh» etéreo, voz solista, coro
      gospel y voces infantiles—**; electrónicos —piano eléctrico y
      sintetizador—. Los coros se sintetizan por **formantes** de
-     vocal con un conjunto de voces desafinadas, vibrato,
-     respiración y ataque lento; cada uno canta en su **rango
+     vocal (banco de resonadores F1–F4 con polaridad alterna sobre
+     fuente glotal con cierre brusco, pre-énfasis y aspiración; no
+     armónicos estáticos de órgano) con un conjunto de voces
+     desafinadas, vibrato tardío, respiración y ataque lento; cada uno canta en su **rango
      cómodo** y si la nota de la cuerda es extrema se transpone por
      octavas (misma clase de nota) y la etiqueta muestra la nota
      realmente cantada. En las piezas de batería la nota de la cuerda
@@ -150,6 +152,28 @@ vídeo se procesa en tu dispositivo y no sale de él.
    audio; no es pausa) y **⬇ Descargar MP3**: renderiza offline con los mismos
    instrumentos y codifica un **MP3 real a 160 kbps** en el propio
    navegador (archivo `cuerdas-melodia-AAAAMMDD-HHMMSS.mp3`).
+
+8. **Texto cantado** 🎙️: en la sección **Texto cantado** del panel
+   escribes una frase (hasta 240 caracteres), eliges la **voz real de
+   tu dispositivo** (automática femenina o masculina —prioriza
+   español— o una voz concreta por nombre e idioma) y la voz para el
+   MP3, y pulsas **Cantar texto**: canta sobre una línea derivada de
+   tus cuerdas (o una escala de Do mayor si no hay) con
+   acompañamiento suave. Si generas una melodía con texto en el
+   cuadro, la voz lo canta sobre la melodía frase a frase,
+   sincronizada con los compases, con la música atenuada para que se
+   entienda y **karaoke** de la sílaba que suena en el reproductor;
+   el botón **Voz real / Voz formantes** cambia entre ambas en
+   directo. Honestidad: en directo es la voz real del dispositivo
+   (`speechSynthesis`), hablada con ritmo y altura ajustadas, no
+   canto afinado nota a nota; y el navegador no entrega ese audio,
+   así que **no puede ir en el MP3**. La descarga lleva la versión
+   cantada por **formantes**, sílaba a sílaba sobre las notas
+   (silabeo español con diptongos, h muda, ll/ch/rr, qu/gu), con la
+   voz elegida (femenina, masculina, solista, infantil, coro mixto,
+   gospel u ooh). Si eliges una voz «en línea», el texto sale de tu
+   dispositivo para sintetizarse; la app lo avisa. El texto y la voz
+   se guardan con la escena.
 
 Si no oyes nada, usa el botón **«🔊 Probar sonido»** de la pantalla
 inicial: toca un arpegio sin cámara y te dice si el audio está activo
@@ -303,7 +327,10 @@ nombre por defecto y guardar/renombrar/borrar en lista, melodía
 con batería en ritmo típico y solo batería, los 8 estilos
 de melodía con diferencias medibles y los coros con voz
 (formantes medibles, rango vocal con transposición por octavas,
-armonías sostenidas con respiraciones y solo coros); 74 pruebas) y los scripts de navegador con cámara
+armonías sostenidas con respiraciones y solo coros, silabeo
+español, formantes por vocal diferenciados, asignación
+sílabas-notas, clasificación de voces reales y escena con texto);
+79 pruebas) y los scripts de navegador con cámara
 falsa (`verificar-pulgares.js` es la verificación de la v10: stub de
 MediaPipe con manos sintéticas guionizadas —pulgares juntos, midiendo
 con la nota en vivo y anclaje al abrir— en móvil y PC, capturas
