@@ -6,7 +6,9 @@ las tocas atravesándolas con los dedos. No siguen a las manos ni
 aparecen solas.
 
 Todo es gratuito y sin claves: HTML/CSS/JS en un solo `index.html`, sin
-build (más `lame.min.js`, el codificador MP3, como archivo aparte). El seguimiento de manos es MediaPipe HandLandmarker (Tasks Vision)
+build (más `lame.min.js`, el codificador MP3, y
+`estudio-diffsinger.js`, el modo estudio opcional, como archivos
+aparte que solo se cargan cuando se usan). El seguimiento de manos es MediaPipe HandLandmarker (Tasks Vision)
 desde el CDN público de jsdelivr, con el modelo oficial de Google. El
 vídeo se procesa en tu dispositivo y no sale de él.
 
@@ -175,6 +177,39 @@ vídeo se procesa en tu dispositivo y no sale de él.
    dispositivo para sintetizarse; la app lo avisa. El texto y la voz
    se guardan con la escena.
 
+9. **Modo estudio · Voz cantante DiffSinger** (opcional): en su
+   sección del panel puedes descargar una voz cantante real,
+   **CHiAKi (DiffSinger) v1.8.3**, y que cante tu texto afinado
+   nota a nota sobre la melodía de tu escena, en este dispositivo
+   y sin enviar el texto a ningún servidor. Ojo al peso: es una
+   **descarga única de unos 450 MB** (mejor con Wi-Fi y espacio
+   libre), que queda guardada **en este dispositivo** (OPFS, no en
+   la caché del service worker) hasta que pulses **«Borrar voz»**.
+   Si no abres la sección o no descargas la voz, la app funciona
+   como siempre y no carga nada de esto. Con la voz descargada:
+   escribe la frase en el cuadro **Texto cantado**, elige calidad
+   (**Rápido / Equilibrado / Calidad**: 5, 10 o 20 pasos de
+   difusión por etapa; más calidad, más espera) y pulsa **«Cantar con DiffSinger»**. La
+   línea vocal sale de la melodía actual (o se compone con tus
+   cuerdas; sin cuerdas, una frase de unos 15 s), transpuesta a un
+   rango cómodo (Do4–Do5). Generar puede tardar —en el móvil,
+   incluso varios minutos, y más sin WebGPU—; al terminar oyes la
+   **mezcla** de la voz con el acompañamiento suave de la escena
+   (sin la voz de formantes) y puedes bajarla como
+   **«Descargar MP3 con voz DiffSinger»**
+   (`cuerdas-diffsinger-chiaki-AAAAMMDD-HHMMSS.mp3`, 160 kbps).
+   Crédito: **Vocal: CHiAKi (DiffSinger) · v1.8.3**; términos en
+   https://chiaki.ch/en/character/chiaki#chiaki-terms (uso
+   comercial permitido con crédito y versión; no se puede
+   redistribuir el voicebank suelto ni cobrar solo por él). Límites
+   honestos: necesita un navegador con OPFS (o la caché del
+   propio módulo como respaldo, nunca la del service worker) y
+   descompresión en el navegador (Chrome/Edge actualizados; si
+   falta algo, la sección lo dice y no descarga nada), la voz
+   extraída ocupa unos 515 MB por dispositivo
+   y la generación en el móvil puede ser lenta o quedarse sin
+   memoria con textos largos en Calidad (prueba Rápido o el PC).
+
 Si no oyes nada, usa el botón **«🔊 Probar sonido»** de la pantalla
 inicial: toca un arpegio sin cámara y te dice si el audio está activo
 (revisa volumen multimedia y modo silencio).
@@ -214,7 +249,10 @@ igual que en el navegador.
 Sin conexión: el service worker guarda la app y, tras el primer uso
 con red (cuando MediaPipe y su modelo se descargan del CDN), también
 esos archivos, así que después puede arrancar y tocar sin red. La
-primera apertura sí necesita conexión para descargar MediaPipe.
+primera apertura sí necesita conexión para descargar MediaPipe. La
+voz del modo estudio, si la descargas, vive en OPFS en el
+dispositivo (el service worker no cachea ni el zip ni los modelos),
+así que también canta sin red.
 
 ## Cómo funciona por dentro
 
@@ -279,6 +317,22 @@ primera apertura sí necesita conexión para descargar MediaPipe.
   en LAME, lame.sourceforge.net) enlazado como archivo aparte
   `lame.min.js`, cargado solo al descargar y cacheado por el service
   worker para que la PWA también descargue sin red.
+- **Modo estudio DiffSinger** (v25): sección plegada en el panel;
+  `estudio-diffsinger.js` solo se carga al abrirla (sin abrirla no
+  se carga ni ese módulo ni onnxruntime) y expone
+  `window.EstudioDiffSinger` (`estado` / `descargar` / `borrar` /
+  `generar`). La descarga de la voz (~450 MB) es explícita, con
+  progreso en MB y fase, cancelable si la API acepta señal, y vive
+  en OPFS; el service worker (v25) solo cachea el módulo en el
+  shell y nunca el zip ni los modelos `.onnx`. La línea vocal se
+  extrae monofónica de la melodía actual (canto o línea melódica),
+  de una melodía compuesta con las cuerdas o de una frase por
+  defecto de ~15 s, transpuesta a Do4–Do5 y adaptada al nº de
+  sílabas; la mezcla (voz + acompañamiento atenuado sin formantes)
+  se renderiza con `OfflineAudioContext` reutilizando
+  `programarEvento` y se descarga en MP3 con lamejs, con el nombre
+  `cuerdas-diffsinger-chiaki-…`. Crédito visible en la sección:
+  «Vocal: CHiAKi (DiffSinger) · v1.8.3» con enlace a sus términos.
 - **Interfaz** (v16, rediseño completo): fondo oscuro con auroras y
   viñeta cinematográfica sobre el vídeo, paneles de cristal esmerilado,
   acento de color por instrumento, cuerdas con glow y clavijas,
@@ -382,3 +436,15 @@ iconos SVG consistentes en barra/panel/reproductor/selección/escenas,
 pista a ancho completo en móvil, hoja con asa arrastrable, guía de
 estado vacío, miniaturas de escena, manos en blanco/cian y respeto a
 `prefers-reduced-motion`; la lógica de tocar no cambia.
+
+`verificar-estudio.js` es la del modo estudio (v25): con la API
+DiffSinger simulada por un stub servido en lugar de
+`estudio-diffsinger.js` (sin descargar los 450 MB reales), comprueba
+que el módulo no se pide hasta abrir la sección, los estados sin
+descargar / descargando con progreso y cancelación / descargada /
+sin soporte / error, la generación simulada con mezcla y MP3
+válido con nombre `chiaki`, y borrar la voz, en móvil 390 y PC
+1440 sin desborde ni errores de consola (capturas
+`estudio-ui-movil.png` y `estudio-ui-pc.png`). La voz real de
+450 MB y su tiempo de generación en un móvil de verdad quedan
+pendientes de probar en el dispositivo.

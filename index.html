@@ -827,6 +827,77 @@
     border-radius:9px;padding:1px 8px;font-size:19px}
   #btn-rep-voz[aria-pressed="true"]{background:rgba(244,114,182,.28);
     border-color:rgba(244,114,182,.65);color:#fff}
+
+  /* ---------- Modo estudio DiffSinger v25 ---------- */
+  /* Opcional y perezoso: estudio-diffsinger.js no se carga hasta
+     abrir la sección, y la voz (~450 MB) solo se descarga si se
+     pulsa el botón. Sin descarga, la app es la v24 de siempre. */
+  .estudio-aviso{border:1px solid rgba(251,191,36,.45);
+    background:rgba(251,191,36,.1);border-radius:14px;padding:10px 12px;
+    font-size:.84rem;line-height:1.5;color:var(--tinta-2)}
+  .estudio-aviso b{color:#fde68a}
+  .estudio-credito{margin-top:8px;font-size:.8rem;line-height:1.45;
+    color:var(--tinta-3);overflow-wrap:anywhere}
+  .estudio-credito a{color:var(--acento);font-weight:700}
+  #estudio-detalle{margin-top:10px}
+  #btn-estudio-abrir{display:flex;align-items:center;justify-content:center;
+    gap:8px;min-height:48px;border-radius:15px;cursor:pointer;
+    border:1px solid var(--borde-suave);background:rgba(255,255,255,.07);
+    color:var(--texto);font-weight:800;font-size:.95rem;list-style:none;
+    padding:10px 12px;text-align:center}
+  #btn-estudio-abrir::-webkit-details-marker{display:none}
+  #btn-estudio-abrir:hover{background:rgba(255,255,255,.12)}
+  #btn-estudio-abrir:focus-visible{outline:3px solid var(--acento);
+    outline-offset:3px}
+  #estudio-cuerpo{margin-top:10px}
+  #estudio-estado{font-size:.86rem;line-height:1.5;color:var(--tinta-2)}
+  .estudio-barra{height:12px;border-radius:99px;overflow:hidden;
+    background:rgba(255,255,255,.1);border:1px solid var(--borde-suave);
+    margin-top:9px}
+  .estudio-relleno{height:100%;width:0%;border-radius:99px;
+    background:var(--grad);transition:width .25s ease}
+  .estudio-relleno.indeterminado{width:38%!important;
+    animation:estudio-espera 1.15s ease-in-out infinite alternate}
+  @keyframes estudio-espera{from{margin-left:0}to{margin-left:62%}}
+  @media (prefers-reduced-motion:reduce){
+    .estudio-relleno.indeterminado{animation:none;margin-left:31%}}
+  .estudio-progreso-texto{margin-top:6px;font-size:.8rem;line-height:1.45;
+    color:var(--tinta-3);overflow-wrap:anywhere}
+  .fila-estudio{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}
+  .fila-estudio button{flex:1 1 140px;min-height:48px;border-radius:15px;
+    padding:10px 12px;font:inherit;font-weight:800;font-size:.94rem;
+    cursor:pointer}
+  .fila-estudio button:disabled{opacity:.45;cursor:default}
+  #btn-estudio-descargar{border:0;color:#fff;background:var(--grad);
+    box-shadow:0 12px 30px rgba(167,139,250,.38)}
+  #btn-estudio-cancelar,#btn-estudio-borrar{border:1px solid
+    rgba(255,93,115,.55);background:rgba(255,93,115,.12);color:#fecdd3}
+  #btn-estudio-borrar{flex:0 1 auto;margin-left:auto;font-size:.88rem}
+  #estudio-cantar{margin-top:12px;border-top:1px solid var(--borde-suave);
+    padding-top:4px}
+  #btn-estudio-cantar{width:100%;min-height:52px;margin-top:11px;border:0;
+    border-radius:16px;background:linear-gradient(135deg,#22d3ee,#a78bfa
+    55%,#f472b6);color:#fff;font:inherit;font-weight:900;font-size:1rem;
+    cursor:pointer;box-shadow:0 14px 34px rgba(139,92,246,.42)}
+  #btn-estudio-cantar:disabled{opacity:.45;cursor:default}
+  #estudio-resultado{margin-top:12px;border:1px solid var(--borde-suave);
+    background:rgba(255,255,255,.055);border-radius:16px;padding:12px}
+  #estudio-resultado-info{font-size:.86rem;line-height:1.5;
+    color:var(--tinta-2);overflow-wrap:anywhere}
+  .fila-estudio-rep{display:flex;align-items:center;gap:10px;margin-top:10px}
+  #btn-estudio-play{flex:1 1 auto;min-height:48px;border:0;border-radius:14px;
+    background:var(--grad-suave);color:#0b1020;font:inherit;font-weight:900;
+    cursor:pointer;padding:10px 12px}
+  #estudio-tiempo{flex:0 0 auto;font-size:.85rem;font-weight:700;
+    color:var(--tinta-2);font-variant-numeric:tabular-nums}
+  #btn-estudio-mp3{width:100%;min-height:48px;margin-top:10px;
+    border-radius:14px;border:1px solid var(--borde-suave);
+    background:rgba(255,255,255,.08);color:var(--texto);font:inherit;
+    font-weight:800;cursor:pointer;padding:10px 12px}
+  #btn-estudio-mp3:disabled{opacity:.45;cursor:default}
+  #estudio-error{margin-top:11px;border:1px solid rgba(255,93,115,.5);
+    background:rgba(255,93,115,.12);border-radius:14px;padding:10px 12px;
+    font-size:.86rem;line-height:1.5;color:#ffe4e6;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -988,6 +1059,89 @@
           hablada con ritmo, no canto afinado nota a nota, y el navegador
           no deja grabarla: el MP3 lleva la versión cantada por formantes,
           sílaba a sílaba sobre las notas.</p>
+      </div>
+      <div class="seccion" id="seccion-estudio">
+        <span class="etiqueta-panel">Modo estudio · Voz cantante
+          DiffSinger <em>opcional</em></span>
+        <p class="estudio-aviso"><b>Descarga única de unos 450 MB.</b>
+          Solo si tú la pides: hazla con <b>Wi-Fi</b> y con espacio
+          libre. La voz queda guardada <b>en este dispositivo</b> y
+          canta aquí mismo, sin enviar tu texto a ningún servidor.
+          Si no la descargas, la app funciona como siempre.</p>
+        <p class="estudio-credito"><span id="estudio-credito-texto">Vocal: CHiAKi (DiffSinger) · v1.8.3</span> ·
+          <a href="https://chiaki.ch/en/character/chiaki#chiaki-terms"
+            target="_blank" rel="noopener noreferrer">Términos de
+            CHiAKi</a></p>
+        <details id="estudio-detalle">
+          <summary id="btn-estudio-abrir">Abrir modo estudio</summary>
+          <div id="estudio-cuerpo">
+            <p id="estudio-estado" role="status" aria-live="polite">
+              Comprobando si la voz está en este dispositivo…</p>
+            <div id="estudio-progreso" hidden>
+              <div class="estudio-barra" role="progressbar"
+                aria-label="Progreso de la descarga de la voz"
+                aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"
+                id="estudio-barra-descarga">
+                <div class="estudio-relleno" id="estudio-relleno"></div>
+              </div>
+              <p class="estudio-progreso-texto"
+                id="estudio-progreso-texto"></p>
+            </div>
+            <div class="fila-estudio">
+              <button id="btn-estudio-descargar" type="button" hidden>
+                Descargar voz · 450 MB</button>
+              <button id="btn-estudio-cancelar" type="button" hidden>
+                Cancelar descarga</button>
+              <button id="btn-estudio-borrar" type="button" hidden>
+                Borrar voz</button>
+            </div>
+            <div id="estudio-cantar" hidden>
+              <p class="nota-escenas">Canta el texto del cuadro
+                <b>Texto cantado</b> de arriba sobre la melodía de tu
+                escena (si aún no hay melodía, compone una con tus
+                cuerdas; sin cuerdas, una frase de unos 15 s). Generar
+                puede tardar: en el móvil, incluso varios minutos.</p>
+              <label class="fila-voz">Calidad / velocidad
+                <select id="estudio-calidad"
+                  aria-label="Calidad y velocidad de la voz DiffSinger">
+                  <option value="rapido">Rápido · menos detalle</option>
+                  <option value="equilibrado" selected>
+                    Equilibrado · recomendado</option>
+                  <option value="calidad">Calidad · más lento</option>
+                </select>
+              </label>
+              <button id="btn-estudio-cantar" type="button">
+                Cantar con DiffSinger</button>
+              <div id="estudio-generando" hidden>
+                <div class="estudio-barra" role="progressbar"
+                  aria-label="Progreso de la generación de la voz"
+                  aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"
+                  id="estudio-barra-generar">
+                  <div class="estudio-relleno indeterminado"
+                    id="estudio-relleno-generar"></div>
+                </div>
+                <p class="estudio-progreso-texto"
+                  id="estudio-generando-texto" role="status"
+                  aria-live="polite"></p>
+              </div>
+            </div>
+            <div id="estudio-resultado" hidden>
+              <p id="estudio-resultado-info"></p>
+              <div class="fila-estudio-rep">
+                <button id="btn-estudio-play" type="button">
+                  Escuchar mezcla</button>
+                <span id="estudio-tiempo">0:00 / 0:00</span>
+              </div>
+              <div class="estudio-barra" aria-hidden="true">
+                <div class="estudio-relleno"
+                  id="estudio-relleno-rep"></div>
+              </div>
+              <button id="btn-estudio-mp3" type="button">
+                Descargar MP3 con voz DiffSinger</button>
+            </div>
+            <p id="estudio-error" role="alert" hidden></p>
+          </div>
+        </details>
       </div>
       <div class="seccion" id="seccion-escenas">
         <span class="etiqueta-panel">Escenas guardadas <em>en este dispositivo</em></span>
@@ -4402,6 +4556,728 @@ async function descargarMelodiaMp3() {
     btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10.5M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 19.5h15"/></svg>Descargar MP3';
   }
 }
+
+// ---------- Modo estudio DiffSinger (v25, opcional) ----------
+// Voz cantante real (CHiAKi) generada en el dispositivo. Todo es
+// perezoso: estudio-diffsinger.js solo se carga al abrir la sección
+// y la voz (~450 MB, en OPFS vía esa API, nunca en la caché del
+// service worker) solo se descarga si se pulsa el botón. Sin abrir
+// la sección, la app es la v24 intacta: ni ese script ni
+// onnxruntime se cargan.
+// Presets de pasos de difusión de la API: rapido/equilibrado/calidad.
+const ESTUDIO_CALIDADES = ['rapido', 'equilibrado', 'calidad'];
+let estudioApi = null, promesaEstudio = null;
+let estudioOcupado = false;    // descargando / generando / borrando
+let estudioDescargada = false;
+let estudioAbort = null;
+let estudioResultado = null;   // {buffer, duracion, ganancia, proveedor}
+let estudioFuente = null, estudioSonando = false;
+let estudioPausadoEn = 0, estudioInicioCtx = 0;
+let estudioIntervalo = null, estudioToken = 0;
+escenario.dataset.estudioEstado = 'cerrada';
+escenario.dataset.estudioScriptCargado = 'no';
+escenario.dataset.estudioDescargada = 'no';
+escenario.dataset.estudioSonando = 'no';
+
+function formatoMB(bytes, decimales) {
+  const mb = Math.max(0, Number(bytes) || 0) / 1e6;
+  return mb.toLocaleString('es-ES',
+    { minimumFractionDigits: decimales || 0,
+      maximumFractionDigits: decimales || 0 }) + ' MB';
+}
+function faseLegibleEstudio(fase) {
+  const f = String(fase || '').toLowerCase();
+  if (!f) return 'Trabajando…';
+  if (f.includes('descarg')) return 'Descargando la voz';
+  if (f.includes('extraccion') || f.includes('extra'))
+    return 'Extrayendo la voz en este dispositivo';
+  if (f.includes('descomprim')) return 'Descomprimiendo la voz';
+  if (f.includes('guard') || f.includes('opfs') || f.includes('escrib'))
+    return 'Guardando en este dispositivo';
+  if (f.includes('verific') || f.includes('hash'))
+    return 'Verificando la descarga';
+  if (f.includes('fonem') || f.includes('linguistic'))
+    return 'Preparando los fonemas';
+  if (f.includes('dur')) return 'Calculando duraciones';
+  if (f.includes('pitch') || f.includes('f0'))
+    return 'Calculando la afinación';
+  if (f.includes('variance')) return 'Preparando la expresión';
+  if (f.includes('acoustic') || f.includes('acustic')
+      || f.includes('difus')) return 'Cantando (modelo acústico)';
+  if (f.includes('vocoder')) return 'Generando el audio de la voz';
+  if (f.includes('mezcl')) return 'Mezclando con el acompañamiento';
+  if (f.includes('carg') || f.includes('model'))
+    return 'Cargando los modelos';
+  const limpia = String(fase).replace(/[-_]+/g, ' ').trim();
+  return limpia.charAt(0).toUpperCase() + limpia.slice(1);
+}
+function limpiarErrorEstudio() {
+  $('estudio-error').hidden = true;
+  $('estudio-error').textContent = '';
+  escenario.dataset.estudioError = '';
+}
+function errorEstudio(mensaje, error, evento) {
+  const caja = $('estudio-error');
+  caja.textContent = mensaje;
+  caja.hidden = false;
+  escenario.dataset.estudioError = mensaje;
+  escenario.dataset.estudioErrorDetalle = String(
+    error && error.name ? error.name + ': ' + (error.message || '')
+      : error || '').slice(0, 300);
+  ultimoEvento = evento || 'estudio error';
+}
+function mensajeAmableEstudio(error, accion) {
+  const texto = String(error && error.name ? error.name + ' '
+    + (error.message || '') : error || '').toLowerCase();
+  if (/\babort|cancel/.test(texto))
+    return accion === 'descargar'
+      ? 'Descarga cancelada. La voz no se ha guardado entera; '
+        + 'puedes intentarlo de nuevo con Wi-Fi cuando quieras.'
+      : 'Cancelado. Puedes volver a intentarlo cuando quieras.';
+  if (/quota|espacio|no space|storage/.test(texto))
+    return 'No hay espacio suficiente en este dispositivo para la '
+      + 'voz (unos 450 MB). Libera espacio y vuelve a intentarlo.';
+  if (/failed to fetch|network|load failed|conexi|offline/
+      .test(texto))
+    return 'La conexión falló. Revisa el Wi-Fi y vuelve a '
+      + 'intentarlo; la app sigue funcionando sin la voz.';
+  if (/out of memory|sin memoria|\bmemory\b|allocation|\boom\b/
+      .test(texto))
+    return 'Este dispositivo se quedó sin memoria. Prueba la '
+      + 'calidad Rápido, cierra otras pestañas o inténtalo en el PC.';
+  if (accion === 'descargar')
+    return 'No se pudo descargar la voz. Revisa la conexión y el '
+      + 'espacio libre, y vuelve a intentarlo.';
+  if (accion === 'borrar')
+    return 'No se pudo borrar la voz de este dispositivo. '
+      + 'Vuelve a intentarlo.';
+  if (accion === 'generar')
+    return 'No se pudo generar el canto esta vez. Prueba con un '
+      + 'texto más corto o la calidad Rápido, y vuelve a intentarlo.';
+  return 'El modo estudio no pudo arrancar en este navegador. '
+    + 'El resto de la app funciona igual.';
+}
+function pintarProgresoEstudio(progreso, esGenerar) {
+  const p = progreso && typeof progreso === 'object' ? progreso : {};
+  const fase = faseLegibleEstudio(p.fase);
+  const hecho = Number(p.hecho), total = Number(p.total);
+  const conTotal = isFinite(hecho) && isFinite(total) && total > 0;
+  const pct = conTotal
+    ? Math.max(0, Math.min(100, 100 * hecho / total)) : null;
+  escenario.dataset.estudioFase = String(p.fase || '');
+  escenario.dataset.estudioProgreso = pct === null
+    ? '' : pct.toFixed(1);
+  const relleno = $(esGenerar
+    ? 'estudio-relleno-generar' : 'estudio-relleno');
+  const barra = $(esGenerar
+    ? 'estudio-barra-generar' : 'estudio-barra-descarga');
+  const texto = $(esGenerar
+    ? 'estudio-generando-texto' : 'estudio-progreso-texto');
+  if (pct === null) {
+    relleno.classList.add('indeterminado');
+    barra.removeAttribute('aria-valuenow');
+  } else {
+    relleno.classList.remove('indeterminado');
+    relleno.style.width = pct.toFixed(1) + '%';
+    barra.setAttribute('aria-valuenow', pct.toFixed(0));
+  }
+  texto.textContent = fase
+    + (conTotal && !esGenerar
+       ? ' · ' + formatoMB(hecho, 1) + ' de ' + formatoMB(total, 1)
+         + ' (' + Math.round(pct) + ' %)'
+       : conTotal ? ' · ' + Math.round(pct) + ' %' : '')
+    + (esGenerar
+       ? '. Puede tardar, sobre todo en el móvil: no cierres la app.'
+       : '. No cierres la app mientras tanto.');
+}
+function validarApiEstudio(api) {
+  if (!api || typeof api.estado !== 'function'
+      || typeof api.descargar !== 'function'
+      || typeof api.borrar !== 'function'
+      || typeof api.generar !== 'function')
+    throw new Error('estudio-diffsinger.js incompleto');
+  estudioApi = api;
+  escenario.dataset.estudioScriptCargado = 'si';
+  if (api.CREDITO)
+    $('estudio-credito-texto').textContent = api.CREDITO
+      + (api.VERSION_VOZ ? ' · v' + api.VERSION_VOZ : '');
+  return api;
+}
+function cargarEstudio() {
+  if (estudioApi) return Promise.resolve(estudioApi);
+  if (window.EstudioDiffSinger)
+    return Promise.resolve(validarApiEstudio(window.EstudioDiffSinger));
+  if (!promesaEstudio) {
+    escenario.dataset.estudioScriptCargado = 'cargando';
+    promesaEstudio = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'estudio-diffsinger.js';
+      script.onload = () => {
+        try { resolve(validarApiEstudio(window.EstudioDiffSinger)); }
+        catch (e) { promesaEstudio = null; reject(e); }
+      };
+      script.onerror = () => {
+        promesaEstudio = null;
+        script.remove();
+        escenario.dataset.estudioScriptCargado = 'no';
+        reject(new Error('no se pudo cargar estudio-diffsinger.js'));
+      };
+      document.head.appendChild(script);
+    });
+  }
+  return promesaEstudio;
+}
+function pintarEstadoEstudio(info) {
+  const soporte = (info && info.soporte) || {};
+  escenario.dataset.estudioSoporte =
+    'opfs:' + (soporte.opfs ? 'si' : 'no')
+    + ',descompresion:' + (soporte.descompresion ? 'si' : 'no')
+    + ',webgpu:' + (soporte.webgpu ? 'si' : 'no')
+    + ',cache:' + (soporte.cache ? 'si' : 'no');
+  const faltan = [];
+  if (!soporte.opfs && !soporte.cache)
+    faltan.push('guardar archivos grandes en el dispositivo '
+      + '(OPFS o caché del módulo)');
+  if (!soporte.descompresion)
+    faltan.push('descomprimir la descarga en el navegador');
+  $('estudio-progreso').hidden = true;
+  $('btn-estudio-cancelar').hidden = true;
+  if (faltan.length) {
+    estudioDescargada = false;
+    escenario.dataset.estudioEstado = 'sin-soporte';
+    escenario.dataset.estudioDescargada = 'no';
+    $('estudio-estado').textContent = 'Este navegador no puede usar '
+      + 'el modo estudio: le falta ' + faltan.join(' y ') + '. '
+      + 'Prueba con Chrome o Edge actualizados en Android o en el '
+      + 'PC. El resto de la app funciona igual.';
+    $('btn-estudio-descargar').hidden = true;
+    $('btn-estudio-borrar').hidden = true;
+    $('estudio-cantar').hidden = true;
+    ultimoEvento = 'estudio no support';
+    return;
+  }
+  estudioDescargada = !!(info && info.descargada);
+  const bytes = Number(info && info.bytesOcupados) || 0;
+  escenario.dataset.estudioDescargada = estudioDescargada ? 'si' : 'no';
+  escenario.dataset.estudioBytes = String(bytes);
+  $('btn-estudio-descargar').hidden = estudioDescargada;
+  $('btn-estudio-borrar').hidden = !estudioDescargada;
+  $('estudio-cantar').hidden = !estudioDescargada;
+  if (estudioDescargada) {
+    escenario.dataset.estudioEstado = 'descargada';
+    $('estudio-estado').textContent = 'Voz descargada en este '
+      + 'dispositivo'
+      + (bytes ? ' · ocupa unos ' + formatoMB(bytes) : '') + '. '
+      + (soporte.webgpu
+         ? 'Con WebGPU, generar debería ir más rápido.'
+         : 'Sin WebGPU: generará por CPU y puede tardar bastante '
+           + 'más, sobre todo en el móvil.');
+  } else {
+    escenario.dataset.estudioEstado = 'sin-descargar';
+    $('estudio-estado').textContent = 'La voz aún no está en este '
+      + 'dispositivo. Descárgala una sola vez (unos 450 MB, mejor '
+      + 'con Wi-Fi) y quedará guardada aquí para cantar sin red.';
+  }
+}
+async function refrescarEstadoEstudio() {
+  try {
+    const api = await cargarEstudio();
+    pintarEstadoEstudio(await api.estado());
+  } catch (e) {
+    escenario.dataset.estudioEstado = 'error';
+    $('estudio-estado').textContent = 'No se pudo comprobar si la '
+      + 'voz está descargada. Cierra y abre el modo estudio para '
+      + 'reintentarlo.';
+    $('btn-estudio-descargar').hidden = true;
+    $('btn-estudio-borrar').hidden = true;
+    $('estudio-cantar').hidden = true;
+    errorEstudio(mensajeAmableEstudio(e, 'arrancar'), e,
+      'estudio estado failed');
+  }
+}
+async function descargarEstudio() {
+  if (estudioOcupado) return;
+  const conexion = navigator.connection;
+  if (conexion && (conexion.saveData
+      || String(conexion.effectiveType || '').includes('2g'))
+      && !window.confirm('Tu conexión parece lenta o con ahorro '
+        + 'de datos y la voz pesa unos 450 MB. ¿Descargarla igualmente?'))
+    return;
+  limpiarErrorEstudio();
+  estudioOcupado = true;
+  try {
+    const api = await cargarEstudio();
+    const puedeCancelar = api.descargar.length >= 2;
+    escenario.dataset.estudioEstado = 'descargando';
+    escenario.dataset.estudioCancelando = 'no';
+    $('estudio-estado').textContent = 'Descargando la voz en este '
+      + 'dispositivo…'
+      + (puedeCancelar ? ''
+         : ' Esta versión no permite cancelar la descarga: espera '
+           + 'a que termine.');
+    $('btn-estudio-descargar').hidden = true;
+    $('btn-estudio-borrar').hidden = true;
+    $('estudio-cantar').hidden = true;
+    $('estudio-progreso').hidden = false;
+    const btnCancelar = $('btn-estudio-cancelar');
+    btnCancelar.hidden = false;
+    btnCancelar.disabled = !puedeCancelar;
+    btnCancelar.textContent = puedeCancelar
+      ? 'Cancelar descarga' : 'Cancelar no disponible';
+    pintarProgresoEstudio({ fase: 'descargando', hecho: 0,
+      total: api.PESO_BYTES || 451352979 }, false);
+    estudioAbort = new AbortController();
+    const senal = estudioAbort.signal;
+    // Señal híbrida: sirve si la API espera un AbortSignal y si
+    // espera un objeto {signal}.
+    const senalHibrida = { signal: senal,
+      get aborted() { return senal.aborted; },
+      addEventListener: (...a) => senal.addEventListener(...a),
+      removeEventListener: (...a) => senal.removeEventListener(...a),
+      throwIfAborted: () => senal.throwIfAborted() };
+    await api.descargar(
+      (p) => pintarProgresoEstudio(p, false), senalHibrida);
+    ultimoEvento = 'estudio voice downloaded';
+    avisoTemporal = 'Voz DiffSinger descargada: ya puede cantar';
+    avisoTemporalHasta = performance.now() + 3600;
+  } catch (e) {
+    errorEstudio(mensajeAmableEstudio(e, 'descargar'), e,
+      'estudio download failed');
+  } finally {
+    estudioOcupado = false;
+    estudioAbort = null;
+    $('estudio-progreso').hidden = true;
+    $('btn-estudio-cancelar').hidden = true;
+    await refrescarEstadoEstudio();
+  }
+}
+async function borrarEstudio() {
+  if (estudioOcupado) return;
+  if (!window.confirm('¿Borrar la voz DiffSinger de este '
+      + 'dispositivo? Podrás descargarla de nuevo (unos 450 MB).'))
+    return;
+  limpiarErrorEstudio();
+  estudioOcupado = true;
+  escenario.dataset.estudioEstado = 'borrando';
+  $('estudio-estado').textContent = 'Borrando la voz…';
+  $('btn-estudio-borrar').disabled = true;
+  try {
+    const api = await cargarEstudio();
+    pararEstudio();
+    estudioResultado = null;
+    $('estudio-resultado').hidden = true;
+    await api.borrar();
+    ultimoEvento = 'estudio voice deleted';
+    avisoTemporal = 'Voz DiffSinger borrada de este dispositivo';
+    avisoTemporalHasta = performance.now() + 3200;
+  } catch (e) {
+    errorEstudio(mensajeAmableEstudio(e, 'borrar'), e,
+      'estudio delete failed');
+  } finally {
+    estudioOcupado = false;
+    $('btn-estudio-borrar').disabled = false;
+    await refrescarEstadoEstudio();
+  }
+}
+// Línea vocal monofónica para DiffSinger: de la melodía actual
+// (eventos de canto si hay texto; si no, la línea melódica), o de
+// una melodía compuesta con las cuerdas de la escena, o una frase
+// por defecto de unos 15 s. Transpuesta a rango cómodo femenino
+// (Do4–Do5, MIDI 60–72) y adaptada al nº de sílabas del texto.
+function transponerNotasEstudio(notas) {
+  const midis = notas.map((n) => n.midi).sort((a, b) => a - b);
+  const mediana = midis[Math.floor(midis.length / 2)];
+  const desplazamiento = Math.round((65 - mediana) / 12) * 12;
+  notas.forEach((n) => {
+    n.midi += desplazamiento;
+    while (n.midi > 72) n.midi -= 12;
+    while (n.midi < 60) n.midi += 12;
+  });
+  return notas;
+}
+function adaptarNotasEstudio(notas, texto) {
+  const silabas = silabearTexto(texto).length;
+  escenario.dataset.estudioSilabas = String(silabas);
+  if (!silabas) return notas;
+  const objetivoMax = Math.min(96, Math.ceil(silabas * 0.85));
+  while (notas.length < objetivoMax) {
+    let indice = -1, mayor = 0.5;
+    notas.forEach((n, i) => {
+      if (n.fin - n.inicio > mayor) { mayor = n.fin - n.inicio;
+        indice = i; }
+    });
+    if (indice < 0) break;
+    const n = notas[indice], mitad = (n.inicio + n.fin) / 2;
+    notas.splice(indice, 1,
+      { inicio: n.inicio, fin: mitad - 0.02, midi: n.midi },
+      { inicio: mitad, fin: n.fin, midi: n.midi });
+  }
+  const objetivoMin = Math.max(8, Math.floor(silabas * 1.35));
+  while (notas.length > objetivoMin && notas.length > 8) {
+    let indice = 0, menor = Infinity;
+    for (let i = 0; i < notas.length - 1; i++) {
+      const suma = notas[i].fin - notas[i].inicio
+        + notas[i + 1].fin - notas[i + 1].inicio;
+      if (suma < menor) { menor = suma; indice = i; }
+    }
+    notas.splice(indice, 2, { inicio: notas[indice].inicio,
+      fin: notas[indice + 1].fin, midi: notas[indice].midi });
+  }
+  return notas;
+}
+function fraseDefectoEstudio() {
+  const midis = [64, 67, 69, 67, 64, 62, 64, 60, 62, 64,
+    67, 69, 72, 69, 67, 64, 62, 64, 62, 60];
+  return midis.map((midi, i) => ({
+    inicio: i * 0.68,
+    fin: i * 0.68 + (i === midis.length - 1 ? 1.7 : 0.62),
+    midi }));
+}
+function acompanamientoDefectoEstudio() {
+  const acordes = [[0, [12, 16, 19]], [9, [12, 16, 21]],
+    [5, [12, 17, 21]], [7, [14, 19, 23]]];
+  const eventos = [];
+  acordes.forEach(([bajo, notas], compas) => {
+    const t = compas * 3.4;
+    eventos.push({ t, dur: 2.9, nota: bajo, instrumento: 'piano',
+      cuerda: -1, volumen: 0.8, rol: 'bajo' });
+    notas.concat(notas[1]).forEach((nota, i) => {
+      eventos.push({ t: t + i * 0.85, dur: 0.8, nota,
+        instrumento: 'piano', cuerda: -1, volumen: 0.5,
+        rol: 'arpegio' });
+    });
+  });
+  return eventos;
+}
+function lineaVocalEstudio(texto) {
+  let melodia = melodiaActual, origen = 'melodia-actual';
+  if (!melodia && cuerdasFijas.length) {
+    melodia = generarMelodia(cuerdasFijas,
+      (Math.random() * 4294967296) >>> 0, 'tranquilo',
+      { texto, vozTexto: 'coro-femenino' });
+    origen = 'escena';
+  }
+  let eventosAcomp = [], duracionAcomp = 0, notas = null;
+  if (melodia && melodia.eventos && melodia.eventos.length) {
+    // Acompañamiento suave: la melodía sin la voz de formantes ni
+    // coros (la voz la pone DiffSinger), atenuada al mezclar.
+    eventosAcomp = melodia.eventos.filter((e) =>
+      e.rol !== 'canto' && !esVoz(e.instrumento));
+    duracionAcomp = melodia.duracion || 0;
+    let anclas = melodia.eventos.filter((e) => e.rol === 'canto');
+    if (anclas.length < 4)
+      anclas = melodia.eventos.filter((e) => e.rol === 'melodia');
+    if (anclas.length < 4)
+      anclas = melodia.eventos.filter((e) =>
+        e.rol === 'coro' || e.rol === 'bajo');
+    if (anclas.length >= 4) {
+      notas = [];
+      anclas.slice().sort((a, b) => a.t - b.t).forEach((e) => {
+        const inicio = Math.max(0, e.t);
+        const previa = notas[notas.length - 1];
+        if (previa && inicio - previa.inicio < 0.14) {
+          previa.fin = Math.max(previa.fin, inicio + 0.3);
+          return;
+        }
+        if (previa && inicio < previa.fin) {
+          previa.fin = inicio - 0.02;
+          if (previa.fin - previa.inicio < 0.16) notas.pop();
+        }
+        notas.push({ inicio,
+          fin: inicio + Math.min(2.4, Math.max(0.3, e.dur || 0.4)),
+          midi: 48 + e.nota });
+      });
+      notas = notas.filter((n) => n.fin - n.inicio >= 0.16);
+      if (notas.length < 4) notas = null;
+    }
+  }
+  if (!notas) {
+    notas = fraseDefectoEstudio();
+    origen = eventosAcomp.length ? 'frase-defecto' : 'frase-defecto-sola';
+    if (!eventosAcomp.length) {
+      eventosAcomp = acompanamientoDefectoEstudio();
+      duracionAcomp = 14.6;
+    }
+  }
+  notas = adaptarNotasEstudio(transponerNotasEstudio(notas), texto);
+  escenario.dataset.estudioNotas = String(notas.length);
+  escenario.dataset.estudioOrigen = origen;
+  return { notas, eventosAcomp, duracionAcomp, origen };
+}
+async function mezclarEstudio(voz, linea) {
+  const sr = 44100;
+  const durVoz = Number(voz.duracion)
+    || voz.audio.length / (voz.sampleRate || sr);
+  const duracion = Math.min(240,
+    Math.max(durVoz, linea.duracionAcomp || 0) + 0.8);
+  const offline = new OfflineAudioContext(2,
+    Math.ceil(sr * duracion), sr);
+  const compresor = offline.createDynamicsCompressor();
+  compresor.threshold.value = -18; compresor.ratio.value = 6;
+  compresor.connect(offline.destination);
+  const maestro = offline.createGain(); maestro.gain.value = 0.9;
+  maestro.connect(compresor);
+  const impulso = offline.createBuffer(2, Math.round(sr * 1.8), sr);
+  let semilla = 987654321;
+  const aleatorio = () => { semilla =
+    (semilla * 1103515245 + 12345) % 2147483648;
+    return semilla / 1073741824 - 1; };
+  for (let canal = 0; canal < 2; canal++) {
+    const datos = impulso.getChannelData(canal);
+    for (let i = 0; i < datos.length; i++)
+      datos[i] = aleatorio() * Math.pow(1 - i / datos.length, 2.6);
+  }
+  const convolver = offline.createConvolver();
+  convolver.buffer = impulso;
+  const wet = offline.createGain(); wet.gain.value = 0.22;
+  maestro.connect(convolver); convolver.connect(wet);
+  wet.connect(compresor);
+  const cache = new Map();
+  linea.eventosAcomp.forEach((e) => {
+    const atenuado = Object.assign({}, e, {
+      volumen: Math.max(0.04, e.volumen
+        * (e.rol === 'bateria' ? 0.5 : 0.42)) });
+    programarEvento(offline, maestro, atenuado, e.t, cache);
+  });
+  const muestras = voz.audio instanceof Float32Array
+    ? voz.audio : Float32Array.from(voz.audio);
+  const bufferVoz = offline.createBuffer(1, muestras.length,
+    voz.sampleRate || sr);
+  bufferVoz.copyToChannel(muestras, 0);
+  const fuenteVoz = offline.createBufferSource();
+  fuenteVoz.buffer = bufferVoz;
+  const gananciaVoz = offline.createGain();
+  gananciaVoz.gain.value = 0.95;
+  fuenteVoz.connect(gananciaVoz); gananciaVoz.connect(maestro);
+  fuenteVoz.start(0);
+  const buffer = await offline.startRendering();
+  let pico = 0;
+  for (let canal = 0; canal < buffer.numberOfChannels; canal++) {
+    const datos = buffer.getChannelData(canal);
+    for (let i = 0; i < datos.length; i++) {
+      const v = Math.abs(datos[i]);
+      if (v > pico) pico = v;
+    }
+  }
+  escenario.dataset.estudioPico = pico.toFixed(3);
+  return { buffer, duracion,
+    ganancia: pico > 0.98 ? 0.98 / pico : 1 };
+}
+function pintarTiempoEstudio() {
+  if (!estudioResultado) return;
+  let t = estudioPausadoEn;
+  if (estudioSonando && audioCtx)
+    t = Math.max(0, audioCtx.currentTime - estudioInicioCtx);
+  t = Math.min(t, estudioResultado.duracion);
+  $('estudio-tiempo').textContent = formatoTiempo(t) + ' / '
+    + formatoTiempo(estudioResultado.duracion);
+  $('estudio-relleno-rep').style.width =
+    (100 * t / estudioResultado.duracion).toFixed(1) + '%';
+  escenario.dataset.estudioProgresoRep = t.toFixed(2);
+}
+function detenerFuenteEstudio() {
+  estudioToken++;
+  if (estudioFuente) {
+    try { estudioFuente.stop(); } catch (_) {}
+    estudioFuente = null;
+  }
+  if (estudioIntervalo) { clearInterval(estudioIntervalo);
+    estudioIntervalo = null; }
+  estudioSonando = false;
+  escenario.dataset.estudioSonando = 'no';
+  $('btn-estudio-play').textContent = 'Escuchar mezcla';
+}
+function pararEstudio() {
+  detenerFuenteEstudio();
+  estudioPausadoEn = 0;
+  pintarTiempoEstudio();
+}
+function reproducirEstudio(desde) {
+  if (!estudioResultado) return;
+  prepararAudio();
+  audioCtx.resume();
+  detenerFuenteEstudio();
+  const token = ++estudioToken;
+  const fuente = audioCtx.createBufferSource();
+  fuente.buffer = estudioResultado.buffer;
+  const ganancia = audioCtx.createGain();
+  ganancia.gain.value = estudioResultado.ganancia;
+  fuente.connect(ganancia); ganancia.connect(master);
+  estudioInicioCtx = audioCtx.currentTime + 0.06 - desde;
+  fuente.start(audioCtx.currentTime + 0.06, desde);
+  fuente.onended = () => {
+    if (token !== estudioToken) return;
+    pararEstudio();
+    ultimoEvento = 'estudio mix finished';
+  };
+  estudioFuente = fuente;
+  estudioSonando = true;
+  estudioPausadoEn = desde;
+  escenario.dataset.estudioSonando = 'si';
+  $('btn-estudio-play').textContent = 'Pausar';
+  estudioIntervalo = setInterval(pintarTiempoEstudio, 120);
+  pintarTiempoEstudio();
+}
+async function cantarEstudio() {
+  if (estudioOcupado) return;
+  const texto = ($('texto-canto').value || '').trim();
+  if (!texto) {
+    errorEstudio('Escribe primero una frase en el cuadro '
+      + '«Texto cantado» de arriba y vuelve a pulsar.',
+      new Error('texto vacío'), 'estudio needs text');
+    $('seccion-texto').scrollIntoView(
+      { behavior: 'smooth', block: 'nearest' });
+    $('texto-canto').focus({ preventScroll: true });
+    return;
+  }
+  limpiarErrorEstudio();
+  estudioOcupado = true;
+  const pasos = ESTUDIO_CALIDADES.includes($('estudio-calidad').value)
+    ? $('estudio-calidad').value : 'equilibrado';
+  escenario.dataset.estudioPasos = pasos;
+  escenario.dataset.estudioEstado = 'generando';
+  $('estudio-generando').hidden = false;
+  $('btn-estudio-cantar').disabled = true;
+  $('btn-estudio-borrar').disabled = true;
+  $('estudio-calidad').disabled = true;
+  try {
+    const api = await cargarEstudio();
+    if (melodiaActual) pararMelodia(false);
+    pararEstudio();
+    const linea = lineaVocalEstudio(texto);
+    pintarProgresoEstudio({ fase: 'preparando la línea vocal' },
+      true);
+    $('estudio-generando-texto').textContent = 'Preparando '
+      + linea.notas.length + ' notas para cantar tu texto. '
+      + 'Puede tardar, sobre todo en el móvil: no cierres la app.';
+    const voz = await api.generar({ texto, notas: linea.notas,
+      pasos,
+      onProgreso: (p) => pintarProgresoEstudio(p, true) });
+    if (!voz || !voz.audio || !voz.audio.length)
+      throw new Error('generar devolvió audio vacío');
+    pintarProgresoEstudio({ fase: 'mezclando' }, true);
+    const mezcla = await mezclarEstudio(voz, linea);
+    estudioResultado = Object.assign({}, mezcla,
+      { proveedor: voz.proveedor || '' });
+    escenario.dataset.estudioProveedor = estudioResultado.proveedor;
+    escenario.dataset.estudioDuracion =
+      mezcla.duracion.toFixed(2);
+    escenario.dataset.estudioEstado = 'lista';
+    $('estudio-resultado-info').textContent = 'Mezcla lista · '
+      + ($('estudio-credito-texto').textContent || 'Vocal: CHiAKi')
+      + ' · ' + formatoTiempo(mezcla.duracion)
+      + (estudioResultado.proveedor
+         ? ' · ' + estudioResultado.proveedor : '')
+      + '. Voz y acompañamiento suave de tu escena.';
+    $('estudio-resultado').hidden = false;
+    estudioPausadoEn = 0;
+    pintarTiempoEstudio();
+    ultimoEvento = 'estudio song ready (' + linea.notas.length
+      + ' notes, ' + pasos + ')';
+    avisoTemporal = 'CHiAKi ha cantado tu texto';
+    avisoTemporalHasta = performance.now() + 3600;
+    try { reproducirEstudio(0); } catch (_) { /* botón listo */ }
+  } catch (e) {
+    escenario.dataset.estudioEstado = estudioDescargada
+      ? 'descargada' : 'error';
+    errorEstudio(mensajeAmableEstudio(e, 'generar'), e,
+      'estudio generate failed');
+  } finally {
+    estudioOcupado = false;
+    $('estudio-generando').hidden = true;
+    $('btn-estudio-cantar').disabled = false;
+    $('btn-estudio-borrar').disabled = false;
+    $('estudio-calidad').disabled = false;
+  }
+}
+async function descargarMp3Estudio() {
+  if (!estudioResultado) return;
+  const btn = $('btn-estudio-mp3');
+  btn.disabled = true; btn.textContent = 'Generando MP3…';
+  try {
+    await cargarLame();
+    const sr = estudioResultado.buffer.sampleRate;
+    const izq = estudioResultado.buffer.getChannelData(0);
+    const der = estudioResultado.buffer.numberOfChannels > 1
+      ? estudioResultado.buffer.getChannelData(1) : izq;
+    const codificador = new window.lamejs.Mp3Encoder(2, sr, 160);
+    const partes = [];
+    const ganancia = estudioResultado.ganancia;
+    const aEntero = (v) => Math.max(-32768,
+      Math.min(32767, Math.round(v * ganancia * 32767)));
+    for (let i = 0; i < izq.length; i += 1152) {
+      const fin = Math.min(izq.length, i + 1152);
+      const L = new Int16Array(fin - i), R = new Int16Array(fin - i);
+      for (let j = i; j < fin; j++) {
+        L[j - i] = aEntero(izq[j]); R[j - i] = aEntero(der[j]);
+      }
+      const datos = codificador.encodeBuffer(L, R);
+      if (datos.length) partes.push(new Uint8Array(datos));
+    }
+    const resto = codificador.flush();
+    if (resto.length) partes.push(new Uint8Array(resto));
+    const blob = new Blob(partes, { type: 'audio/mpeg' });
+    const ahora = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    const nombre = 'cuerdas-diffsinger-chiaki-'
+      + ahora.getFullYear() + pad(ahora.getMonth() + 1)
+      + pad(ahora.getDate()) + '-' + pad(ahora.getHours())
+      + pad(ahora.getMinutes()) + pad(ahora.getSeconds()) + '.mp3';
+    const enlace = document.createElement('a');
+    enlace.href = URL.createObjectURL(blob);
+    enlace.download = nombre;
+    document.body.appendChild(enlace);
+    enlace.click();
+    enlace.remove();
+    setTimeout(() => URL.revokeObjectURL(enlace.href), 4000);
+    escenario.dataset.estudioMp3Bytes = String(blob.size);
+    escenario.dataset.estudioMp3Nombre = nombre;
+    ultimoEvento = 'estudio mp3 downloaded (' + blob.size + ' bytes)';
+    avisoTemporal = 'MP3 con voz DiffSinger descargado';
+    avisoTemporalHasta = performance.now() + 3200;
+  } catch (e) {
+    errorEstudio('No se pudo generar el MP3 en este navegador. '
+      + 'La mezcla sigue aquí para escucharla.', e,
+      'estudio mp3 failed');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Descargar MP3 con voz DiffSinger';
+  }
+}
+$('estudio-detalle').addEventListener('toggle', (e) => {
+  const abierto = e.currentTarget.open;
+  $('btn-estudio-abrir').textContent = abierto
+    ? 'Cerrar modo estudio' : 'Abrir modo estudio';
+  escenario.dataset.estudioAbierto = abierto ? 'si' : 'no';
+  // Solo al abrir se carga estudio-diffsinger.js (y con él, lo que
+  // necesite). Reabrir re-comprueba el estado, p. ej. tras un error.
+  if (abierto && !estudioOcupado) refrescarEstadoEstudio();
+});
+$('btn-estudio-descargar').addEventListener('click', descargarEstudio);
+$('btn-estudio-cancelar').addEventListener('click', () => {
+  if (!estudioAbort) return;
+  escenario.dataset.estudioCancelando = 'si';
+  $('btn-estudio-cancelar').disabled = true;
+  $('btn-estudio-cancelar').textContent = 'Cancelando…';
+  estudioAbort.abort();
+});
+$('btn-estudio-borrar').addEventListener('click', borrarEstudio);
+$('btn-estudio-cantar').addEventListener('click', cantarEstudio);
+$('btn-estudio-play').addEventListener('click', () => {
+  if (!estudioResultado) return;
+  if (estudioSonando) {
+    estudioPausadoEn = Math.max(0,
+      audioCtx.currentTime - estudioInicioCtx);
+    detenerFuenteEstudio();
+    pintarTiempoEstudio();
+    ultimoEvento = 'estudio mix paused';
+  } else {
+    const desde = estudioPausadoEn
+      < estudioResultado.duracion - 0.05 ? estudioPausadoEn : 0;
+    reproducirEstudio(desde);
+  }
+});
+$('btn-estudio-mp3').addEventListener('click', descargarMp3Estudio);
 
 // Prueba de sonido sin cámara: separa «no suena» de «no disparo el gesto».
 async function probarSonido() {

@@ -14,7 +14,7 @@
 // Al cambiar archivos del shell, sube el número de versión de las
 // cachés para limpiar las antiguas en la activación.
 
-const VERSION = 'v24';
+const VERSION = 'v25';
 const CACHE_SHELL = `cuerdas-shell-${VERSION}`;
 const CACHE_CDN = `cuerdas-cdn-${VERSION}`;
 
@@ -25,7 +25,11 @@ const SHELL = [
   './icon-192.png',
   './icon-512.png',
   './icon-maskable-512.png',
-  './lame.min.js'
+  './lame.min.js',
+  // Modo estudio (v25): solo el módulo que lo orquesta. El zip de
+  // la voz y los modelos DiffSinger (~450 MB) NO van en Cache
+  // Storage: viven en OPFS, gestionados por estudio-diffsinger.js.
+  './estudio-diffsinger.js'
 ];
 
 const ORIGENES_CDN = [
@@ -57,6 +61,11 @@ self.addEventListener('fetch', (evento) => {
   const peticion = evento.request;
   if (peticion.method !== 'GET') return;
   const url = new URL(peticion.url);
+
+  // Modo estudio: el zip de la voz y los modelos nunca se guardan
+  // en Cache Storage (viven en OPFS vía estudio-diffsinger.js).
+  if (url.pathname.endsWith('.zip') || url.pathname.endsWith('.onnx'))
+    return;
 
   // Navegaciones: red primero, caché como respaldo sin conexión.
   if (peticion.mode === 'navigate') {
