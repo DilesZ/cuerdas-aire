@@ -826,7 +826,7 @@
       fijas en la pantalla y tócalas atravesándolas con los dedos.</p>
 
     <ul class="destacados" aria-label="Lo que incluye">
-      <li>42 instrumentos + batería</li>
+      <li>49 instrumentos con coros y batería</li>
       <li>Escenas guardadas</li>
       <li>Melodía de 15 s en MP3</li>
     </ul>
@@ -835,7 +835,7 @@
       <div class="paso">
         <span class="paso-icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.8"/><circle cx="16.5" cy="15" r="2.8"/></svg></span>
         <b>1 · Elige instrumento</b>
-        <p>Guitarra, violín, piano, batería… y acorde si quieres.
+        <p>Guitarra, violín, piano, coros, batería… y acorde si quieres.
           La nota no se preselecciona: la mides tú.</p></div>
       <div class="paso">
         <span class="paso-icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 12h16"/><circle cx="4" cy="12" r="2.4" fill="currentColor" stroke="none"/><circle cx="20" cy="12" r="2.4" fill="currentColor" stroke="none"/><path d="M8 7l-2.5 2.5M16 7l2.5 2.5M8 17l-2.5-2.5M16 17l2.5-2.5"/></svg></span>
@@ -909,7 +909,7 @@
       <button id="btn-plegar" type="button" aria-expanded="false" aria-label="Desplegar controles de nota e instrumento"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 14.5 6-6 6 6"/></svg></button>
     </div>
     <div id="panel-cuerpo">
-      <div class="seccion"><span class="etiqueta-panel">Instrumento <em>42 · toca para oírlo</em></span>
+      <div class="seccion"><span class="etiqueta-panel">Instrumento <em>49 · toca para oírlo</em></span>
         <div class="fila-filtros">
           <span id="chips-familias" class="segmentado" role="group"
             aria-label="Familia de instrumentos"></span>
@@ -941,7 +941,8 @@
           misterioso, romántico, enérgico, jazz o aleatorio) y compone
           una melodía de unos 15 segundos solo con las notas e
           instrumentos de las cuerdas que haya en la escena (si hay
-          batería, marca el ritmo del estilo). Podrás oírla y
+          batería, marca el ritmo del estilo; si hay coros, cantan
+          armonías sostenidas con respiraciones). Podrás oírla y
           descargarla en MP3.</p>
       </div>
       <div class="seccion" id="seccion-escenas">
@@ -1442,7 +1443,36 @@ var CuerdasLogica = (function () {
 
   var INSTRUMENTOS = ['guitarra','electrica','ukelele','arpa','piano','piano-electrico','organo','violin','chelo','flauta','clarinete','trompeta','marimba','campana','bajo','sintetizador',
     'banjo','mandolina','contrabajo','viola','oboe','fagot','saxofon','trompa','tuba','acordeon','armonica','xilofono','vibrafono','kalimba','sitar','caja-musica',
-    'bombo','caja','hihat-cerrado','hihat-abierto','tom-grave','tom-agudo','crash','ride','clap','cencerro'];
+    'bombo','caja','hihat-cerrado','hihat-abierto','tom-grave','tom-agudo','crash','ride','clap','cencerro',
+    'coro-mixto','coro-femenino','coro-masculino','coro-ooh','voz-solista','coro-gospel','voces-infantiles'];
+  // Coros con voz: síntesis por formantes (vocales), conjunto de
+  // voces desafinadas, vibrato y respiración. Cada uno tiene un
+  // rango cómodo de índices de nota (0=Do3..35=Si5); fuera de él la
+  // nota se transpone por octavas manteniendo la clase, y la
+  // etiqueta muestra la nota realmente cantada.
+  var VOCES = ['coro-mixto','coro-femenino','coro-masculino','coro-ooh',
+    'voz-solista','coro-gospel','voces-infantiles'];
+  var RANGO_VOZ = {
+    'coro-mixto': [0, 29],        // Do3..Fa5
+    'coro-femenino': [10, 35],    // La#3..Si5
+    'coro-masculino': [0, 22],    // Do3..La#4
+    'coro-ooh': [7, 31],          // Sol3..Sol5
+    'voz-solista': [7, 31],
+    'coro-gospel': [0, 29],       // Do3..Fa5
+    'voces-infantiles': [17, 35]  // Fa4..Si5
+  };
+  function esVoz(instrumento) {
+    return VOCES.indexOf(instrumento) >= 0;
+  }
+  // Índice de nota realmente cantado por una voz (misma clase).
+  function notaVocal(instrumento, indiceNota) {
+    var rango = RANGO_VOZ[instrumento];
+    if (!rango) return indiceNota;
+    var n = indiceNota;
+    while (n > rango[1]) n -= 12;
+    while (n < rango[0]) n += 12;
+    return n;
+  }
   // Batería típica: piezas de percusión no melódicas. La nota de la
   // cuerda modula el tono de la pieza (Do4 = tono natural) y en la
   // melodía generada marcan el ritmo, no la línea melódica.
@@ -1654,7 +1684,118 @@ var CuerdasLogica = (function () {
       // cuerdas simpáticas brillantes.
       sitar:{f:1,suave:.07,amort:.9976,lp:.03,drive:0,zumbido:1.9}
     }[instrumento];
-    if (esBateria(instrumento)) {
+    if (esVoz(instrumento)) {
+      // Coro con voz sin archivos: fuente glotal (tabla de onda con
+      // armónicos moldeados por los formantes de la vocal) cantada
+      // por un conjunto de voces ligeramente desafinadas, con
+      // vibrato que entra tarde, respiración suave y ataque lento.
+      var confVoz = {
+        // «aah» mixto: formantes de vocal abierta, hombres y mujeres.
+        'coro-mixto': { formantes: [[730,1,.28],[1090,.7,.3],[2440,.45,.35],[3400,.25,.4]],
+          voces: 7, desafina: 16, vibF: 5.1, vibProf: .005, vibRetardo: .35,
+          ataque: .22, caida: .2, respiracion: .05, sub: .22, brillo: .55, scoop: 18 },
+        // Femenino: formantes más altos y brillantes.
+        'coro-femenino': { formantes: [[850,1,.26],[1220,.65,.3],[2810,.55,.35],[3600,.32,.4]],
+          voces: 6, desafina: 13, vibF: 5.5, vibProf: .006, vibRetardo: .3,
+          ataque: .18, caida: .22, respiracion: .045, sub: 0, brillo: .45, scoop: 14 },
+        // Masculino: formantes bajos, fundamental fuerte y suboctava.
+        'coro-masculino': { formantes: [[650,1,.3],[950,.78,.32],[2200,.34,.38],[3200,.16,.42]],
+          voces: 6, desafina: 15, vibF: 4.7, vibProf: .0045, vibRetardo: .45,
+          ataque: .26, caida: .18, respiracion: .055, sub: .4, brillo: .7, scoop: 10 },
+        // «ooh» etéreo: F1 bajo, pocos armónicos, ataque muy lento.
+        'coro-ooh': { formantes: [[300,1,.22],[870,.5,.28],[2240,.2,.35],[3200,.07,.4]],
+          voces: 7, desafina: 11, vibF: 4.6, vibProf: .004, vibRetardo: .7,
+          ataque: .42, caida: .21, respiracion: .035, sub: .12, brillo: .95, scoop: 8 },
+        // Solista: una voz con doble tenue, vibrato expresivo y
+        // entrada con portamento suave (scoop).
+        'voz-solista': { formantes: [[660,1,.24],[1040,.82,.27],[2600,.58,.33],[3500,.36,.38]],
+          voces: 2, desafina: 5, vibF: 5.8, vibProf: .009, vibRetardo: .22,
+          ataque: .13, caida: .24, respiracion: .07, sub: 0, brillo: .5, scoop: 42 },
+        // Gospel: conjunto ancho, brillante, ataque con empuje.
+        'coro-gospel': { formantes: [[780,1,.3],[1180,.88,.3],[2600,.62,.35],[3600,.48,.4]],
+          voces: 8, desafina: 22, vibF: 5.6, vibProf: .007, vibRetardo: .18,
+          ataque: .11, caida: .26, respiracion: .08, sub: .18, brillo: .38, scoop: 55 },
+        // Infantiles: formantes muy altos, casi sin vibrato.
+        'voces-infantiles': { formantes: [[950,1,.24],[1400,.58,.28],[3000,.38,.35],[3900,.22,.4]],
+          voces: 6, desafina: 18, vibF: 6.2, vibProf: .002, vibRetardo: .8,
+          ataque: .15, caida: .3, respiracion: .06, sub: 0, brillo: .6, scoop: 22 }
+      }[instrumento];
+      var azarV = mulberry32(Math.round(frecuencia * 89
+        + instrumento.length * 104729));
+      // Tabla de un periodo: armónicos con la envolvente de formantes.
+      var TAM = 2048, tabla = new Float32Array(TAM);
+      var maxArm = Math.max(4, Math.min(48,
+        Math.floor(9000 / frecuencia)));
+      for (h = 1; h <= maxArm; h++) {
+        var fh = frecuencia * h, ganancia = .1;
+        for (var fi = 0; fi < confVoz.formantes.length; fi++) {
+          var fo = confVoz.formantes[fi];
+          var dLog = Math.log(fh / fo[0]) / fo[2];
+          ganancia += fo[1] * Math.exp(-.5 * dLog * dLog);
+        }
+        var ampH = ganancia / Math.pow(h, confVoz.brillo);
+        for (i = 0; i < TAM; i++)
+          tabla[i] += ampH * Math.sin(2 * Math.PI * h * i / TAM);
+      }
+      var picoTabla = 0;
+      for (i = 0; i < TAM; i++)
+        picoTabla = Math.max(picoTabla, Math.abs(tabla[i]));
+      if (picoTabla > 0)
+        for (i = 0; i < TAM; i++) tabla[i] /= picoTabla;
+      // Conjunto: desafinación, fase y vaivén de volumen por voz.
+      var conjunto = [];
+      for (var vi = 0; vi < confVoz.voces; vi++) {
+        var cents = (azarV() * 2 - 1) * confVoz.desafina;
+        conjunto.push({
+          factor: Math.pow(2, cents / 1200),
+          fase: azarV() * TAM,
+          faseVib: azarV() * 2 * Math.PI,
+          lfoF: .12 + azarV() * .22, faseLfo: azarV() * 2 * Math.PI,
+          ganancia: (vi === 0 && confVoz.voces <= 2) ? 1 : .62 + azarV() * .38
+        });
+      }
+      var lpResp1 = 0, lpResp2 = 0;
+      for (i = 0; i < total; i++) {
+        t = i / sampleRate;
+        var envVib = Math.min(1, Math.max(0,
+          (t - confVoz.vibRetardo) / .7));
+        var vibBase = 2 * Math.PI * confVoz.vibF * t;
+        var scoopF = Math.pow(2, -confVoz.scoop / 1200
+          * Math.exp(-t * 2.6));
+        var suma = 0;
+        for (var vj = 0; vj < conjunto.length; vj++) {
+          var voz = conjunto[vj];
+          var vib = 1 + confVoz.vibProf * envVib
+            * Math.sin(vibBase + voz.faseVib);
+          voz.fase += TAM * frecuencia * voz.factor * vib * scoopF
+            / sampleRate;
+          var pos = voz.fase % TAM;
+          var i0 = Math.floor(pos), frac = pos - i0;
+          var muestra = tabla[i0] * (1 - frac)
+            + tabla[(i0 + 1) % TAM] * frac;
+          if (confVoz.sub) {
+            var posSub = (voz.fase / 2) % TAM;
+            var j0 = Math.floor(posSub), fracSub = posSub - j0;
+            muestra += confVoz.sub * (tabla[j0] * (1 - fracSub)
+              + tabla[(j0 + 1) % TAM] * fracSub);
+          }
+          var vaiven = .86 + .14
+            * Math.sin(2 * Math.PI * voz.lfoF * t + voz.faseLfo);
+          suma += muestra * voz.ganancia * vaiven;
+        }
+        suma /= Math.sqrt(confVoz.voces);
+        // Respiración: ruido en banda suave, más al atacar.
+        var ruidoV = azarV() * 2 - 1;
+        lpResp1 += .16 * (ruidoV - lpResp1);
+        lpResp2 += .015 * (ruidoV - lpResp2);
+        var respiro = (lpResp1 - lpResp2) * confVoz.respiracion
+          * (0.35 + Math.exp(-t * 2.2));
+        var ataqueV = 1 - Math.exp(-t / confVoz.ataque);
+        var fundidoV = Math.min(1, Math.max(0, (duracionSeg - t) / .55));
+        salida[i] = (suma + respiro) * ataqueV
+          * Math.exp(-t * confVoz.caida) * fundidoV;
+      }
+    } else if (esBateria(instrumento)) {
       // Batería sintetizada sin archivos: ruido filtrado (paso alto y
       // paso bajo de un polo) + osciladores con caída de tono. La
       // nota modula el tono con raíz cuadrada para que el cambio se
@@ -2140,8 +2281,23 @@ var CuerdasLogica = (function () {
     // La batería es sección rítmica, no línea melódica: sus cuerdas
     // no entran en la melodía ni en el bajo; marcan el ritmo típico
     // (ver anadeBateria). Si solo hay batería, sale un ritmo de 15 s.
-    var poolMelodia = pool.filter(function (c) {
-      return !esBateria(c.instrumento); });
+    var poolVoces = pool.filter(function (c) {
+      return esVoz(c.instrumento); });
+    var poolInstrumentos = pool.filter(function (c) {
+      return !esBateria(c.instrumento) && !esVoz(c.instrumento); });
+    // Con instrumentos, las voces no llevan la línea: cantan la capa
+    // de coro (armonías sostenidas). Sin instrumentos, el coro lleva
+    // la melodía sostenida y ligada, con respiraciones.
+    var soloVoces = !poolInstrumentos.length && poolVoces.length > 0;
+    var poolMelodia = poolInstrumentos.length
+      ? poolInstrumentos : poolVoces;
+    var numVoces = poolVoces.length;
+    if (soloVoces) {
+      P.durFactor = Math.max(P.durFactor, 2.2);
+      if (!estilo || (estilo.id !== 'energetico'
+                      && estilo.id !== 'jazz'))
+        P.ritmos = [[0, 2], [0, 1, 2.5], [0, 2, 3], [0, 1.5, 3]];
+    }
     var piezas = {};
     pool.forEach(function (c) {
       if (esBateria(c.instrumento) && !piezas[c.instrumento])
@@ -2164,6 +2320,8 @@ var CuerdasLogica = (function () {
       if (P.swing && Math.abs(frac - 0.5) < 0.01) tBeats += P.swing;
       var vol = volumen * P.volGlobal
         * (1 + P.crece * (tBeats / (compases * 4) - 0.5));
+      if (esVoz(cuerda.instrumento))
+        nota = notaVocal(cuerda.instrumento, nota);
       eventos.push({ t: tBeats * beat, dur: durBeats * beat,
         nota: Math.max(0, Math.min(35, nota)),
         instrumento: cuerda.instrumento, cuerda: cuerda.idx,
@@ -2289,6 +2447,39 @@ var CuerdasLogica = (function () {
             pos === 0 ? 0.95 : 0.68 + rnd() * 0.24, 'melodia');
         });
       }
+    }
+    // Capa de coro: cada cuerda de voz canta su nota en frases
+    // sostenidas y ligadas con respiración entre frases; con varias
+    // voces forman el acorde vocal y en la frase siguiente rotan
+    // las notas (conducción de voces). Destaca en tranquilo,
+    // romántico y épico; en el resto acompaña más suave. Cierre con
+    // el acorde vocal entero resolviendo.
+    if (numVoces && (poolInstrumentos.length || numVoces > 1)) {
+      var protagonismo = { epico: .5, romantico: .44, tranquilo: .4,
+        triste: .36, misterioso: .32, jazz: .26, alegre: .28,
+        energetico: .24, libre: .34 }[estilo ? estilo.id : 'libre'];
+      // Sin la dinámica global del estilo: en tranquilo todo baja
+      // pero el coro debe destacar, no hundirse con el resto.
+      var volCoro = protagonismo / Math.sqrt(numVoces) / P.volGlobal
+        * (soloVoces ? .8 : 1);
+      var fraseCompases = (estilo && (estilo.id === 'energetico'
+        || estilo.id === 'jazz')) ? 1 : 2;
+      var fraseIdx = 0;
+      for (var compasC = 0; compasC < compases - 1;
+           compasC += fraseCompases, fraseIdx++) {
+        var baseC = compasC * 4;
+        var largoFrase = Math.min(fraseCompases, compases - 1 - compasC) * 4;
+        var durFrase = Math.min(largoFrase - .6, 5.2 / beat);
+        poolVoces.forEach(function (c, i) {
+          var notaCantada = poolVoces[(i + fraseIdx) % numVoces].nota;
+          anade(baseC + i * .04, c, notaCantada, durFrase,
+            volCoro * (0.92 + rnd() * .16), 'coro');
+        });
+      }
+      poolVoces.forEach(function (c, i) {
+        anade((compases - 1) * 4 + i * .04, c, c.nota, 3.6,
+          volCoro * 1.15, 'coro');
+      });
     }
     // Sección rítmica: bombo en 1 y 3, caja (o palmas) en 2 y 4,
     // hi-hat en corcheas, abierto en contratiempos o al final del
@@ -2503,7 +2694,7 @@ var CuerdasLogica = (function () {
     eventos.sort(function (a, b) { return a.t - b.t; });
     return { semilla: semilla >>> 0, tempo: tempo, compases: compases,
              duracion: duracion, eventos: eventos,
-             bateria: numPiezas,
+             bateria: numPiezas, voces: numVoces,
              estilo: estilo ? estilo.id : 'libre',
              estiloNombre: estilo ? estilo.nombre : 'Libre',
              estiloIcono: estilo ? estilo.icono : '🎵',
@@ -2549,6 +2740,9 @@ var CuerdasLogica = (function () {
     INSTRUMENTOS: INSTRUMENTOS,
     PIEZAS_BATERIA: PIEZAS_BATERIA,
     esBateria: esBateria,
+    VOCES: VOCES,
+    esVoz: esVoz,
+    notaVocal: notaVocal,
     GRACIA_MANOS_MS: GRACIA_MANOS_MS,
     interseccionSegmentos: interseccionSegmentos,
     distanciaPuntoSegmento: distanciaPuntoSegmento,
@@ -2585,7 +2779,8 @@ const { serializarEscena, validarEscena, deserializarEscena,
         conservarProvisional, muestrasInstrumento,
         NOTAS_CROMATICAS, NOMBRES_CROMATICOS, TIPOS_ACORDE,
         notasDeAcorde, nombreAcorde, crearGrupoAcorde,
-        MAX_CUERDAS, generarMelodia, ESTILOS_MELODIA } = window.CuerdasLogica;
+        MAX_CUERDAS, generarMelodia, ESTILOS_MELODIA,
+        esVoz, notaVocal } = window.CuerdasLogica;
 
 // ---------- Constantes ----------
 const VERSION_MEDIAPIPE = '0.10.14';
@@ -2598,7 +2793,7 @@ const YEMAS = [4, 8, 12, 16, 20];
 // Todas las notas cromáticas Do3..Si5 (36). En Auto, la nota sale de
 // la longitud: larga = grave Do3, corta = aguda Si5.
 const NOTAS = NOTAS_CROMATICAS;
-// 42 instrumentos por familias (filtro en el panel). El orden de la
+// 49 instrumentos por familias (filtro en el panel). El orden de la
 // rejilla agrupa cada familia; las escenas guardan el id, así que las
 // antiguas siguen cargando igual.
 const FAMILIAS = [
@@ -2608,6 +2803,7 @@ const FAMILIAS = [
   { id:'tecla', nombre:'Tecla' },
   { id:'percusion', nombre:'Percusión' },
   { id:'bateria', nombre:'Batería' },
+  { id:'voces', nombre:'Voces' },
   { id:'electronico', nombre:'Electrónico' }
 ];
 const INSTRUMENTOS_UI = [
@@ -2651,12 +2847,23 @@ const INSTRUMENTOS_UI = [
   { id:'ride', icono:'🛎️', nombre:'Ride', corto:'Rid', color:'#fbbf24', familia:'bateria' },
   { id:'clap', icono:'👏', nombre:'Palmas', corto:'Pal', color:'#fda4af', familia:'bateria' },
   { id:'cencerro', icono:'🐄', nombre:'Cencerro', corto:'Cen', color:'#a3e635', familia:'bateria' },
+  { id:'coro-mixto', icono:'👥', nombre:'Coro mixto', corto:'Cor', color:'#e879f9', familia:'voces' },
+  { id:'coro-femenino', icono:'👩', nombre:'Coro fem.', corto:'CorF', color:'#f472b6', familia:'voces' },
+  { id:'coro-masculino', icono:'🧔', nombre:'Coro masc.', corto:'CorM', color:'#60a5fa', familia:'voces' },
+  { id:'coro-ooh', icono:'☁️', nombre:'Coro ooh', corto:'Ooh', color:'#a5b4fc', familia:'voces' },
+  { id:'voz-solista', icono:'🎙️', nombre:'Voz solista', corto:'Voz', color:'#fbbf24', familia:'voces' },
+  { id:'coro-gospel', icono:'🙌', nombre:'Coro gospel', corto:'Gos', color:'#fb923c', familia:'voces' },
+  { id:'voces-infantiles', icono:'🧒', nombre:'Infantiles', corto:'Inf', color:'#6ee7b7', familia:'voces' },
   { id:'piano-electrico', icono:'🎛️', nombre:'Piano eléc.', corto:'P. el.', color:'#a78bfa', familia:'electronico' },
   { id:'sintetizador', icono:'🌌', nombre:'Sintetizador', corto:'Sin', color:'#22d3ee', familia:'electronico' }
 ];
 const infoInstrumento = (id) =>
   INSTRUMENTOS_UI.find((i) => i.id === id) || INSTRUMENTOS_UI[0];
 const cortoInstrumento = (id) => infoInstrumento(id).corto;
+// Nota mostrada en etiquetas: en voces, la realmente cantada tras
+// transponer por octavas a su rango cómodo (honestidad en pantalla).
+const notaEtiqueta = (nota, instrumento) =>
+  NOTAS[esVoz(instrumento) ? notaVocal(instrumento, nota) : nota].nombre;
 // Conexiones estándar del esqueleto de 21 landmarks de MediaPipe.
 const CONEXIONES = [
   [0,1],[1,2],[2,3],[3,4], [0,5],[5,6],[6,7],[7,8],
@@ -2719,7 +2926,7 @@ let raizSeleccionada = -1;        // raíz del acorde, -1 = medir/Auto
 let tipoAcordeSeleccionado = 'mayor';
 let contadorGrupos = 0;
 let instrumentoSeleccionado = 'guitarra';
-let familiaSeleccionada = 'todos'; // filtro de la rejilla de 42
+let familiaSeleccionada = 'todos'; // filtro de la rejilla de 49
 let busquedaInstrumento = '';
 let provisionalManual = null;     // {a,b,longitudRel} arrastrando
 let puntero = null;               // arrastre manual en curso
@@ -2799,7 +3006,8 @@ function bufferInstrumento(instrumento, indiceNota) {
   if (!buffersCache.has(clave)) {
     const sr = audioCtx.sampleRate;
     const muestras = muestrasInstrumento(instrumento,
-      NOTAS[indiceNota].frecuencia, sr, 3.5);
+      NOTAS[esVoz(instrumento) ? notaVocal(instrumento, indiceNota)
+        : indiceNota].frecuencia, sr, esVoz(instrumento) ? 6 : 3.5);
     const buffer = audioCtx.createBuffer(1, muestras.length, sr);
     buffer.copyToChannel(muestras, 0);
     buffersCache.set(clave, buffer);
@@ -2910,7 +3118,8 @@ function programarEvento(ctxAudio, destino, evento, cuando, cache) {
   const clave = evento.instrumento + ':' + evento.nota;
   if (!cache.has(clave)) {
     const muestras = muestrasInstrumento(evento.instrumento,
-      NOTAS[evento.nota].frecuencia, ctxAudio.sampleRate, 3.5);
+      NOTAS[evento.nota].frecuencia, ctxAudio.sampleRate,
+      esVoz(evento.instrumento) ? 6 : 3.5);
     const buffer = ctxAudio.createBuffer(1, muestras.length,
       ctxAudio.sampleRate);
     buffer.copyToChannel(muestras, 0);
@@ -2922,14 +3131,23 @@ function programarEvento(ctxAudio, destino, evento, cuando, cache) {
   const vol = Math.min(1, Math.max(0.05, evento.volumen));
   ganancia.gain.setValueAtTime(vol, cuando);
   // La batería decae sola: sin fundido que le corte la cola al crash.
-  if (evento.dur < 2 && evento.rol !== 'bateria') {
+  // Las voces sostienen hasta casi el final y respiran al soltar.
+  const esEventoVoz = evento.rol === 'coro' || esVoz(evento.instrumento);
+  if (esEventoVoz) {
+    const inicioSuelta = cuando + (evento.dur < 1
+      ? evento.dur * 0.8 : Math.max(0.1, evento.dur - 0.3));
+    ganancia.gain.setValueAtTime(vol, inicioSuelta);
+    ganancia.gain.exponentialRampToValueAtTime(0.001,
+      cuando + evento.dur + 0.35);
+  } else if (evento.dur < 2 && evento.rol !== 'bateria') {
     ganancia.gain.setValueAtTime(vol, cuando + evento.dur * 0.75);
     ganancia.gain.exponentialRampToValueAtTime(0.001,
       cuando + evento.dur + 0.3);
   }
   fuente.connect(ganancia); ganancia.connect(destino);
   fuente.start(cuando);
-  if (evento.dur < 2) fuente.stop(cuando + evento.dur
+  if (esEventoVoz) fuente.stop(cuando + evento.dur + 0.45);
+  else if (evento.dur < 2) fuente.stop(cuando + evento.dur
     + (evento.rol === 'bateria' ? 1.6 : 0.35));
   return fuente;
 }
@@ -3092,12 +3310,16 @@ function crearMelodia(estiloId) {
     `${melodiaActual.eventos.length} notas` +
     (melodiaActual.bateria
       ? ` · 🥁 batería (${melodiaActual.bateria} pieza${melodiaActual.bateria === 1 ? '' : 's'})`
+      : '') +
+    (melodiaActual.voces
+      ? ` · 🎤 coro (${melodiaActual.voces} ${melodiaActual.voces === 1 ? 'voz' : 'voces'})`
       : '');
   reproductor.classList.add('visible');
   escenario.dataset.melodiaEventos = String(melodiaActual.eventos.length);
   escenario.dataset.melodiaDuracion = melodiaActual.duracion.toFixed(2);
   escenario.dataset.melodiaTempo = String(melodiaActual.tempo);
   escenario.dataset.melodiaBateria = String(melodiaActual.bateria || 0);
+  escenario.dataset.melodiaVoces = String(melodiaActual.voces || 0);
   escenario.dataset.melodiaEstilo = melodiaActual.estilo;
   escenario.dataset.melodiaEstiloAleatorio =
     melodiaActual.aleatorio ? 'si' : 'no';
@@ -3780,7 +4002,7 @@ function pintarSeleccion() {
     return;
   }
   const cuerda = seleccion.cuerda;
-  selInfo.textContent = NOTAS[cuerda.nota].nombre + ' · '
+  selInfo.textContent = notaEtiqueta(cuerda.nota, cuerda.instrumento) + ' · '
     + infoInstrumento(cuerda.instrumento).nombre;
   btnSelMover.classList.toggle('activo', moverArmado);
   btnSelMover.setAttribute('aria-pressed', String(moverArmado));
@@ -4436,7 +4658,8 @@ function dibujarCuerdasFijas(ahora) {
     // Etiqueta nota+instrumento junto a un extremo.
     const etiqueta = (cuerda.esFundamental && cuerda.acorde
       ? cuerda.acorde + ' · ' : '')
-      + NOTAS[cuerda.nota].nombre + ' ' + cortoInstrumento(cuerda.instrumento);
+      + notaEtiqueta(cuerda.nota, cuerda.instrumento)
+      + ' ' + cortoInstrumento(cuerda.instrumento);
     ctx.font = esSeleccionada
       ? '800 13px system-ui, sans-serif'
       : '700 12px system-ui, sans-serif';
@@ -4501,7 +4724,8 @@ function dibujarProvisional(ahora, prov) {
     ctx.shadowBlur = 0;
   }
   const etiquetaMedida = (esAcorde
-      ? nombreAcorde(nota, tipoAcordeSeleccionado) : NOTAS[nota].nombre)
+      ? nombreAcorde(nota, tipoAcordeSeleccionado)
+      : notaEtiqueta(nota, instrumentoSeleccionado))
     + ' ' + cortoInstrumento(instrumentoSeleccionado);
   ctx.font = '800 30px system-ui, sans-serif';
   ctx.textAlign = 'center';

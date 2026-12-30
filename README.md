@@ -35,8 +35,8 @@ vídeo se procesa en tu dispositivo y no sale de él.
      cromática concreta, y tipo:
      mayor, menor, disminuido, aumentado, sus2, sus4, 6, m6, 7, maj7,
      m7, m7♭5, dim7, 9 y add9. Al elegirlo suena una prueba arpegiada.
-   - Instrumento: **42 sintetizados** con filtro por familia (Todos,
-     Cuerda, Viento, Tecla, Percusión, Batería, Electrónico) y
+   - Instrumento: **49 sintetizados** con filtro por familia (Todos,
+     Cuerda, Viento, Tecla, Percusión, Batería, Voces, Electrónico) y
      buscador, en rejilla de iconos con color propio (al elegirlo
      suena una prueba): cuerda —guitarra, eléctrica, ukelele, arpa,
      banjo, mandolina, sitar, violín, viola, chelo, contrabajo y
@@ -45,8 +45,15 @@ vídeo se procesa en tu dispositivo y no sale de él.
      acordeón—; percusión —marimba, xilófono, vibráfono, kalimba,
      campana y caja de música—; **batería típica —bombo, caja,
      hi-hat cerrado y abierto, tom grave y agudo, crash, ride,
-     palmas y cencerro—**; electrónicos —piano eléctrico y
-     sintetizador—. En las piezas de batería la nota de la cuerda
+     palmas y cencerro—**; **coros con voz —coro mixto «aah», coro
+     femenino, coro masculino, coro «ooh» etéreo, voz solista, coro
+     gospel y voces infantiles—**; electrónicos —piano eléctrico y
+     sintetizador—. Los coros se sintetizan por **formantes** de
+     vocal con un conjunto de voces desafinadas, vibrato,
+     respiración y ataque lento; cada uno canta en su **rango
+     cómodo** y si la nota de la cuerda es extrema se transpone por
+     octavas (misma clase de nota) y la etiqueta muestra la nota
+     realmente cantada. En las piezas de batería la nota de la cuerda
      **modula el tono** (Do4 es el tono natural: cuerda más grave,
      pieza más grave; más aguda, más aguda) sin que pierda su
      identidad. Cada cuerda guarda su nota y su instrumento y los
@@ -131,7 +138,11 @@ vídeo se procesa en tu dispositivo y no sale de él.
    triste/tranquilo, swing con ride en jazz, toms y crash en
    épico…; solo suenan las piezas que haya). Si **solo hay
    batería**, sale un ritmo de 15 segundos con la estructura del
-   estilo. Suena al crearla iluminando la cuerda de cada nota y el
+   estilo. Si hay cuerdas de **coro**, cantan **armonías vocales
+   sostenidas y ligadas con respiraciones** entre frases (con
+   varias voces forman el acorde y rotan las notas), destacando en
+   tranquilo, romántico y épico; si **solo hay coros**, llevan la
+   melodía sostenida con el resto de voces en armonía. Suena al crearla iluminando la cuerda de cada nota y el
    reproductor muestra el estilo elegido; tiene **play/pausa**,
    **parar**, barra de progreso con tiempos (tocable para saltar),
    **🎲 Otra melodía** para volver a elegir estilo y componer otra,
@@ -284,13 +295,15 @@ raíz de acorde medida, quietud de respaldo de 1,2 s, nota manual vs
 Auto, instrumento por cuerda, persistencia y deshacer, límite de 64,
 las 36 notas cromáticas con sus frecuencias, intervalos de los 15
 tipos de acorde, grupo paralelo y deshacer grupo, y síntesis de los
-42 instrumentos con timbre medible distinto (la batería, por
+49 instrumentos con timbre medible distinto (la batería, por
 energía en bandas), escena con instrumento nuevo, antiguo y de
 batería conservada, serializar/deserializar escenas con posiciones
 relativas y grupo de acorde conservado, validación de importadas,
 nombre por defecto y guardar/renombrar/borrar en lista, melodía
-con batería en ritmo típico y solo batería, y los 8 estilos
-de melodía con diferencias medibles; 70 pruebas) y los scripts de navegador con cámara
+con batería en ritmo típico y solo batería, los 8 estilos
+de melodía con diferencias medibles y los coros con voz
+(formantes medibles, rango vocal con transposición por octavas,
+armonías sostenidas con respiraciones y solo coros); 74 pruebas) y los scripts de navegador con cámara
 falsa (`verificar-pulgares.js` es la verificación de la v10: stub de
 MediaPipe con manos sintéticas guionizadas —pulgares juntos, midiendo
 con la nota en vivo y anclaje al abrir— en móvil y PC, capturas
